@@ -56,21 +56,31 @@ $K$-médias, DBSCAN e MeanShift, com índices de qualidade &
 \end{tabular}
 \end{table}
 
-O código de apoio fica em \texttt{src/}, com treze módulos. Toda a parametrização está
+O código de apoio fica em \texttt{src/}, com catorze módulos. Toda a parametrização está
 centralizada em \texttt{src/config.py}, o que permite alterar o experimento sem tocar nos
 cadernos.
+
+Em cada caderno, o 3W Toolkit \citep{Petrobras3W} vem primeiro e o que o livro acrescenta
+a ele aparece depois. O toolkit fornece a leitura dos eventos (\texttt{ParquetDataset}),
+o preenchimento de ausentes e a normalização (\texttt{ImputeMissing}, \texttt{Normalize}),
+as dobras por evento (\texttt{KFoldSplitter}), o janelamento (\texttt{Windowing}), a criação
+dos classificadores (\texttt{SklearnModelsConfig}), as métricas e a matriz de confusão, e o
+agrupamento hierárquico de eventos por DTW. Ficam no recurso o que o toolkit não oferece:
+t-SNE e UMAP, o autoencoder LSTM e os limiares de erro de reconstrução, o OCSVM, o
+$K$-médias, o DBSCAN e o MeanShift, e a comparação entre modelos por dobra.
 
 \section{Instalação}
 
 \begin{lstlisting}
-conda env create -f environment.yml
-conda activate 3W-ml-mts
+uv pip install -e "../../.[notebooks,resources]" jupyter
 jupyter notebook
 \end{lstlisting}
 
-O arquivo \texttt{environment.yml} local, dentro da pasta do recurso, fixa as versões dos
-pacotes. Usá-lo é o que garante que os resultados sejam consistentes entre execuções e
-entre máquinas.
+O comando é executado dentro da pasta do recurso. O 3W Toolkit é instalado a partir do
+repositório, que fixa as dependências no \texttt{pyproject.toml}: o extra
+\texttt{resources} instala o UMAP e o extra \texttt{notebooks}, o kernel. Usar o
+repositório na versão indicada é o que garante que os resultados sejam consistentes entre
+execuções e entre máquinas.
 
 Verificação de que os dados foram preparados:
 
@@ -89,7 +99,7 @@ print(persistence.check_raw_data())
 \begin{lstlisting}
 TARGET_FEATURES        = ["P-PDG", "P-TPT", "T-TPT", "class"]
 MAX_FILES_PER_CLASS    = 50        # ~4 a 5 GB de RAM
-DEFAULT_SCALING_METHOD = "minmax"  # standard | minmax | robust | normalizer
+DEFAULT_SCALING_METHOD = "normalizer"  # normalizer (toolkit) | standard | minmax | robust
 RANDOM_SEED            = 42
 
 ENABLE_DATA_SAMPLING   = True
@@ -121,8 +131,11 @@ Corresponde ao \cref{cap:dados}. Executa quatro etapas.
 
 \begin{enumerate}[leftmargin=*,itemsep=0.3em]
   \item \textbf{Carga} dos arquivos Parquet do 3W, com limite por classe.
-  \item \textbf{Comparação de escalonamentos} --- padronização, Min-Max, robusto e
-        normalizador --- sobre as mesmas séries.
+  \item \textbf{Comparação de escalonamentos} --- o \texttt{Normalize} do toolkit, a
+        padronização, o Min-Max e o robusto --- sobre as mesmas séries. O padrão é o
+        \texttt{Normalize}, ajustado apenas nos eventos de treinamento de cada dobra, como
+        o livro recomenda; os demais são ajustados por evento. O autoencoder, de saída
+        sigmoide, recebe ainda um reescalonamento Min-Max das janelas normais.
   \item \textbf{Validação cruzada com separação entre real e simulado.}
   \item \textbf{Janelamento} para modelos de sequência, produzindo tensores de forma
         $(n_{\text{janelas}}, 300, 3)$.
@@ -130,7 +143,9 @@ Corresponde ao \cref{cap:dados}. Executa quatro etapas.
 
 \subsection{A separação entre real e simulado}
 
-A classe \texttt{CrossValidator} implementa uma política explícita:
+A classe \texttt{CrossValidator} implementa uma política explícita, sobre o
+\texttt{KFoldSplitter} do toolkit, que divide os \emph{eventos} reais, estratificados por
+classe, e não as janelas:
 
 \begin{quote}
 \emph{o treinamento usa todos os dados disponíveis --- reais e simulados --- e o teste usa
