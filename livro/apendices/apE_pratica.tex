@@ -344,6 +344,26 @@ uma execução de poucos minutos, é a forma mais econômica de entender o argum
 \cref{cap:sintese} sobre taxonomia.
 \end{destaque}
 
+\begin{destaque}[O patamar do sensor é uma impressão digital do poço]
+O \texttt{Normalize} do toolkit mantém o nível absoluto de cada sensor, e esse nível
+depende do poço. As dobras do recurso dividem \emph{eventos}; assim, eventos do mesmo
+poço caem no treinamento e no teste, e o modelo pode acertar por reconhecer o poço, e não
+a falha.
+
+O caderno mede isso numa amostra de 113 eventos reais de 12 poços. Com o
+\texttt{Normalize}, uma floresta aleatória identifica o poço de uma janela em cerca de
+96\% dos casos, contra cerca de 57\% com o Min-Max por evento (o acaso é 8\%). A acurácia
+balanceada com dobras por evento chega a 0,90; com dobras \emph{por poço}, com o poço do
+teste inédito, cai para cerca de 0,30, próxima à do Min-Max (0,23). Retirar apenas o
+nível de cada evento, mantendo a escala global, foi a melhor opção em poço inédito (cerca
+de 0,47). A amostra é pequena --- a classe 3 vem de dois poços e a classe 8 tem oito
+eventos ---, e o resultado é um indício, não uma classificação de escalonadores.
+
+A lição é a do \cref{cap:aprendizado}: a divisão deve respeitar a unidade que o modelo
+encontrará em operação, e os valores quase perfeitos dos cadernos 3 e 4 não devem ser
+lidos como generalização para um poço novo.
+\end{destaque}
+
 \section{Caderno 5: métodos de agrupamento}
 
 Corresponde aos \cref{cap:novidades,cap:mundoaberto}. Opera sobre as séries brutas,
