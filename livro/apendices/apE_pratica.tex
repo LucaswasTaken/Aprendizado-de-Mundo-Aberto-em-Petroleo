@@ -56,18 +56,19 @@ $K$-médias, DBSCAN e MeanShift, com índices de qualidade &
 \end{tabular}
 \end{table}
 
-O código de apoio fica em \texttt{src/}, com catorze módulos. Toda a parametrização está
+O código de apoio fica em \texttt{src/}, com onze módulos. Toda a parametrização está
 centralizada em \texttt{src/config.py}, o que permite alterar o experimento sem tocar nos
 cadernos.
 
-Em cada caderno, o 3W Toolkit \citep{Petrobras3W} vem primeiro e o que o livro acrescenta
-a ele aparece depois. O toolkit fornece a leitura dos eventos (\texttt{ParquetDataset}),
+Em cada caderno, o 3W Toolkit \citep{Petrobras3W} vem primeiro, chamado diretamente nas
+células, e o que o livro acrescenta a ele aparece depois. O toolkit fornece a leitura dos eventos (\texttt{ParquetDataset}),
 o preenchimento de ausentes e a normalização (\texttt{ImputeMissing}, \texttt{Normalize}),
 as dobras por evento (\texttt{KFoldSplitter}), o janelamento (\texttt{Windowing}), a criação
 dos classificadores (\texttt{SklearnModelsConfig}), as métricas e a matriz de confusão, e o
 agrupamento hierárquico de eventos por DTW. Ficam no recurso o que o toolkit não oferece:
-t-SNE e UMAP, o autoencoder LSTM e os limiares de erro de reconstrução, o OCSVM, o
-$K$-médias, o DBSCAN e o MeanShift, e a comparação entre modelos por dobra.
+t-SNE e UMAP, o autoencoder LSTM e os limiares de erro de reconstrução, o OCSVM (do
+scikit-learn, que o \texttt{SklearnModelsConfig} recusa), o $K$-médias, o DBSCAN e o
+MeanShift, e a comparação entre modelos por dobra.
 
 \section{Instalação}
 
@@ -107,8 +108,7 @@ SAMPLING_RATE          = 5         # mantem 1 linha a cada 5
 
 N_FOLDS                = 3
 WINDOW_SIZE            = 300
-WINDOW_STRIDE          = 150       # janelas com 50% de sobreposicao
-MIN_WINDOW_SIZE        = 300       # descarta janelas incompletas
+WINDOW_OVERLAP         = 0.5       # janelas com 50% de sobreposicao
 \end{lstlisting}
 
 \begin{destaque}[Três parâmetros que mudam a natureza do experimento]
@@ -117,7 +117,8 @@ vezes. Uma janela de 300 pontos passa a cobrir \SI{1500}{\second} de operação,
 \SI{300}{\second}. Ao comparar com os números do livro, é esse tempo coberto --- e não a
 contagem de pontos --- que deve ser confrontado.
 
-\textbf{\texttt{WINDOW\_STRIDE = 150}} produz sobreposição de $50\,\%$. Com partição
+\textbf{\texttt{WINDOW\_OVERLAP = 0.5}} produz sobreposição de $50\,\%$ (o parâmetro
+\texttt{overlap} do \texttt{Windowing} do toolkit, que só emite janelas completas). Com partição
 aleatória, isso vazaria informação entre treino e teste; o recurso evita o problema
 particionando por instância, e não por janela.
 
@@ -143,7 +144,7 @@ Corresponde ao \cref{cap:dados}. Executa quatro etapas.
 
 \subsection{A separação entre real e simulado}
 
-A classe \texttt{CrossValidator} implementa uma política explícita, sobre o
+O caderno 1 implementa uma política explícita, escrita nas próprias células sobre o
 \texttt{KFoldSplitter} do toolkit, que divide os \emph{eventos} reais, estratificados por
 classe, e não as janelas:
 
@@ -280,17 +281,18 @@ alarme falso muito mais do que a escolha da arquitetura.
 
 \subsection{A alternativa geométrica}
 
-O módulo \texttt{unsupervised\_preprocessing} traz a máquina de vetores de suporte de uma
-classe como comparação:
+O caderno 3 traz a máquina de vetores de suporte de uma classe como comparação, direto
+do scikit-learn:
 
 \begin{lstlisting}
-from src.unsupervised_preprocessing import DistanceAnomalyDetector
-
-ocsvm = DistanceAnomalyDetector(nu=0.05, gamma="scale", kernel="rbf")
-ocsvm.fit(normal_data)
+ocsvm = Pipeline([
+    ("scaler", StandardScaler()),
+    ("ocsvm", OneClassSVM(nu=0.05, gamma="scale", kernel="rbf")),
+])
+ocsvm.fit(normal_windows.reshape(len(normal_windows), -1))
 \end{lstlisting}
 
-A implementação achata a janela para um vetor de $300 \times 3$ posições e encadeia
+O código achata a janela para um vetor de $300 \times 3$ posições e encadeia
 padronização e OCSVM. É a mesma família de método que, no \cref{cap:binarios}, obteve
 $0{,}65$ de acurácia contra $0{,}87$ do ensemble binário --- e a razão desse desempenho
 fica evidente ao inspecionar a dimensão do vetor achatado.
