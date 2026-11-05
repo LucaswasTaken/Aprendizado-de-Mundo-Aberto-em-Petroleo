@@ -326,10 +326,11 @@ Corresponde ao \cref{cap:aprendizado}. Treina e compara seis modelos clássicos.
 \end{tabular}
 \end{table}
 
-O experimento padrão usa as classes $\{0, 3, 4, 8\}$ --- normal, golfadas severas,
-instabilidade de fluxo e hidrato na linha de produção. O balanceamento do treinamento é
-feito por estratégia combinada de sobre e subamostragem, com teto de mil amostras por
-classe; o conjunto de teste não é balanceado.
+O experimento padrão usa as classes $\{3, 4, 8\}$ --- golfadas severas,
+instabilidade de fluxo e hidrato na linha de produção. A classe normal (0) fica de fora
+deste caderno: ela é o conjunto de treinamento do caderno 3. O balanceamento do
+treinamento é feito por estratégia combinada de sobre e subamostragem, com teto de mil
+amostras por classe; o conjunto de teste não é balanceado.
 
 \begin{destaque}[Balancear o treino e não balancear o teste]
 Essa assimetria é deliberada e frequentemente invertida por engano.
@@ -434,7 +435,7 @@ Partição temporal $80/20$; simulado só em classes escassas \\
 Latente do autoencoder & 16 dimensões, 64 unidades LSTM &
 4 a 128 dimensões, conforme o capítulo \\
 \addlinespace
-Classes & Subconjunto $\{0,3,4,8\}$ &
+Classes & Subconjunto $\{3,4,8\}$ (falhas) &
 Todas as dez \\
 \bottomrule
 \end{tabular}
