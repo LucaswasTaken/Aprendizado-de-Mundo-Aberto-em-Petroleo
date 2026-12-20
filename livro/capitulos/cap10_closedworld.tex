@@ -79,11 +79,15 @@ informação alguma sobre se a entrada pertence ao domínio para o qual ele foi 
 É um alerta que vale muito além do monitoramento de poços.
 \end{destaque}
 
-\begin{destaque}[Por que este é o resultado central da tese]
+\begin{destaque}[Por que este é o resultado central do livro]
 Um classificador multiclasse, no mesmo experimento, teria acertado $0\,\%$ --- não por
 ser mal treinado, mas por construção. A restrição $\sum_k \hat{p}_k = 1$ o obriga a
 distribuir toda a massa de probabilidade entre as seis classes que conhece. A resposta
-``nenhuma delas'' não pertence ao seu espaço de saída.
+``nenhuma delas'' não pertence ao seu espaço de saída. É possível acrescentar
+depois um limiar sobre a probabilidade máxima e rejeitar as entradas de baixa
+confiança; mas essa rejeição depende de calibração e, como mostra a
+\cref{fig:closed-multiclasse}, o classificador costuma atribuir confiança alta
+justamente às instâncias da classe que não conhece.
 
 Os $89\,\%$ não medem, portanto, uma melhoria incremental sobre uma linha de base: eles
 medem a existência de uma capacidade que antes era literalmente inexpressável.
@@ -155,8 +159,8 @@ $\bm{T}$ \textbf{(s)} & \textbf{ACC} & \textbf{PR} & \textbf{REC} & $\bm{F_1}$ &
 
 \subsection{Três leituras da tabela}
 
-\paragraph{A tendência.} A acurácia cresce de $0{,}866$ para $0{,}966$ ao longo de duas
-ordens de grandeza de $T$. O ganho é real, mas modesto: dez pontos percentuais para um
+\paragraph{A tendência.} A acurácia cresce de $0{,}866$ para $0{,}966$ ao longo de uma
+faixa de cinquenta vezes em $T$. O ganho é real, mas modesto: dez pontos percentuais para um
 aumento de cinquenta vezes no comprimento da janela. E ele não é monótono --- há uma
 queda pronunciada em \SI{6000}{\second} ($0{,}869$), com revocação despencando para
 $0{,}832$.
@@ -208,7 +212,7 @@ minutos e meio de histórico --- custa $3{,}6$ pontos percentuais de acurácia n
 
 Esse número precisa ser confrontado, em cada implantação, com o intervalo disponível
 para agir. A faixa de trinta minutos a cinco horas antes atribuída a
-\citet{VARGAS2019} não foi confirmada na fonte consultada nesta revisão e, por isso, não
+\citet{VARGAS2019} não foi confirmada no artigo original e, por isso, não
 é usada aqui como evidência.
 
 \begin{destaque}[A conclusão que inverte a intuição]
@@ -264,7 +268,9 @@ A partir dela define-se um índice de proximidade da condição de hidrato,
   C_{\text{hid}} = 100 \, \frac{T - T_{\text{hid}}}{T},
   \label{eq:chid}
 \end{equation}
-onde $T$ é a temperatura medida. Valores negativos ou próximos de zero indicam operação
+onde $T$ é a temperatura medida, em graus Celsius. Como $T$ está no denominador, o
+índice depende da escala de temperatura: muda de valor se calculado em kelvin ou em
+graus Fahrenheit e perde sentido perto de \SI{0}{\celsius}. Valores negativos ou próximos de zero indicam operação
 dentro ou junto da envoltória de formação. A curva pressão--temperatura de referência é a
 de \citet{Safamirzaei2015}.
 

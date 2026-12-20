@@ -500,8 +500,7 @@ foram reabertas às \textbf{07:14}, e o poço retornou à condição normal às
 Dois pontos merecem atenção. Primeiro, o SMAPE de pico deste caso é o menor dos quatro
 --- cerca de metade do observado no segundo evento do poço 1 --- e ainda assim
 suficiente para ultrapassar o limiar com folga. Isso indica que $\tau = \mu + 3\sigma$
-está calibrado de forma conservadora o bastante para eventos de assinatura mais
-discreta.
+é sensível o bastante para eventos de assinatura mais discreta.
 
 Segundo, o sistema acompanhou corretamente o \emph{retorno} à normalidade, com uma hora
 e quinze minutos de defasagem em relação à reabertura das válvulas --- o tempo físico
@@ -543,7 +542,7 @@ erro agregado.
 
 \item \textbf{Hipótese de normalidade sobre o erro.} A regra $\mu + 3\sigma$ pressupõe
 uma distribuição que os dados não seguem exatamente. Na prática funciona, mas a taxa de
-falso positivo nominal de $0{,}3\,\%$ não deve ser levada ao pé da letra.
+falso positivo nominal de $0{,}135\,\%$ (unilateral) não deve ser levada ao pé da letra.
 
 \item \textbf{Avaliação limitada.} Três poços e quatro eventos. É evidência forte de
 funcionamento e evidência fraca de generalização.
@@ -573,9 +572,10 @@ sem classificar --- e é essa lacuna que o restante da Parte II ataca.}
 
 \begin{exercicios}
 \item O autoencoder comprime $500 \times 5 = \num{2500}$ valores em quatro dimensões.
-      Calcule a taxa de compressão e discuta, em termos de teoria da informação, que
-      tipos de estrutura podem sobreviver a essa compressão e quais necessariamente se
-      perdem.
+      Conte o número de parâmetros treináveis de cada camada da arquitetura e compare o
+      total com os \num{2500} valores de uma janela. Discuta, em termos de teoria da
+      informação, que tipos de estrutura podem sobreviver ao gargalo de quatro dimensões
+      e quais necessariamente se perdem.
 
 \item \textbf{Projeto de extensão.} Com acesso ao 3W e a um ambiente de aprendizado
       profundo, implemente o autoencoder descrito neste capítulo e treine-o sobre

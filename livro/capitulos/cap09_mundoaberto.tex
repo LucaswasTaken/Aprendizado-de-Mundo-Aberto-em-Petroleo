@@ -294,7 +294,7 @@ dados são de poços reais.
 \caption{Distribuição dos escores dos nove classificadores binários quando apresentados
 a janelas da anomalia de ICV --- uma classe que nenhum deles conhece. Seis dos nove
 (1, 3, 4, 6, 8 e 9) produzem escore identicamente nulo. O classificador da classe 2
-concentra-se em torno do limiar $0{,}5$, sem decidir. Os classificadores das classes 5 e
+concentra-se em torno de $0{,}5$, sem decidir. Os classificadores das classes 5 e
 7 distribuem massa acima do limiar. A linha tracejada indica o limiar de decisão.
 Adaptado de \citet{Lopes2025EAAI}.}
 \label{fig:aberto-icv-classificadores}
@@ -466,7 +466,7 @@ ser tolerante ($k = 2$). $R$ baixo indica grupo disperso, provavelmente contamin
 exige rigor ($k = 0$, ou seja, retém-se apenas o que está abaixo da distância média).
 Entre os dois extremos, interpola-se linearmente.
 
-Uma salvaguarda final: se o critério eliminar mais de dois terços do grupo, ele é
+Uma salvaguarda final: se o critério eliminar mais de um terço do grupo, ele é
 descartado e mantêm-se os dois terços mais próximos do centroide. Sem essa proteção, um
 grupo mal formado poderia ser reduzido a um punhado de amostras e ainda assim promovido
 a classe.
@@ -510,14 +510,14 @@ foi estimado corretamente.
 \centering
 \includegraphics[width=0.78\textwidth]{confusion_matrix_kmeans.png}
 \caption{Matriz de confusão normalizada do agrupamento por $K$-médias, agregada sobre as
-$\binom{9}{3} = 168$ combinações possíveis de três classes ocultas. A diagonal domina,
+$\binom{9}{3} = 84$ combinações possíveis de três classes ocultas. A diagonal domina,
 mas os erros não estão distribuídos de modo uniforme. Adaptado de
 \citet{Lopes2025EAAI}.}
 \label{fig:aberto-matriz-kmeans}
 \end{figure}
 
 Um caso favorável, contudo, não é evidência. Por isso o experimento foi repetido para
-\emph{todas} as $168$ combinações de três classes escolhidas entre nove, e a
+\emph{todas} as $84$ combinações de três classes escolhidas entre nove, e a
 \cref{fig:aberto-matriz-kmeans} agrega o resultado. A leitura importante não é a
 diagonal, e sim o padrão fora dela: os erros concentram-se nos mesmos pares que já
 haviam aparecido na \cref{fig:aberto-latente} e na rejeição da anomalia de ICV. Não é
@@ -541,8 +541,10 @@ treina-se um novo classificador binário, e nenhum dos existentes é tocado.
 \includegraphics[width=\textwidth]{classifier_with_ICV_with_10_classes.png}
 \caption{O mesmo cenário da \cref{fig:aberto-icv-classificadores}, agora com dez
 classificadores. O décimo foi treinado exclusivamente sobre as janelas antes rejeitadas
-e reivindica a maior parte delas; as reivindicações espúrias das classes 2 e 5
-retrocedem. Adaptado de \citet{Lopes2025EAAI}.}
+e reivindica a maior parte delas com escore próximo de $1$; o classificador da
+classe 2 deixa de se concentrar perto do limiar, e o da classe 7 deixa de reivindicar
+janelas. Resta uma pequena massa acima do limiar nos classificadores das classes 2, 3
+e 8. Adaptado de \citet{Lopes2025EAAI}.}
 \label{fig:aberto-dez-classes}
 \end{figure}
 
@@ -550,9 +552,10 @@ A \cref{fig:aberto-dez-classes} é o fecho experimental do ciclo, e deve ser lid
 com a \cref{fig:aberto-icv-classificadores}. São os mesmos dados de ICV apresentados ao
 mesmo conjunto de classificadores, com uma única diferença: um décimo classificador foi
 acrescentado, treinado apenas com o material que o próprio sistema havia separado como
-desconhecido. O que era detecção dispersa entre duas classes erradas torna-se uma
-reivindicação concentrada e correta --- a validação de que $0{,}98$ de acurácia na
-décima classe não custou desempenho nas nove anteriores.
+desconhecido. O que era detecção dispersa entre classes erradas torna-se uma
+reivindicação concentrada no décimo classificador. A figura não mostra, porém, o
+desempenho dos nove classificadores anteriores nas suas próprias classes; para afirmar
+que a nova classe não custou desempenho, seria preciso reavaliá-los.
 
 \begin{destaque}[O que esta figura não prova]
 O décimo classificador aprendeu a reconhecer a falha de ICV, mas ninguém lhe disse que
@@ -580,8 +583,8 @@ mecanismo de classes virtuais permite crescimento do repertório sem retreinamen
 global.
 
 \textbf{O que não funciona.} Quase metade das janelas de ICV foi absorvida pelas classes
-sintomáticas 5 e 7. A escolha da representação --- autoencoder, VAE ou DCN --- é
-irrelevante, o que sugere que o gargalo não foi identificado. As classes 4 e 5 falham
+sintomáticas 5 e 7. A escolha da representação --- autoencoder, VAE ou DCN --- pouco
+mudou o resultado neste protocolo, o que sugere que o gargalo está em outro lugar. As classes 4 e 5 falham
 sistematicamente. E, sobretudo, \textbf{as classes virtuais não têm nome}: o sistema
 produz ``grupo 11'', não ``falha de ICV''.
 
@@ -623,8 +626,8 @@ amostra. Os grupos validados tornam-se classes virtuais --- que ainda não têm 
 \begin{exercicios}
 \item O peso ótimo da OCSVM na decisão de rejeição é $0{,}74$, contra valores entre
       $0{,}23$ e $0{,}48$ nas decisões de reconhecimento. Explique essa assimetria em
-      termos da natureza discriminativa dos classificadores binários e da natureza
-      generativa dos modelos de suporte.
+      termos da natureza discriminativa dos classificadores binários e do fato de a
+      OCSVM descrever o suporte dos dados normais, sem modelar as outras classes.
 
 \item Implemente o limiar adaptativo da \cref{eq:aberto-kadaptativo}. Gere conjuntos
       sintéticos com diferentes graus de dispersão e verifique se o comportamento de $k$

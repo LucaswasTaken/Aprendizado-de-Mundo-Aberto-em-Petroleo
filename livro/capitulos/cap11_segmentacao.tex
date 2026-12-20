@@ -285,7 +285,7 @@ falsos alarmes depende do custo e da criticidade de cada classe; não pode ser d
 apenas pelas métricas agregadas. A revocação de $0{,}68$ é uma limitação relevante.
 
 \paragraph{Cinco poços perfeitos.} G1, A1, C2, D1 e F1 obtêm $1{,}00$ nas três métricas.
-Metade dos poços é resolvida completamente. Isso indica que o método não tem uma
+Mais da metade dos nove poços da tabela é resolvida completamente. Isso indica que o método não tem uma
 limitação intrínseca --- ele falha por razões específicas, em poços específicos, e essas
 razões podem ser investigadas.
 
@@ -311,19 +311,22 @@ SoftED --- precisão                                  & $\bm{0{,}00}$ \\
 
 Um modelo que segmenta com $95\,\%$ de acurácia e $85\,\%$ de IoU, e cuja precisão de
 detecção de evento é exatamente zero. Isso não é um resultado ruim --- é um resultado
-\emph{impossível}, sob a hipótese de que as anotações estão corretas.
+\emph{impossível}, se a anotação e a avaliação estiverem corretas.
 
 \begin{destaque}[O que precisão $0{,}00$ com revocação $1{,}00$ significa]
-Revocação $1{,}00$ indica que todo evento anotado tem uma detecção próxima. Precisão
-$0{,}00$ indica que nenhuma detecção está próxima de um evento anotado. As duas
-afirmações só são simultaneamente verdadeiras se houver \textbf{muitas} detecções, das
-quais apenas algumas caem perto de eventos anotados --- ou se houver um deslocamento
-sistemático maior que a tolerância entre o que o modelo detecta e o que está anotado.
+Pelas definições do \cref{cap:aprendizado}, precisão e revocação suaves têm o mesmo
+numerador, $\text{VP}_s$. Revocação $1{,}00$ exige $\text{VP}_s = m$, o número de
+eventos anotados; se há pelo menos um evento anotado e uma detecção, a precisão é então
+$m/n > 0$. Muitas detecções reduzem a precisão, mas não a levam a zero; e um
+deslocamento sistemático maior que a tolerância zera a revocação, não a precisão.
 
-A segunda hipótese é plausível e aponta para possível \emph{desalinhamento da anotação}
-do poço A3. A alta acurácia de segmentação é compatível com essa leitura, mas uma revisão
-cega por especialista é necessária para distingui-la de erro de implementação da métrica
-ou comportamento espúrio do modelo.
+A combinação observada só é possível, portanto, em dois casos: quando a métrica não
+encontrou nenhum evento anotado no poço ($m = 0$) --- e a revocação $1{,}00$ é o valor
+convencional que a implementação atribui a esse caso --- ou quando há um erro na
+implementação ou no pareamento entre rótulos e detecções. Ambos apontam para a cadeia
+de anotação e avaliação do poço A3, e não para o modelo: a alta acurácia de segmentação
+mostra que o modelo encontra a região anômala. Distinguir os dois casos exige
+reprocessar o A3 conferindo quantos eventos anotados chegam à métrica.
 \end{destaque}
 
 Este é o tipo de achado que justifica reportar múltiplas métricas em vez de uma. Nenhuma
@@ -391,9 +394,11 @@ avaliados, mas implantação requer validação prospectiva, latência e anális
 A interseção sobre união global é de $85\,\%$. A avaliação
 por SoftED, que atribui crédito parcial a detecções próximas do instante verdadeiro,
 dá precisão de $0{,}89$, revocação de $0{,}68$ e medida $F_1$ de $0{,}74$, com cinco dos
-dez poços resolvidos perfeitamente. O poço A3, com revocação $1{,}00$ e precisão
-$0{,}00$ apesar de $95\,\%$ de acurácia de segmentação, revela desalinhamento de
-anotação --- um achado que só a contradição entre métricas distintas torna visível.}
+nove poços avaliados resolvidos perfeitamente. O poço A3, com revocação $1{,}00$ e precisão
+$0{,}00$ apesar de $95\,\%$ de acurácia de segmentação, é uma combinação que as
+definições do SoftED não admitem quando há eventos anotados; ela aponta para um
+problema na anotação ou na avaliação desse poço --- um achado que só a contradição
+entre métricas distintas torna visível.}
 
 \begin{exercicios}
 \item Calcule o campo receptivo do gargalo da U-Net descrita, considerando núcleos de
@@ -415,9 +420,11 @@ anotação --- um achado que só a contradição entre métricas distintas torna
       valor de $k$ além do qual os resultados deixam de mudar? O que ele significa
       fisicamente?
 
-\item O poço A3 apresenta precisão $0{,}00$ e revocação $1{,}00$. Projete um procedimento
-      automático que detecte esse padrão de contradição entre métricas e sinalize
-      possíveis erros de anotação em um conjunto de dados novo.
+\item O poço A3 apresenta precisão $0{,}00$ e revocação $1{,}00$. Usando as fórmulas do
+      SoftED no \cref{cap:aprendizado}, mostre que essa combinação exige $m = 0$ ou um
+      erro de pareamento. Em seguida, projete um procedimento automático que detecte
+      contradições desse tipo entre métricas e sinalize possíveis erros de anotação ou de
+      avaliação em um conjunto de dados novo.
 
 \item A antecedência de detecção é de $0{,}22$. Proponha três modificações da arquitetura
       ou do treinamento que poderiam aumentá-la --- por exemplo, ponderação assimétrica

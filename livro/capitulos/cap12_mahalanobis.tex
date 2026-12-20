@@ -33,8 +33,9 @@ incentiva a \emph{separar} classes; ao contrário, ele gasta capacidade represen
 fielmente aquilo que é comum a todas elas.
 
 Um classificador multiclasse é treinado justamente para separar. A representação
-implícita em sua penúltima camada --- o vetor que alimenta a camada de saída --- é,
-por construção, um espaço em que as classes são linearmente separáveis.
+implícita em sua penúltima camada --- o vetor que alimenta a camada de saída --- é um
+espaço que o treinamento organiza para que a camada de saída consiga separar as classes
+de forma linear.
 
 A hipótese testada é que \textbf{esse espaço, construído para discriminar entre classes
 conhecidas, também é melhor para reconhecer o desconhecido neste protocolo} --- mesmo
@@ -147,8 +148,8 @@ e dimensão da representação.
 
 \paragraph{A classe 5 e o valor de $0{,}1\,\%$.} Um detector que identifica um décimo de
 um por cento das novidades de uma classe está, para todos os efeitos, cego a ela. Ainda
-assim, o Mahalanobis latente eleva o número a $67{,}5\,\%$ --- o pior resultado da
-coluna, e um ganho de seiscentas vezes. A classe 5 continua sendo o ponto fraco do
+assim, o Mahalanobis latente eleva o número a $67{,}5\,\%$ --- o segundo pior resultado
+da coluna, à frente só da classe 7, e um ganho de seiscentas vezes. A classe 5 continua sendo o ponto fraco do
 sistema em todos os capítulos deste livro.
 
 \paragraph{A classe 7 e o limite físico.} A incrustação no PCK atinge apenas $52{,}3\,\%$
@@ -230,12 +231,12 @@ Davies-Bouldin      & $4{,}5592$    & $\bm{1{,}746}$ \\
 A silhueta do latente do autoencoder é \textbf{negativa} ($-0{,}0149$): em média, as
 amostras estão mais próximas de um agrupamento vizinho do que do seu próprio. O latente
 do multiclasse atinge $0{,}2299$. O índice Calinski-Harabasz é quatro vezes maior e o
-Davies-Bouldin, dois pontos e meio menor.
+Davies-Bouldin, cerca de $2{,}6$ vezes menor.
 \end{resultadochave}
 
 \begin{destaque}[A explicação retroativa do \cref{cap:mundoaberto}]
-Silhueta negativa significa que \textbf{não há estrutura de classe} no latente do
-autoencoder. Isso explica, de uma vez, três observações anteriores:
+Silhueta negativa e próxima de zero significa que, em média, \textbf{não há
+separação entre as classes} no latente do autoencoder. Isso explica, de uma vez, três observações anteriores:
 
 por que autoencoder, VAE e DCN produziram desempenho equivalente --- todos otimizavam
 reconstrução, e nenhum criava separação;
@@ -327,12 +328,15 @@ A \cref{tab:mahal-evolucao} resume o percurso da \cref{parte:evolucao}.
 \end{table}
 
 \begin{destaque}[Uma lição sobre engenharia de sistemas de aprendizado]
-A progressão de $52\,\%$ a $98{,}2\,\%$ não veio de um modelo maior, de mais dados ou de
-uma arquitetura nova. Veio de duas mudanças conceituais: segmentar em vez de detectar
-(\cref{cap:segmentacao}) e representar com um classificador em vez de um autoencoder
-(este capítulo).
+A progressão de $52\,\%$ a $98{,}2\,\%$ não veio principalmente de um modelo maior.
+Ela reúne mudanças de naturezas diferentes: segmentar em vez de detectar
+(\cref{cap:segmentacao}), representar com um classificador em vez de um autoencoder
+(este capítulo) e trocar o escore de rejeição, do ensemble binário para a distância de
+Mahalanobis. Os dois experimentos também não usam exatamente os mesmos dados. A linha do
+espaço bruto ($67{,}5\,\%$) ajuda a separar parte desses efeitos: só a troca de
+representação, com o mesmo escore, leva de $67{,}5\,\%$ a $98{,}2\,\%$.
 
-Ambas custam pouco em implementação. Ambas exigiram identificar corretamente onde estava
+As duas mudanças conceituais custam pouco em implementação. Ambas exigiram identificar corretamente onde estava
 o gargalo --- e, no caso da representação, foi um resultado \emph{negativo} do
 \cref{cap:mundoaberto} que apontou o caminho. Resultados negativos, quando reportados,
 são informação.
@@ -368,7 +372,7 @@ permanecem inalteradas por este capítulo, que atua sobre a natureza da decisão
 sobre o instante em que ela é tomada.
 
 \item \textbf{Classes 5 e 7.} $67{,}5\,\%$ e $52{,}3\,\%$ mesmo no melhor espaço, por
-razões que são de rótulo e de escala temporal, respectivamente.
+razões que, como hipótese, são de rótulo e de escala temporal, respectivamente.
 
 \item \textbf{Ainda não há explicação.} O sistema agora detecta o desconhecido com
 $98{,}2\,\%$ de acerto e continua incapaz de dizer uma palavra sobre o que ele é.

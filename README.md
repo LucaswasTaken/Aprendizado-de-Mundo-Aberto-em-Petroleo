@@ -54,19 +54,21 @@ baixar, use o botão *Download raw file*.
 ## Código de apoio
 
 O **Apêndice E** mapeia cada conceito da Parte I a cadernos Jupyter executáveis do
-recurso *Introduction to Machine Learning Applied to Multivariate Time Series*, que
-integra o repositório oficial do projeto 3W:
+recurso *Introduction to Machine Learning using the 3W Toolkit 3.2.1*, apresentado no
+5th Workshop on the 3W Project (novembro de 2026), que integra o repositório oficial do
+projeto 3W e usa o 3W Toolkit nas próprias células:
 
 - Repositório 3W — <https://github.com/petrobras/3W>
-- Recurso didático — <https://github.com/petrobras/3W/tree/main/resources/introduction_to_ml_applied_to_mts>
+- Recurso didático — <https://github.com/petrobras/3W/tree/main/resources/introduction_to_ml_using_3w_toolkit_v3.2.1>
+- Versão anterior (4th Workshop on 3W, sem o toolkit) — <https://github.com/petrobras/3W/tree/main/resources/introduction_to_ml_applied_to_mts>
 
 | Caderno | Capítulos exercitados |
 |---|---|
-| `1_data_treatment` | Cap. 3 — janelamento, escalonamento, validação cruzada |
+| `1_data_treatment` | Caps. 3 e 4 — procedência, escalonamento, partição por evento, janelamento |
 | `2_visualization_techniques` | Caps. 3 e 6 — t-SNE, UMAP e as ressalvas sobre projeções |
 | `3_introduction_to_unsupervised_learning` | Caps. 5, 6 e 7 — autoencoder LSTM, limiar, OCSVM |
 | `4_introduction_to_supervised_learning` | Caps. 4 e 8 — árvores, SVM, MLP, métricas |
-| `5_clustering_methods` | Caps. 6 e 9 — K-médias, DBSCAN, MeanShift, silhueta, ARI |
+| `5_clustering_methods` | Caps. 6 e 9 — DTW hierárquico do toolkit, K-médias, DBSCAN, MeanShift, silhueta, ARI |
 
 ## Compilar a partir do fonte
 

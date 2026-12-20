@@ -38,6 +38,18 @@ Para listas ordenadas de $N$ segmentos, com $\rho_i$ a posição da classe corre
 \label{eq:for-topk}
 \end{equation}
 
+Para detecção de eventos com tolerância $k$ (SoftED), com $t_e$ o instante anotado,
+$t_d$ o da detecção, $ds_i$ a pontuação da detecção $i$, $m$ eventos e $n$ detecções:
+
+\begin{equation}
+\mu_e(t_d) = \max\!\left(\min\!\left(\frac{t_d - (t_e - k)}{k},\,
+\frac{(t_e + k) - t_d}{k}\right),\, 0\right),
+\qquad
+\text{PR}_s = \frac{\sum_i ds_i}{n}, \quad
+\text{REC}_s = \frac{\sum_i ds_i}{m}
+\label{eq:for-softed}
+\end{equation}
+
 \section{Erro de reconstrução e limiar}
 
 Erro percentual absoluto médio simétrico, usado como perda e como escore de anomalia
@@ -165,7 +177,8 @@ T_{\text{hid}} = -238{,}24469 + 78{,}99667x - 5{,}352544x^2
 \label{eq:for-motiee}
 \end{equation}
 
-Margem térmica percentual, com $T$ e $T_{\text{hid}}$ na mesma escala de temperatura:
+Margem térmica percentual, com $T$ e $T_{\text{hid}}$ em graus Celsius (o valor depende
+da escala, porque $T$ está no denominador):
 
 \begin{equation}
 C_{\text{hid}} = 100\,\frac{T-T_{\text{hid}}}{T}

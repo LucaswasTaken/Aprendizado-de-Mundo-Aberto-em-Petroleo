@@ -23,9 +23,10 @@
   doi={10.1109/WTS.2018.8363930}}
 
 @article{aranha2023system,
-author = {Aranha, Pedro and Gouveia Omena Lopes, Lucas and Paranhos Sobrinho, Eduardo and Oliveira, Igor and de Araújo, João and Santos, Bruno and Lima Junior, Eduardo and Silva, Thiago and Vieira, Thales and Lira, William and Policarpo, Nara and Pinto, Marcio Augusto},
+author = {Aranha, Pedro and Gouveia Omena Lopes, Lucas and Paranhos Sobrinho, Eduardo and Oliveira, Igor and de Araújo, João and Santos, Bruno and Lima Junior, Eduardo and Silva, Thiago and Vieira, Thales and Lira, William and Policarpo, Nara and Sampaio, Marcio Augusto},
 year = {2024},
 month = {03},
+number = {3},
 pages = {1540-1553},
 title = {A System to Detect Oilwell Anomalies Using Deep Learning and Decision Diagram Dual Approach},
 volume = {29},
@@ -77,6 +78,7 @@ doi = {1010801091646620191594283},}
   journal   = {Journal of Petroleum Exploration and Production Technology},
   year      = {2024},
   volume    = {14},
+  number    = {2},
   pages     = {567--581},
   doi       = {10.1007/s13202-023-01720-4},
   url       = {https://doi.org/10.1007/s13202-023-01720-4}
@@ -101,7 +103,7 @@ abstract = {Lithology identification using logging data is an essential part of 
   author={van der Maaten, Laurens and Hinton, Geoffrey},
   journal={Journal of Machine Learning Research},
   volume={9},
-  number={11},
+  number={86},
   pages={2579--2605},
   year={2008}
 }
@@ -134,15 +136,17 @@ abstract = {Lithology identification using logging data is an essential part of 
 
 
 
-@misc{openworld1,
-      title={Open-world Machine Learning: Applications, Challenges, and Opportunities}, 
-      author={Jitendra Parmar and Satyendra Singh Chouhan and Vaskar Raychoudhury and Santosh Singh Rathore},
-      year={2022},
-      eprint={2105.13448},
-      archivePrefix={arXiv},
-      primaryClass={cs.LG},
-      url={https://arxiv.org/abs/2105.13448}, 
+@article{openworld1,
+  author  = {Parmar, Jitendra and Chouhan, Satyendra Singh and Raychoudhury, Vaskar and Rathore, Santosh Singh},
+  title   = {Open-world Machine Learning: Applications, Challenges, and Opportunities},
+  journal = {ACM Computing Surveys},
+  volume  = {55},
+  number  = {10},
+  pages   = {1--37},
+  year    = {2023},
+  doi     = {10.1145/3561381}
 }
+
 
 @misc{openworld2,
       title={A Review of Open-World Learning and Steps Toward Open-World Learning Without Labels}, 
@@ -156,43 +160,48 @@ abstract = {Lithology identification using logging data is an essential part of 
 
 @misc{openworld3,
       title={Open-world Machine Learning: A Review and New Outlooks}, 
-      author={Fei Zhu and Shijie Ma and Zhen Cheng and Xu-Yao Zhang and Zhaoxiang Zhang and Cheng-Lin Liu},
-      year={2024},
+      author={Fei Zhu and Shijie Ma and Zhen Cheng and Xu-Yao Zhang and Zhaoxiang Zhang and Dacheng Tao and Cheng-Lin Liu},
+      year={2025},
       eprint={2403.01759},
       archivePrefix={arXiv},
       primaryClass={cs.LG},
       url={https://arxiv.org/abs/2403.01759}, 
 }
 
-@INPROCEEDINGS{dbscan,
-  author={Deng, Dingsheng},
-  booktitle={2020 7th International Forum on Electrical Engineering and Automation (IFEEA)}, 
-  title={DBSCAN Clustering Algorithm Based on Density}, 
-  year={2020},
-  volume={},
-  number={},
-  pages={949-953},
-  keywords={Machine learning algorithms;Clustering algorithms;Machine learning;Big Data;Prediction algorithms;Data mining;Unsupervised learning;DBSCAN Algorithm;Density Clustering;Machine Learning;Algorithm Research},
-  doi={10.1109/IFEEA51475.2020.00199}}
-
-@article{lopes2024use,
-  title={Use of LSTM Networks for Anomaly Classification in Oil Wells Emphasizing Hydrate Detection},
-  author={Lopes, Lucas Gouveia Omena and Vieira, Thales Miranda de Almeira and de Lima Junior, Eduardo Toledo and Lira, William Wagner Matos},
-  journal={SSRN Electronic Journal},
-  year={2024},
-  month={October},
-  doi={10.2139/ssrn.4996298}
+@inproceedings{dbscan,
+  author    = {Ester, Martin and Kriegel, Hans-Peter and Sander, J{\"o}rg and Xu, Xiaowei},
+  title     = {A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise},
+  booktitle = {Proceedings of the Second International Conference on Knowledge Discovery and Data Mining (KDD-96)},
+  address   = {Portland, OR, USA},
+  pages     = {226--231},
+  publisher = {AAAI Press},
+  year      = {1996}
 }
 
-@misc{DCN,
-      title={Deep Clustering: A Comprehensive Survey}, 
-      author={Yazhou Ren and Jingyu Pu and Zhimeng Yang and Jie Xu and Guofeng Li and Xiaorong Pu and Philip S. Yu and Lifang He},
-      year={2022},
-      eprint={2210.04142},
-      archivePrefix={arXiv},
-      primaryClass={cs.LG},
-      url={https://arxiv.org/abs/2210.04142}, 
+
+@inproceedings{DCN,
+  author    = {Yang, Bo and Fu, Xiao and Sidiropoulos, Nicholas D. and Hong, Mingyi},
+  title     = {Towards {K}-means-friendly Spaces: Simultaneous Deep Learning and Clustering},
+  booktitle = {Proceedings of the 34th International Conference on Machine Learning (ICML)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {70},
+  pages     = {3861--3870},
+  publisher = {PMLR},
+  year      = {2017},
+  url       = {https://proceedings.mlr.press/v70/yang17b.html}
 }
+
+@article{Ren2025deepclustering,
+  author  = {Ren, Yazhou and Pu, Jingyu and Yang, Zhimeng and Xu, Jie and Li, Guofeng and Pu, Xiaorong and Yu, Philip S. and He, Lifang},
+  title   = {Deep Clustering: A Comprehensive Survey},
+  journal = {IEEE Transactions on Neural Networks and Learning Systems},
+  volume  = {36},
+  number  = {4},
+  pages   = {5858--5878},
+  year    = {2025},
+  doi     = {10.1109/TNNLS.2024.3403155}
+}
+
 
 
 
@@ -247,27 +256,39 @@ journal = {Communications in Statistics - Theory and Methods},
 doi = {10.1080/03610927408827101}
 }
 
-@ARTICLE{meanshift,
-  author={Comaniciu, D. and Meer, P.},
-  journal={IEEE Transactions on Pattern Analysis and Machine Intelligence}, 
-  title={Mean shift: a robust approach toward feature space analysis}, 
-  year={2002},
-  volume={24},
-  number={5},
-  pages={603-619},
-  keywords={Robustness;Pattern recognition;Convergence;Density functional theory;Kernel;Smoothing methods;Image segmentation;Image resolution;Image analysis;Image color analysis},
-  doi={10.1109/34.1000236}}
-
-@article{Shu2022,
-author = {Shu, Xiaosong and Bao, Tengfei and Yangtao, Li and Jian, Gong and Zhang, Kang},
-year = {2022},
-month = {08},
-pages = {1-16},
-title = {VAE-TALSTM: a temporal attention and variational autoencoder-based long short-term memory framework for dam displacement prediction},
-volume = {38},
-journal = {Engineering with Computers},
-doi = {10.1007/s00366-021-01362-2}
+@article{meanshift,
+  author  = {Fukunaga, Keinosuke and Hostetler, Larry D.},
+  title   = {The Estimation of the Gradient of a Density Function, with Applications in Pattern Recognition},
+  journal = {IEEE Transactions on Information Theory},
+  volume  = {21},
+  number  = {1},
+  pages   = {32--40},
+  year    = {1975},
+  doi     = {10.1109/TIT.1975.1055330}
 }
+
+@article{Cheng1995meanshift,
+  author  = {Cheng, Yizong},
+  title   = {Mean Shift, Mode Seeking, and Clustering},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {17},
+  number  = {8},
+  pages   = {790--799},
+  year    = {1995},
+  doi     = {10.1109/34.400568}
+}
+
+@article{Comaniciu2002meanshift,
+  author  = {Comaniciu, D. and Meer, P.},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  title   = {Mean Shift: A Robust Approach Toward Feature Space Analysis},
+  year    = {2002},
+  volume  = {24},
+  number  = {5},
+  pages   = {603--619},
+  doi     = {10.1109/34.1000236}
+}
+
 
 @article{Almeida2022,
 author = {D'Almeida, Albino and Bergiante, Níssia and Ferreira, Geraldo and Leta, Fabiana and Lima, Claudio and Lima, Gilson},
@@ -1240,13 +1261,17 @@ url = {https://www.altumintelligence.com/articles/a/Time-Series-Prediction-Using
   year = {2007}
 }
 
-@MISC{scipy,
-  author = {Eric Jones and Travis Oliphant and Pearu Peterson and others},
-  title = {{SciPy}: Open source scientific tools for {Python}},
-  year = {2001},
-  owner = {Vaio},
-  timestamp = {2013.10.10},
+@article{scipy,
+  author  = {Virtanen, Pauli and Gommers, Ralf and Oliphant, Travis E. and Haberland, Matt and Reddy, Tyler and Cournapeau, David and others},
+  title   = {{SciPy} 1.0: Fundamental Algorithms for Scientific Computing in {Python}},
+  journal = {Nature Methods},
+  volume  = {17},
+  number  = {3},
+  pages   = {261--272},
+  year    = {2020},
+  doi     = {10.1038/s41592-019-0686-2}
 }
+
 
 @INPROCEEDINGS{ju1998reliability,
   author = {Ju, G.T. and Power, T.L. and Tallin, A.G.},
@@ -1484,10 +1509,12 @@ year = {2017}
 
 @article{montie1991,
   title={Estimate possibility of hydrates},
-  author={Monet Motiee},
+  author={Motiee, M.},
   journal={Hydrocarbon Processing},
   year={1991},
   volume={70},
+  number={7},
+  month=jul,
   pages={98-99},
   url={https://api.semanticscholar.org/CorpusID:99486113}
 }
@@ -1569,12 +1596,14 @@ journal = {Proceedings - ICASSP, IEEE International Conference on Acoustics, Spe
 }
 
 @inproceedings{Malhotra2015LongST,
-  title={Long Short Term Memory Networks for Anomaly Detection in Time Series},
-  author={Pankaj Malhotra and Lovekesh Vig and Gautam Shroff and Puneet Agarwal},
-  booktitle={ESANN},
-  organization = {"ESANN 2015"},
-  year={2015}
+  title     = {Long Short Term Memory Networks for Anomaly Detection in Time Series},
+  author    = {Malhotra, Pankaj and Vig, Lovekesh and Shroff, Gautam and Agarwal, Puneet},
+  booktitle = {Proceedings of the European Symposium on Artificial Neural Networks, Computational Intelligence and Machine Learning (ESANN)},
+  address   = {Bruges, Belgium},
+  pages     = {89--94},
+  year      = {2015}
 }
+
 
 @inbook{Taylor2015,
 author = {Shawe-Taylor, John and Žličar, Blaž},
@@ -1615,22 +1644,14 @@ publisher = {Porto Alegre: Bookman}
     commit = {5bcac37}
  }
 
-@MISC{Safamirzaei2015,
-   author =       "M. Safamirzaei",
-   title =        "Predict gas hydrate formation temperature with a simple correlation",
-   month =        "June",
-   year =         "2015",
-   url =         {http://www.gasprocessingnews.com/features/201508/predict-gas-hydrate-formation-temperature-with-a-simple-correlation.aspx},
-   howpublished = {http://www.gasprocessingnews.com/features/201508/predict-gas-hydrate-formation-temperature-with-a-simple-correlation.aspx},
+@misc{Safamirzaei2015,
+   author       = {Safamirzaei, Mani},
+   title        = {Predict gas hydrate formation temperature with a simple correlation},
+   howpublished = {Gas Processing \& LNG, July/August 2015},
+   year         = {2015},
+   url          = {https://gasprocessingnews.com/articles/2015/08/predict-gas-hydrate-formation-temperature-with-a-simple-correlation/}
  }
 
-@PHDTHESIS{matrins2018,
-  author = {Marins, M. A.},
-  title = {Machine learning techniques applied to hydrate failure detection on production lines},
-  school = {UFRJ},
-  year = {2018},
-  optaddress = {Rio de Janeiro}
-}
 
 @article{WIDODO2007,
 title = "Support vector machine in machine condition monitoring and fault diagnosis",
@@ -1662,16 +1683,16 @@ abstract = "The process of combining multiple computational intelligence techniq
 }
 
 @article{Smola2004,
-title = "A tutorial on support vector regression",
-journal = "Statistics and Computing",
-volume = "14",
-number = "3",
-year = "2004",
-issn = "1573-1375",
-doi = "https://doi.org/10.1023/B:STCO.0000035301.49549.88",
-author = "Alex Smola  and Bernhard Scholkopf",
-
+  author  = {Sch{\"o}lkopf, Bernhard and Platt, John C. and Shawe-Taylor, John and Smola, Alex J. and Williamson, Robert C.},
+  title   = {Estimating the Support of a High-Dimensional Distribution},
+  journal = {Neural Computation},
+  volume  = {13},
+  number  = {7},
+  pages   = {1443--1471},
+  year    = {2001},
+  doi     = {10.1162/089976601750264965}
 }
+
 
 @article{Sloan2003,
 title = "Fundamental principles and applications of natural gas hydrates",
@@ -1726,7 +1747,7 @@ journal = {Test Engineering and Management}
 @inproceedings{bronstad2021data,
     author = {Chrisander Brønstad and Sergio L. Netto and Antonio L.L. Ramos},
     title = {Data-driven Detection and Identification of Undesirable Events in Subsea Oil Wells},
-    booktitle = {Proceedings of the International Conference on Advances in Condition-Based Monitoring},
+    booktitle = {SENSORDEVICES 2021: The Twelfth International Conference on Sensor Device Technologies and Applications},
     year = {2021},
     pages = {1--6},
     publisher = {IARIA},
@@ -1924,13 +1945,8 @@ doi = {https://doi.org/10.14778/3401960.3401973}
   doi = {https://doi.org/10.1016/j.apenergy.2024.118181}
 }
 
-@article{marins2020fault,
-    author = {Matheus A. Marins and Bettina D. Barros and Ismael H. Santos and others},
-    title = {Fault detection and classification in oil wells and production/service lines using random forest},
-    journal = {Journal of Petroleum Science and Engineering},
-    year = {2021},
-    doi = {10.1016/j.petrol.2020.107879},
-}
+
+
 
 @article{QIAO20233624,
 title = {A BiGRU joint optimized attention network for recognition of drilling conditions},
@@ -1991,17 +2007,22 @@ doi = {10.1080/10916466.2022.2055571},
     author = {Aurea Soriano-Vargas and Rafael Werneck and Renato Moura and Pedro {Mendes Júnior} and Raphael Prates and Manuel Castro and Maiara Gonçalves and Manzur Hossain and Marcelo Zampieri and Alexandre Ferreira and Alessandra Davólio and Bernd Hamann and Denis José Schiozer and Anderson Rocha},
     title = {A visual analytics approach to anomaly detection in hydrocarbon reservoir time series data},
     journal = {Journal of Petroleum Science and Engineering},
+    volume = {206},
+    pages = {108988},
     year = {2021},
     doi = {10.1016/j.petrol.2021.108988},
 }
 
-@article{carvalho2021flow,
+@inproceedings{carvalho2021flow,
     author = {Carvalho, Bruno Guilherme and Vaz Vargas, Ricardo Emanuel and Salgado, Ricardo Menezes and Munaro, Celso José and Varejão, Flávio Miguel},
     title = {Flow Instability Detection in Offshore Oil Wells with Multivariate Time Series Machine Learning Classifiers},
-    booktitle = {30th International Symposium on Industrial Electronics},
+    booktitle = {2021 IEEE 30th International Symposium on Industrial Electronics (ISIE)},
+    address = {Kyoto, Japan},
+    pages = {1--6},
     year = {2021},
     doi = {10.1109/ISIE45552.2021.9576310},
 }
+
 
 @article{castro2021unsupervised,
     author = {A.O. de Salvo Castro and M. de Jesus Rocha Santos and F.R. Leta and others},
@@ -2079,7 +2100,10 @@ abstract = {Novelty detection is the task of classifying test data that differ i
 
 @article{gatta2022predictive,
     author = {Gatta, Federico and Giampaolo, Fabio and Chiaro, Diletta and Piccialli, Francesco},
-    year = {2022},
+    year = {2024},
+    volume = {41},
+    number = {2},
+    pages = {e13128},
     title = {Predictive maintenance for offshore oil wells by means of deep learning features extraction},
     journal = {Expert Systems},
     doi = {10.1111/exsy.13128},
@@ -3198,6 +3222,7 @@ doi = {https://doi.org/10.2118/212846-PA},
 title = "Improving performance of one-class classifiers applied to anomaly detection in oil wells",
 journal = "Journal of Petroleum Science and Engineering",
 volume = "218",
+pages = "110983",
 year = "2022",
 issn = "0920-4105",
 doi = "https://doi.org/10.1016/j.petrol.2022.110983",
@@ -3312,13 +3337,16 @@ doi = {https://doi.org/10.1016/j.fuel.2022.126696}
 
 
 
-@misc{Kingma2014,
-  author = {Kingma, D. P. and Ba, J.},
-  title = {Adam: A Method for Stochastic Optimization},
-  year = {2014},
-  note = {arXiv preprint, last revised 30 January 2017},
-  url = {https://doi.org/10.48550/arXiv.1412.6980}
+@inproceedings{Kingma2014,
+  author    = {Kingma, Diederik P. and Welling, Max},
+  title     = {Auto-Encoding Variational {Bayes}},
+  booktitle = {2nd International Conference on Learning Representations (ICLR 2014)},
+  address   = {Banff, Canada},
+  year      = {2014},
+  note      = {arXiv:1312.6114},
+  url       = {https://arxiv.org/abs/1312.6114}
 }
+
 
 
 
@@ -3385,10 +3413,11 @@ doi = {https://doi.org/10.1016/j.fuel.2022.126696}
 }
 
 @inproceedings{Turan2021,
-  author = {Turan, E. M. and Jaschke, J.},
+  author = {Turan, Evren M. and J{\"a}schke, Johannes},
   title = {Classification of Undesirable Events in Oil Well Operation},
   booktitle = {23rd International Conference on Process Control (PC)},
-  address = {Strbske Pleso, Slovakia},
+  address = {{\v{S}}trbsk{\'e} Pleso, Slovakia},
+  pages = {157--162},
   year = {2021},
   doi = {10.1109/PC52310.2021.9447527}
 }
@@ -3439,12 +3468,15 @@ doi = {https://doi.org/10.1016/j.fuel.2022.126696}
 %% ===== Entradas adicionais do artigo sobre a camada de agente LLM =====
 
 @inproceedings{Lopes2026OTC,
-  author    = {Lopes, Lucas Gouveia Omena and Vieira, Thales Miranda de Almeida and Aranha, Pedro Esteves and {Lima Junior}, Eduardo Toledo de and Lira, William Wagner Matos},
+  author    = {Lopes, Lucas Gouveia Omena and Vieira, Thales Miranda de Almeida and Oliveira, Igor de Melo Nery and Silva, A. C. and {Lima Junior}, Eduardo Toledo de and Lira, William Wagner Matos and Vargas, Ricardo Emanuel Vaz and Aranha, Pedro Esteves},
   title     = {Real-Time Recognition of Operational Events in Oil Wells Using {U-Net} Segmentation and Distance-Based Classification},
   booktitle = {Offshore Technology Conference},
+  address   = {Houston, TX, USA},
+  month     = may,
   year      = {2026},
   note      = {OTC-36929-MS}
 }
+
 
 @article{Lopes2025EAAI,
   author  = {Lopes, Lucas Gouveia Omena and Vieira, Thales Miranda de Almeida and Aranha, Pedro Esteves and {Lima Junior}, Eduardo Toledo de and Lira, William Wagner Matos},
@@ -3544,7 +3576,7 @@ doi = {https://doi.org/10.1016/j.fuel.2022.126696}
              Ciarelli, Patrick Marques and Varej{\~a}o, Fl{\'a}vio Miguel and
              Barrocas, Felipe Muntzberg and Carneiro, Jo{\~a}o Neuenschwander Escosteguy and
              Scramignon, Matheus Lima and Castello Branco, Rodrigo and
-             Sequeira, Tiago Pereira and de Lima Junior, Eduardo Toledo and
+             Siqueira, Tiago Pereira and de Lima Junior, Eduardo Toledo and
              de Melo Nery Oliveira, Igor and Lopes, Lucas Gouveia Omena and
              de Gouveia, Lucas Pereira and Peixer, Guilherme Fidelis and
              Lozano Cadena, Jaime Andr{\'e}s},
@@ -3568,11 +3600,20 @@ doi = {https://doi.org/10.1016/j.fuel.2022.126696}
 
 @misc{Lopes2026Intro3W,
   author       = {Lopes, Lucas Gouveia Omena},
-  title        = {Introduction to Machine Learning Applied to Multivariate Time Series},
+  title        = {Introduction to Machine Learning using the {3W} Toolkit 3.2.1},
   year         = {2026},
-  howpublished = {Recurso da comunidade 3W, \url{https://github.com/petrobras/3W/tree/main/resources/introduction_to_ml_applied_to_mts}},
-  note         = {Apresentado no 4th Workshop on 3W}
+  howpublished = {Recurso da comunidade 3W, \url{https://github.com/petrobras/3W/tree/main/resources/introduction_to_ml_using_3w_toolkit_v3.2.1}},
+  note         = {Apresentado no 5th Workshop on the 3W Project, novembro de 2026}
 }
+
+@misc{Lopes2025IntroMTS,
+  author       = {Lopes, Lucas Gouveia Omena},
+  title        = {Introduction to Machine Learning Applied to Multivariate Time Series},
+  year         = {2025},
+  howpublished = {Recurso da comunidade 3W, \url{https://github.com/petrobras/3W/tree/main/resources/introduction_to_ml_applied_to_mts}},
+  note         = {Apresentado no 4th Workshop on 3W, outubro de 2025}
+}
+
 
 @misc{Qwen2025,
   author        = {{Qwen Team}},
@@ -3606,6 +3647,8 @@ doi = {https://doi.org/10.1016/j.fuel.2022.126696}
   title   = {Overcoming the Closed-World Assumption with Binary Classifier Ensembles for Anomaly Classification in Oil Wells},
   journal = {Petroleum Science and Technology},
   year    = {2026},
+  pages   = {1--21},
+  note    = {Publicado online em 21 jun. 2026},
   doi     = {10.1080/10916466.2026.2691576}
 }
 
@@ -3613,7 +3656,8 @@ doi = {https://doi.org/10.1016/j.fuel.2022.126696}
   author = {Lopes, Lucas Gouveia Omena and Vieira, Thales Miranda de Almeida and {Lima Junior}, Eduardo Toledo de and Lira, William Wagner Matos},
   title  = {An Explainable {LLM} Agent Layer for Open-World Anomaly Detection in Oil Wells},
   year   = {2026},
-  note   = {Preprint}
+  note   = {arXiv:2608.04041},
+  url    = {https://arxiv.org/abs/2608.04041}
 }
 
 @inproceedings{Ronneberger2015,
@@ -3626,14 +3670,25 @@ doi = {https://doi.org/10.1016/j.fuel.2022.126696}
 }
 
 @article{Salles2024softed,
-  author  = {Salles, Rebecca and Lima, Janio and Reis, Marcos and Coutinho, Rafaelli and Pacitti, Esther and Masseglia, Florent and Akbarinia, Reza and Chen, Chao and Garibaldi, Jonathan and Porto, Fabio and Ogasawara, Eduardo},
+  author  = {Salles, Rebecca and Lima, Janio and Reis, Michel and Coutinho, Rafaelli and Pacitti, Esther and Masseglia, Florent and Akbarinia, Reza and Chen, Chao and Garibaldi, Jonathan and Porto, Fabio and Ogasawara, Eduardo},
   title   = {{SoftED}: Metrics for Soft Evaluation of Time Series Event Detection},
-  journal = {Computers and Industrial Engineering},
+  journal = {Computers \& Industrial Engineering},
   volume  = {198},
   pages   = {110728},
   year    = {2024},
   doi     = {10.1016/j.cie.2024.110728}
 }
+
+@inproceedings{Lavin2015NAB,
+  author    = {Lavin, Alexander and Ahmad, Subutai},
+  title     = {Evaluating Real-Time Anomaly Detection Algorithms -- the {Numenta} Anomaly Benchmark},
+  booktitle = {14th IEEE International Conference on Machine Learning and Applications (ICMLA)},
+  address   = {Miami, FL, USA},
+  pages     = {38--44},
+  publisher = {IEEE},
+  year      = {2015}
+}
+
 
 @article{Scheirer2013,
   author  = {Scheirer, Walter J. and {Rocha}, Anderson de Rezende and Sapkota, Archana and Boult, Terrance E.},
@@ -3658,10 +3713,11 @@ doi = {https://doi.org/10.1016/j.fuel.2022.126696}
 }
 
 @inproceedings{Vaswani2017,
-  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, Lukasz and Polosukhin, Illia},
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, {\L}ukasz and Polosukhin, Illia},
   title     = {Attention Is All You Need},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
   volume    = {30},
+  pages     = {5998--6008},
   year      = {2017}
 }
 
