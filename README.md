@@ -96,7 +96,7 @@ latexmk -pdf -outdir=build livro/main.tex
 ```
 livro/main.tex          documento principal, partes e apêndices
 livro/preambulo.tex     pacotes, ambientes e macros
-livro/referencias.bib   bibliografia (233 entradas)
+livro/referencias.bib   bibliografia (235 entradas)
 livro/frontmatter/      prefácio, guia de leitura, siglas e notação
 livro/capitulos/        capítulos 1 a 18
 livro/apendices/        glossário, notação, formulário, reprodução e prática
