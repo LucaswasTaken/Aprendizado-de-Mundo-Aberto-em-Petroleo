@@ -9,6 +9,8 @@ Laboratório de Computação Científica e Visualização — Universidade Feder
 [![Licença: CC BY 4.0](https://img.shields.io/badge/licen%C3%A7a-CC%20BY%204.0-blue.svg)](LICENSE.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22306796.svg)](https://doi.org/10.5281/zenodo.22306796)
 
+[English version](README.en.md)
+
 ### ➜ **[Ler o livro (PDF, 249 páginas)](dist/Aprendizado-de-Mundo-Aberto-em-Petroleo.pdf)**
 
 **ISBN:** 978-65-02-28836-8 · **DOI:** [10.5281/zenodo.22306796](https://doi.org/10.5281/zenodo.22306796)
@@ -70,6 +72,29 @@ projeto 3W e usa o 3W Toolkit nas próprias células:
 | `4_introduction_to_supervised_learning` | Caps. 4 e 8 — árvores, SVM, MLP, métricas |
 | `5_clustering_methods` | Caps. 6 e 9 — DTW hierárquico do toolkit, K-médias, DBSCAN, MeanShift, silhueta, ARI |
 
+## Implementações em Python
+
+A pasta [`implementacoes/`](implementacoes/) traz uma implementação de cada técnica dos
+capítulos 3 a 14, construída sobre o 3W Toolkit e executável no 3W Dataset 2.0, o mesmo
+conjunto dos resultados do livro. O arquivo
+[`implementacoes/indice.json`](implementacoes/indice.json) lista cada técnica com
+capítulo, seção, arquivo e comando, e cada pasta tem o seu README. O Apêndice D descreve
+a pasta.
+
+```bash
+cd implementacoes
+pip install -e ".[testes]"
+python -m pytest                                        # testes sintéticos, sem o 3W
+python exemplos/cap08_binarios.py --dataset /caminho/para/3W/dataset/ --rapido
+```
+
+## Agente do livro
+
+A pasta [`agente/`](agente/) traz um site estático com um assistente que responde só com
+o texto do livro, citando capítulo e seção, explica as implementações e traduz trechos
+para o inglês. Ele roda no navegador de quem visita, com o modelo e a chave dessa
+pessoa. Veja [`agente/README.md`](agente/README.md).
+
 ## Compilar a partir do fonte
 
 Requer uma distribuição TeX completa (TeX Live ou MiKTeX) com `pdflatex`, `bibtex` e
@@ -96,7 +121,7 @@ latexmk -pdf -outdir=build livro/main.tex
 ```
 livro/main.tex          documento principal, partes e apêndices
 livro/preambulo.tex     pacotes, ambientes e macros
-livro/referencias.bib   bibliografia (233 entradas)
+livro/referencias.bib   bibliografia (235 entradas)
 livro/frontmatter/      prefácio, guia de leitura, siglas e notação
 livro/capitulos/        capítulos 1 a 18
 livro/apendices/        glossário, notação, formulário, reprodução e prática
@@ -105,6 +130,8 @@ livro/editorial/        ficha catalográfica e manifesto
 scripts/                comandos de compilação para Windows, Linux e macOS
 dist/                   PDF final versionado
 docs/                   créditos de figuras e relatório de revisão
+implementacoes/         uma implementação em Python de cada técnica, sobre o 3W 2.0
+agente/                 site com o assistente do livro
 build/                  artefatos locais de compilação (ignorado pelo Git)
 ```
 

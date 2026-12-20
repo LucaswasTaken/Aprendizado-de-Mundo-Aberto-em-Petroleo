@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "livro_mundo_aberto",
+      "front_man": "guia_do_livro",
+      "aliases": [
+        "livro_mundo_aberto",
+        "guia_do_livro"
+      ],
+      "url": "livro_mundo_aberto"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

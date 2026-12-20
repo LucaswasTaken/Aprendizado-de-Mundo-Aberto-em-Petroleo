@@ -1,0 +1,83 @@
+{
+  "brand": "Open-World Learning book assistant",
+  "networks": [
+    {
+      "name": "livro_mundo_aberto",
+      "front_man": "guia_do_livro",
+      "hocon": "./livro_mundo_aberto.network.json",
+      "description": "Ask what each chapter covers, where a method appears, how to reproduce it on 3W and get passages in English. Pergunte o que cada capítulo cobre, onde um método aparece, como reproduzi-lo no 3W e peça trechos traduzidos. Answers come from the book's text, with chapter and section.",
+      "tags": [
+        "agentified-website",
+        "open-book",
+        "oil-and-gas"
+      ],
+      "sample_queries": [
+        "Where does the book explain the Mahalanobis distance in latent space?",
+        "Translate into English the section of chapter 12 on the Mahalanobis distance as a score.",
+        "Como reproduzo no 3W a técnica do capítulo 11?",
+        "Quais são os objetivos do capítulo sobre a camada de agente?",
+        "Can you sell me a printed copy?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Só os agentes deste site e as ações de leitura da própria página."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "livro_mundo_aberto",
+    "front_man": "guia_do_livro",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#173f3a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "livro_mundo_aberto",
+        "front_man": "guia_do_livro",
+        "aliases": [
+          "livro_mundo_aberto",
+          "guia_do_livro"
+        ],
+        "url": "livro_mundo_aberto"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "ler_estado_do_livro",
+      "ver_capitulo",
+      "buscar_no_livro",
+      "ler_secao",
+      "listar_implementacoes",
+      "ler_implementacao"
+    ]
+  }
+}

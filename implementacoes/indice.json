@@ -1,0 +1,101 @@
+[
+  {
+    "id": "dados_3w",
+    "tecnica": "Carga e preparação do 3W 2.0 com o 3W Toolkit",
+    "capitulo": "3",
+    "secao": "Três procedências; Desbalanceamento; Vazamento temporal e vazamento entre poços",
+    "arquivo": "implementacoes/mundo_aberto/comum/dados.py",
+    "descricao": "Lê o 3W Dataset 2.0 com ParquetDataset, imputa com ImputeMissing, escala com Normalize, janela com Windowing e particiona por evento com KFoldSplitter. Acrescenta a política de procedência do livro (reais sempre, simuladas só em classes com menos de 30 reais, desenhadas nunca), a partição temporal 80/20 e a partição por poço.",
+    "como_rodar": "from mundo_aberto.comum import janelas_do_3w; janelas_do_3w('dataset/', classes=range(10))"
+  },
+  {
+    "id": "softed",
+    "tecnica": "SoftED e métricas de avaliação",
+    "capitulo": "4",
+    "secao": "Avaliação de detecção de eventos",
+    "arquivo": "implementacoes/mundo_aberto/cap04_metricas/metricas.py",
+    "descricao": "Métricas por amostra do 3W Toolkit; SMAPE, intervalo de Wilson, IoU, acurácia top-k; SoftED (pertinência triangular, matriz de confusão suave) e detecção antecipada, medida à parte porque o SoftED é simétrico.",
+    "como_rodar": "PYTHONPATH=implementacoes python implementacoes/exemplos/cap04_softed.py"
+  },
+  {
+    "id": "redes_profundas",
+    "tecnica": "Autoencoder LSTM, autoencoder variacional e DCN",
+    "capitulo": "5",
+    "secao": "Autoencoders",
+    "arquivo": "implementacoes/mundo_aberto/cap05_redes/redes.py",
+    "descricao": "Autoencoder LSTM com latente denso (configurações dos capítulos 7, 9 e 12), VAE com perda de reconstrução mais KL, DCN com termo de K-médias no latente e classificador LSTM cuja penúltima camada é o latente do multiclasse.",
+    "como_rodar": "from mundo_aberto.cap05_redes import AutoencoderLSTM; AutoencoderLSTM(200, 4, (32, 8), 16)"
+  },
+  {
+    "id": "escores_novidade",
+    "tecnica": "Escores de novidade e agrupamento",
+    "capitulo": "6",
+    "secao": "Quatro escores de novidade; Agrupamento; Avaliar agrupamentos sem rótulos",
+    "arquivo": "implementacoes/mundo_aberto/cap06_novidade/novidade.py",
+    "descricao": "Erro de reconstrução (SMAPE), OCSVM, Mahalanobis com covariância regularizada e rejeição por ensemble; K-médias, MeanShift e DBSCAN com silhueta, Davies-Bouldin e Calinski-Harabasz; agrupamento hierárquico por DTW do 3W Toolkit.",
+    "como_rodar": "from mundo_aberto.cap06_novidade import Mahalanobis, agrupar, indices_internos"
+  },
+  {
+    "id": "sistema_dual",
+    "tecnica": "Detector por autoencoder do sistema dual",
+    "capitulo": "7",
+    "secao": "O detector por autoencoder",
+    "arquivo": "implementacoes/mundo_aberto/cap07_dual/dual.py",
+    "descricao": "Autoencoder LSTM 16-4 com perda SMAPE, ruído de até 0,5 %, limiar mu + 3 sigma e três níveis de risco. Usa as colunas de estado de válvula do 3W 2.0 para reiniciar o treino a cada manobra. O livro usou dados de operador; aqui roda sobre o 3W.",
+    "como_rodar": "PYTHONPATH=implementacoes python implementacoes/exemplos/cap07_dual.py --dataset CAMINHO"
+  },
+  {
+    "id": "ensemble_binario",
+    "tecnica": "Ensemble binário um-contra-todos com rejeição",
+    "capitulo": "8",
+    "secao": "Uma mudança de pergunta; Metodologia",
+    "arquivo": "implementacoes/mundo_aberto/cap08_binarios/binarios.py",
+    "descricao": "Um classificador binário LSTM por classe, com subamostragem da classe negativa, partição temporal 80/20, busca aleatória de hiperparâmetros e rejeição quando nenhum escore passa de tau. Inclui a linha de base OCSVM no espaço bruto.",
+    "como_rodar": "PYTHONPATH=implementacoes python implementacoes/exemplos/cap08_binarios.py --dataset CAMINHO"
+  },
+  {
+    "id": "ciclo_mundo_aberto",
+    "tecnica": "Ciclo de mundo aberto",
+    "capitulo": "9",
+    "secao": "As seis etapas",
+    "arquivo": "implementacoes/mundo_aberto/cap09_mundo_aberto/ciclo.py",
+    "descricao": "Latente de autoencoder, voto ponderado entre classificador binário e OCSVM por classe com rejeição em tau = 0,65, estimador de K por floresta aleatória com oito atributos, K-médias, refino pelo limiar adaptativo com salvaguarda de um terço e promoção a classe virtual.",
+    "como_rodar": "PYTHONPATH=implementacoes python implementacoes/exemplos/cap09_mundo_aberto.py --dataset CAMINHO"
+  },
+  {
+    "id": "classe_escondida",
+    "tecnica": "Protocolo da classe escondida e índice de hidrato",
+    "capitulo": "10",
+    "secao": "O experimento da classe escondida; Validação contra um modelo físico",
+    "arquivo": "implementacoes/mundo_aberto/cap10_classe_escondida/protocolo.py",
+    "descricao": "Treina o ensemble sem uma classe (a 8 no livro) e mede a rejeição dessa classe; varredura do comprimento de janela; correlação de Motiee para a temperatura de formação de hidrato e o índice C_hid.",
+    "como_rodar": "PYTHONPATH=implementacoes python implementacoes/exemplos/cap10_classe_escondida.py --dataset CAMINHO"
+  },
+  {
+    "id": "segmentacao_unet",
+    "tecnica": "Segmentação com U-Net unidimensional",
+    "capitulo": "11",
+    "secao": "A U-Net unidimensional; Avaliação por SoftED",
+    "arquivo": "implementacoes/mundo_aberto/cap11_segmentacao/unet.py",
+    "descricao": "U-Net 1-D por sensor (32 e 64 filtros, gargalo de 128, atalhos), janelas de 200 passos com deslizamento de 100 a cada 5 s, combinação das máscaras e avaliação por acurácia, IoU, SoftED e detecção antecipada.",
+    "como_rodar": "PYTHONPATH=implementacoes python implementacoes/exemplos/cap11_segmentacao.py --dataset CAMINHO"
+  },
+  {
+    "id": "mahalanobis_latente",
+    "tecnica": "Mahalanobis no espaço de representação",
+    "capitulo": "12",
+    "secao": "A distância de Mahalanobis como escore; Três espaços em competição",
+    "arquivo": "implementacoes/mundo_aberto/cap12_mahalanobis/mahalanobis.py",
+    "descricao": "Mahalanobis por classe com limiar no percentil 95, comparado em três espaços: bruto, latente de autoencoder (LSTM 256-128, Dense 128) e penúltima camada de um multiclasse (64). Devolve detecção, falso alarme e índices internos de cada espaço.",
+    "como_rodar": "PYTHONPATH=implementacoes python implementacoes/exemplos/cap12_mahalanobis.py --dataset CAMINHO"
+  },
+  {
+    "id": "agente_metricas",
+    "tecnica": "Métricas, perfis e prompt da camada de linguagem",
+    "capitulo": "14",
+    "secao": "As treze métricas; Perfis de classe; O prompt",
+    "arquivo": "implementacoes/mundo_aberto/cap14_agente/agente.py",
+    "descricao": "Treze métricas por sensor entre base e evento, relação P-PDG x P-TPT e sensor dominante, perfis de classe com IQR em duas passagens, prompt com três candidatas e novidade, validação da resposta e chamada opcional a um modelo por API compatível com OpenAI.",
+    "como_rodar": "PYTHONPATH=implementacoes python implementacoes/exemplos/cap14_agente.py --dataset CAMINHO"
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "networks": [
+    {
+      "name": "livro_mundo_aberto"
+    }
+  ],
+  "actions": {
+    "version": 1
+  }
+}

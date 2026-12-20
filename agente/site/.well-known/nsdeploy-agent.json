@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "livro_mundo_aberto",
+  "front_man": "guia_do_livro",
+  "available": false,
+  "reason": "This is a static bundle; a public MCP facade requires an application host."
+}

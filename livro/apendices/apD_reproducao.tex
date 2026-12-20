@@ -9,7 +9,8 @@ Os experimentos do livro foram feitos com código próprio, anterior à adoção
 3W Toolkit. Quem for reconstruí-los hoje pode usar o toolkit para as etapas comuns ---
 carga dos arquivos Parquet, imputação, escalonamento, partição e janelamento --- e
 implementar à parte o que é específico de cada capítulo. O \cref{cap:pratica} mostra
-essa divisão de trabalho em escala de aula.
+essa divisão de trabalho em escala de aula, e a \cref{sec:rep-implementacoes} descreve
+uma implementação de cada técnica feita assim.
 
 \section{Dados}
 
@@ -272,6 +273,49 @@ identificador exato do endpoint NIM e sua revisão também não estão documenta
 fontes disponíveis. Assim, os parâmetros deste apêndice permitem reconstrução aproximada, mas
 não repetição bit a bit nem auditoria independente de todos os números. Esses itens são
 lacunas de evidência, não valores a serem inferidos.
+\end{destaque}
+
+\section{Implementações em Python}
+\label{sec:rep-implementacoes}
+
+A pasta \texttt{implementacoes/} do repositório do livro traz uma implementação em
+Python de cada técnica, para rodar no 3W~2.0. Sempre que possível, ela usa o 3W Toolkit
+para carregar, imputar, escalar, janelar, particionar e medir; o que o toolkit ainda não
+oferece está implementado à parte e marcado como tal. Os modelos estão em PyTorch, que
+já vem com o toolkit. O arquivo \texttt{implementacoes/indice.json} lista cada técnica
+com capítulo, seção, arquivo e comando, e cada pasta tem o seu README com o que difere
+do livro.
+
+\begin{table}[htbp]
+\centering
+\caption{Implementações em Python por capítulo, na pasta \texttt{implementacoes/mundo\_aberto/}.}
+\label{tab:rep-implementacoes}
+\small
+\begin{tabular}{lp{4.6cm}p{5.4cm}}
+\toprule
+\textbf{Capítulo} & \textbf{Pasta} & \textbf{Técnica} \\
+\midrule
+\cref{cap:dados} & \texttt{comum} & Carga do 3W~2.0 com o toolkit, procedência, partições e janelas \\
+\cref{cap:aprendizado} & \texttt{cap04\_metricas} & Métricas, SoftED, detecção antecipada e Wilson \\
+\cref{cap:profundo} & \texttt{cap05\_redes} & Autoencoder LSTM, VAE e DCN \\
+\cref{cap:novidades} & \texttt{cap06\_novidade} & Escores de novidade e agrupamento \\
+\cref{cap:dual} & \texttt{cap07\_dual} & Detector por autoencoder e níveis de risco \\
+\cref{cap:binarios} & \texttt{cap08\_binarios} & Ensemble um-contra-todos com rejeição \\
+\cref{cap:mundoaberto} & \texttt{cap09\_mundo\_aberto} & Ciclo de mundo aberto e classes virtuais \\
+\cref{cap:closedworld} & \texttt{cap10\_classe\_escondida} & Classe escondida e índice de hidrato \\
+\cref{cap:segmentacao} & \texttt{cap11\_segmentacao} & U-Net 1-D, IoU e SoftED \\
+\cref{cap:mahalanobis} & \texttt{cap12\_mahalanobis} & Mahalanobis em três espaços \\
+\cref{cap:agente} & \texttt{cap14\_agente} & Métricas, perfis e prompt do agente \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{destaque}[Método, não cópia]
+Essas implementações reproduzem o método de cada capítulo, e não o código original dos
+experimentos, que não foi publicado. Os números que elas produzem podem diferir dos do
+livro por diferenças de framework, de inicialização e de detalhes que o texto não fixa;
+o README de cada pasta lista essas escolhas. O \cref{cap:dual} usa dados de um operador,
+e sua implementação mostra o método sobre o 3W.
 \end{destaque}
 
 \section{Protocolos de avaliação}
