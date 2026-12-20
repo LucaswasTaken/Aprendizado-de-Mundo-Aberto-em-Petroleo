@@ -5,6 +5,12 @@ Este apêndice reúne as informações disponíveis para reconstruir os experime
 descritos no livro: origem dos dados, ambiente computacional, hiperparâmetros e
 protocolos de avaliação. Ele não equivale a um pacote de reprodução completo.
 
+Os experimentos do livro foram feitos com código próprio, anterior à adoção do
+3W Toolkit. Quem for reconstruí-los hoje pode usar o toolkit para as etapas comuns ---
+carga dos arquivos Parquet, imputação, escalonamento, partição e janelamento --- e
+implementar à parte o que é específico de cada capítulo. O \cref{cap:pratica} mostra
+essa divisão de trabalho em escala de aula.
+
 \section{Dados}
 
 \subsection{O 3W}
@@ -214,7 +220,8 @@ Bruto & 800 dimensões (200 passos $\times$ 4 variáveis) \\
 Latente do autoencoder & 128 dimensões; Entrada $\to$ LSTM 256 $\to$ LSTM 128 $\to$
 Dense 128 \\
 Latente do multiclasse & 64 dimensões; penúltima camada do classificador \\
-Cabeça binária & Latente(128) $\to$ Dense 64 ReLU $\to$ Dense 32 ReLU $\to$
+Cabeça binária & Representação (bruta, latente do autoencoder ou latente do
+multiclasse) $\to$ Dense 64 ReLU $\to$ Dense 32 ReLU $\to$
 Dense 2 \ing{softmax} \\
 Limiar de novidade & Percentil 95 das distâncias de referência \\
 Limiar binário & 0,3 \\
@@ -262,7 +269,7 @@ O repositório desta edição não contém os scripts de treinamento e avaliaç�
 derivadas em formato legível por máquina, as sementes das execuções, os ambientes
 congelados nem os registros completos das chamadas ao serviço de linguagem. O
 identificador exato do endpoint NIM e sua revisão também não estão documentados nas
-fontes disponíveis. Assim, os parâmetros abaixo permitem reconstrução aproximada, mas
+fontes disponíveis. Assim, os parâmetros deste apêndice permitem reconstrução aproximada, mas
 não repetição bit a bit nem auditoria independente de todos os números. Esses itens são
 lacunas de evidência, não valores a serem inferidos.
 \end{destaque}
@@ -273,13 +280,14 @@ lacunas de evidência, não valores a serem inferidos.
 
 \item[Classe escondida (\cref{cap:closedworld}).] Treina-se o sistema com $|\mathcal{K}|
 - 1$ classes, omitindo uma. Avaliam-se as instâncias da classe omitida: acerto significa
-rejeição. Repete-se para cada classe.
+rejeição. No livro, a classe omitida é a 8 (hidrato na produção); o mesmo protocolo
+pode ser repetido para cada uma das demais classes.
 
 \item[Comparação de arquiteturas (\cref{cap:mundoaberto}).] Mesma partição, mesmo
 protocolo, mesma métrica; varia-se apenas o gerador da representação.
 
-\item[Varredura de janela (\cref{cap:closedworld}).] Repete-se o protocolo de classe
-escondida para comprimentos de janela de 150 a 7500 passos.
+\item[Varredura de janela (\cref{cap:closedworld}).] Avalia-se o ensemble com a mesma
+partição para comprimentos de janela de \SI{150}{\second} a \SI{7500}{\second}.
 
 \item[Validação (\cref{cap:resultados-agente}).] Apresentam-se ao agente decisões
 corretas e incorretas de um classificador; mede-se precisão e revocação no julgamento.

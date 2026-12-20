@@ -213,7 +213,8 @@ que permite paralelização do processamento da sequência.
 \begin{description}[leftmargin=0pt,style=nextline,itemsep=0.35em]
 
 \item[Detecção antecipada] Fração de eventos detectados antes do instante anotado pelo
-especialista. Métrica da família SoftED.
+especialista. É medida à parte do SoftED, cuja tolerância é simétrica e não premia
+antecipação.
 
 \item[Erro percentual absoluto médio simétrico] Métrica de erro de reconstrução limitada
 e simétrica em relação a sobre e subestimação.
@@ -231,7 +232,8 @@ amostras pequenas e a proporções próximas de zero ou um.
 sensibilidade.
 
 \item[SoftED] Família de métricas de detecção de eventos com tolerância temporal, que
-credita parcialmente detecções próximas ao instante anotado.
+credita parcialmente detecções próximas ao instante anotado, com peso que cai
+linearmente até zero a uma distância $k$, antes ou depois do evento.
 
 \item[Top-$k$] Métrica que considera acerto se a resposta correta está entre as $k$
 primeiras posições de uma lista ordenada.

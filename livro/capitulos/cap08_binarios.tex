@@ -65,8 +65,8 @@ declarado, mas que se revelaram decisivos.
 
 \begin{description}[leftmargin=0pt,style=nextline,itemsep=0.5em]
 
-\item[Extensibilidade incremental.] Acrescentar uma décima classe custa \emph{um}
-treinamento. Nenhum dos nove classificadores existentes precisa ser tocado, porque
+\item[Extensibilidade incremental.] Acrescentar uma nova classe custa \emph{um}
+treinamento. Nenhum dos classificadores existentes precisa ser tocado, porque
 nenhum deles depende dos demais. Em um classificador multiclasse, acrescentar uma classe
 altera a camada de saída e exige retreinamento completo. Essa propriedade é o que torna
 viável o ciclo de incorporação de novas classes do \cref{cap:mundoaberto}.
@@ -141,7 +141,7 @@ próprias classes anômalas.
   \item Extração de janelas com sobreposição.
   \item \textbf{Divisão temporal $80/20$ dentro de cada instância}, e não divisão
         aleatória de janelas. Essa decisão, discutida na
-        \cref{sec:dados-telemetria} e vizinhança, custa alguns pontos percentuais de
+        \cref{sec:dados-vazamento}, custa alguns pontos percentuais de
         acurácia reportada e é a diferença entre um número honesto e um número inflado
         por vazamento.
   \item Subamostragem da classe negativa para atenuar o desbalanceamento induzido pela
@@ -203,12 +203,13 @@ Divisão treino/teste     & Temporal, $80/20$ \\
 \end{table}
 
 \begin{destaque}[Por que busca aleatória e não busca em grade]
-Com cinco hiperparâmetros e uma grade grosseira de cinco valores cada, seriam
-$5^5 = \num{3125}$ combinações por classe, ou \num{28125} treinamentos. A busca
+Com os quatro hiperparâmetros buscados e uma grade grosseira de cinco valores cada,
+seriam $5^4 = 625$ combinações por classe, ou \num{6250} treinamentos para as dez
+classes. A busca
 aleatória com cem amostras cobre o espaço de forma mais eficiente quando poucos
 hiperparâmetros dominam o desempenho --- o que é o caso aqui, e é o resultado clássico
-sobre o assunto. O ponto prático: nove classes tornam qualquer procedimento de busca
-nove vezes mais caro, e isso obriga a escolher métodos econômicos.
+sobre o assunto. O ponto prático: um classificador por classe torna qualquer
+procedimento de busca dez vezes mais caro, e isso obriga a escolher métodos econômicos.
 \end{destaque}
 
 \section{Resultados por classe}
@@ -352,7 +353,7 @@ Se a taxonomia for internamente inconsistente, mudar apenas a arquitetura não r
 problema. As classes 4 e 5 tendem a
 apresentar desempenho ruim em todos os capítulos deste livro: $0{,}69$ e $0{,}79$ aqui;
 $67{,}5\,\%$ de detecção de novidade para a classe 5 no \cref{cap:mahalanobis} contra
-mais de $96\,\%$ das demais; $18{,}5\,\%$ de acerto na primeira escolha do agente para a
+mais de $96\,\%$ da maioria das demais; $18{,}5\,\%$ de acerto na primeira escolha do agente para a
 classe 4 no \cref{cap:resultados-agente}.
 
 A recomendação que emerge --- e que o \cref{cap:sintese} formaliza --- é tratá-las como
@@ -393,8 +394,8 @@ de arquitetura.
 
 \section{O que falta}
 
-Este capítulo estabeleceu que a rejeição é estruturalmente possível e que ela não custa
-acurácia. Restam três lacunas, que organizam o restante do livro.
+Este capítulo mostrou que a rejeição é estruturalmente possível e que, neste
+protocolo, ela não custou acurácia em relação ao multiclasse. Restam três lacunas, que organizam o restante do livro.
 
 \begin{enumerate}[leftmargin=*,itemsep=0.4em]
 
@@ -472,8 +473,8 @@ exclui limitações dos modelos.}
 \item \citet{LopesTese2025} --- a tese que originou este capítulo.
 \item \citet{Lopes2026PST} --- a extensão que constitui o \cref{cap:closedworld}, com a
       validação da capacidade de rejeição.
-\item \citet{Marins2021} e \citet{marins2020fault} --- os trabalhos de referência
-      comparados na \cref{tab:binarios-porclasse}.
+\item \citet{Marins2021} --- o trabalho de referência
+      comparado na \cref{tab:binarios-porclasse}.
 \item \citet{Scheirer2013} --- o arcabouço teórico que justifica a rejeição.
 \item \citet{Smola2004} --- a OCSVM, cujo desempenho aqui ilustra a importância do
       espaço de representação.

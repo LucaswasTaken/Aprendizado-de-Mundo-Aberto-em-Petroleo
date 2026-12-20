@@ -11,9 +11,12 @@ Ao final deste capítulo, você será capaz de:
   \item justificar por que a acurácia simples é enganosa em cenários desbalanceados e
         escolher a métrica adequada ao objetivo operacional;
   \item construir intervalos de confiança de Wilson para proporções e usá-los para
-        decidir se uma diferença entre métodos é significativa;
+        julgar quanto uma estimativa é incerta, sabendo por que a sobreposição de dois
+        intervalos não basta para decidir se uma diferença é significativa;
   \item distinguir avaliação por amostra, por instância e por evento, e reconhecer
-        quando cada uma responde à pergunta certa.
+        quando cada uma responde à pergunta certa;
+  \item calcular as métricas suaves do SoftED e explicar por que a antecedência de
+        detecção precisa ser medida à parte.
 \end{itemize}
 \end{objetivos}
 
@@ -176,12 +179,80 @@ Uma métrica que penaliza igualmente ``cinco segundos adiantado'' e ``nunca dete
 não está medindo o que interessa.
 \end{exemplo}
 
-A família SoftED \citep{Salles2024softed} resolve isso introduzindo uma tolerância
-temporal $k$: uma detecção é creditada como verdadeiro positivo se ocorrer dentro de
-$k$ amostras do evento real, com peso decrescente conforme a distância. O
-\cref{cap:segmentacao} avalia a U-Net com $k = \num{1000}$ --- aproximadamente dezesseis
-minutos --- e reporta separadamente a taxa de \emph{detecção precoce}, isto é, a fração
-de eventos sinalizados antes do instante rotulado.
+A família SoftED \citep{Salles2024softed} --- de \ing{Soft Evaluation of Event
+Detection} --- resolve isso trocando a pergunta ``a detecção caiu exatamente no
+instante do evento?'' por ``quão perto do evento a detecção caiu?''. A tolerância deixa
+de ser binária e passa a ser gradual.
+
+\subsection{Como o SoftED pontua uma detecção}
+
+Seja $t_e$ o instante anotado de um evento e $t_d$ o instante de uma detecção. Fixada
+uma tolerância $k$, medida na mesma unidade de tempo da série, a pertinência da
+detecção ao evento é uma função triangular centrada no evento:
+\begin{equation}
+  \mu_e(t_d) = \max\!\left(\min\!\left(\frac{t_d - (t_e - k)}{k},\;
+               \frac{(t_e + k) - t_d}{k}\right),\; 0\right).
+  \label{eq:softed-mu}
+\end{equation}
+Uma detecção exatamente no instante anotado recebe pertinência $1$; uma detecção a
+$k/2$ do evento recebe $0{,}5$; uma detecção a $k$ ou mais recebe $0$. Cada detecção é
+associada ao evento de maior pertinência, e cada evento aceita no máximo uma detecção,
+a mais próxima. A pontuação resultante de cada detecção, $ds_i \in [0,1]$, substitui o
+``acertou ou errou'' da matriz de confusão.
+
+\begin{definicao}{Matriz de confusão suave}
+Sejam $m$ o número de eventos anotados, $n$ o número de detecções, $|X|$ o número de
+instantes da série e $ds_i$ a pontuação da detecção $i$. As contagens suaves são
+\begin{align}
+  \text{VP}_s &= \textstyle\sum_{i=1}^{n} ds_i, &
+  \text{FP}_s &= \textstyle\sum_{i=1}^{n} (1 - ds_i), \nonumber\\
+  \text{FN}_s &= m - \text{VP}_s, &
+  \text{VN}_s &= (|X| - m) - \text{FP}_s.
+  \label{eq:softed-contagens}
+\end{align}
+Precisão, revocação e $F_1$ são calculadas com as fórmulas usuais sobre essas
+contagens. Em particular, $\text{PR}_s = \text{VP}_s / n$ e
+$\text{REC}_s = \text{VP}_s / m$.
+\end{definicao}
+
+Duas consequências práticas decorrem diretamente das fórmulas. Quando $k$ tende a
+zero, o SoftED volta a ser a avaliação rígida: só conta a detecção que cai no instante
+exato. E a precisão e a revocação suaves compartilham o mesmo numerador
+$\text{VP}_s$; portanto, se um poço tem eventos anotados e detecções, não é possível
+obter revocação $1$ com precisão $0$. Uma combinação desse tipo indica que um dos
+denominadores está vazio ou que a implementação tem um erro, e é por aí que a
+investigação deve começar (ver o poço A3 no \cref{cap:segmentacao}).
+
+\paragraph{A escolha de $k$.} O artigo original usa $k = 15$ amostras como valor
+padrão, mas recomenda que $k$ represente o tempo de resposta aceitável no domínio:
+quanto tempo depois (ou antes) do instante anotado uma detecção ainda teria o mesmo
+valor para quem opera. Em poços, isso depende da classe. Uma golfada exige reação em
+minutos; uma incrustação admite horas. Uma escolha honesta fixa $k$ a partir desse
+requisito antes de ver os resultados e, se possível, reporta a sensibilidade das
+métricas a $k$. O \cref{cap:segmentacao} avalia a U-Net com $k = \num{1000}$
+amostras --- a $1$\,Hz, cerca de dezesseis minutos.
+
+\paragraph{O que o SoftED não mede: antecedência.} A função de
+\cref{eq:softed-mu} é \emph{simétrica}: uma detecção cinco minutos antes do evento e
+outra cinco minutos depois recebem a mesma pontuação. O SoftED mede, portanto,
+\emph{se} o evento foi encontrado e \emph{quão perto} do instante anotado, mas não
+premia a antecipação. Quem quer saber se o sistema avisa antes do especialista precisa
+de uma medida separada. Neste livro, essa medida é a \emph{detecção antecipada}: a
+fração de eventos sinalizados antes do instante anotado, reportada ao lado do SoftED
+no \cref{cap:segmentacao}. Outras métricas fazem escolhas diferentes. O \ing{Numenta
+Anomaly Benchmark} (NAB) de \citet{Lavin2015NAB}, por exemplo, usa uma janela assimétrica que premia mais a
+detecção que chega cedo. Não há escolha neutra; a métrica deve refletir o que a
+operação valoriza.
+
+\begin{exemplo}{SoftED em números}
+Uma série tem dois eventos anotados, em $t = \num{1000}$ e $t = \num{5000}$, e a
+tolerância é $k = 100$. O detector emite três detecções: em $t = 1010$,
+$t = 5060$ e $t = 3000$. As pertinências são $0{,}90$, $0{,}40$ e $0$,
+respectivamente. Assim, $\text{VP}_s = 1{,}30$, $\text{FP}_s = 0{,}10 + 0{,}60 + 1 =
+1{,}70$ e $\text{FN}_s = 2 - 1{,}30 = 0{,}70$. A precisão suave é $1{,}30/3 = 0{,}43$ e
+a revocação suave é $1{,}30/2 = 0{,}65$. Na avaliação rígida ($k \to 0$), as três
+detecções seriam falsos positivos e os dois eventos seriam perdidos.
+\end{exemplo}
 
 \begin{destaque}[Três níveis de avaliação]
 Ao ler qualquer tabela deste livro, verifique primeiro o nível:
@@ -326,8 +397,9 @@ esconderia.
 
 \begin{destaque}[Prática]
 O caderno \texttt{4\_introduction\_to\_supervised\_learning}, descrito no
-\cref{cap:pratica}, treina árvores, florestas, SVM e redes densas sobre o 3W e reporta as
-métricas discutidas aqui \citep{Lopes2026Intro3W}. É o caminho mais curto para ver, em
+\cref{cap:pratica}, treina árvores, florestas, SVM e redes densas sobre o 3W e reporta, com as
+funções de métricas do 3W Toolkit, as métricas discutidas aqui
+\citep{Lopes2026Intro3W}. É o caminho mais curto para ver, em
 dados reais, por que a acurácia simples engana sob desbalanceamento.
 \end{destaque}
 
@@ -338,7 +410,9 @@ enganosa: um detector inútil atinge $99{,}7\,\%$. A acurácia balanceada, defin
 média de revocação e especificidade, corrige o problema. A escolha entre precisão e
 revocação deve seguir a consequência operacional do erro, não a conveniência do número.
 Erros de reconstrução são medidos por SMAPE, relativo, simétrico e limitado. A avaliação
-de detecção de eventos exige tolerância temporal, formalizada pela família SoftED, e a
+de detecção de eventos exige tolerância temporal, formalizada pela família SoftED, que
+dá a cada detecção um crédito parcial conforme a distância ao evento; como essa
+tolerância é simétrica, a antecedência precisa ser medida à parte. A
 avaliação de segmentação exige IOU além de acurácia. Sistemas que devolvem
 \ing{rankings} são avaliados por acurácia top-$k$, que deve sempre ser lida contra a
 linha de base do acaso. Toda proporção estimada de amostra pequena deve vir acompanhada
@@ -367,6 +441,12 @@ de intervalo de confiança de Wilson.}
       $k \in \{10, 100, 500, 1000, 5000\}$ e discuta como escolher $k$ a partir de
       requisitos operacionais.
 
+\item Refaça o exemplo ``SoftED em números'' com a terceira detecção movida de
+      $t = 3000$ para $t = 940$. Calcule as novas contagens suaves. Em seguida, mostre
+      que uma detecção $60$ amostras \emph{antes} de um evento e outra $60$ amostras
+      \emph{depois} recebem a mesma pontuação, e proponha uma medida complementar que
+      distinga os dois casos.
+
 \item Um sistema devolve três hipóteses ordenadas para um problema de nove classes.
       Calcule a acurácia top-1, top-2 e top-3 esperadas sob escolha aleatória
       \emph{sem} repetição. Em seguida, calcule quantas vezes acima do acaso estão os
@@ -379,8 +459,11 @@ de intervalo de confiança de Wilson.}
 \end{exercicios}
 
 \begin{leituras}
-\item \citet{Salles2024softed} introduzem a família SoftED e discutem em profundidade a
-      inadequação das métricas por amostra para detecção de eventos.
+\item \citet{Salles2024softed} introduzem a família SoftED, discutem em profundidade a
+      inadequação das métricas por amostra para detecção de eventos e disponibilizam
+      uma implementação de referência em R.
+\item \citet{Lavin2015NAB} descrevem o NAB, cuja pontuação premia a detecção antecipada;
+      é um bom contraponto à tolerância simétrica do SoftED.
 \item \citet{Wilson1927} é o artigo original do intervalo que leva seu nome; curto e
       surpreendentemente legível.
 \item \citet{Pimentel2014review} discutem, em sua revisão de detecção de novidade, os

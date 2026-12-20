@@ -61,7 +61,7 @@ centenas de metros abaixo do leito marinho, é uma válvula do tipo \ing{flapper
 mantida aberta por pressão hidráulica aplicada por uma linha de controle. \emph{A
 falha segura é o fechamento}: se a pressão hidráulica se perde por qualquer motivo, a
 válvula fecha. Essa escolha de projeto --- correta do ponto de vista de segurança ---
-é a origem do fechamento espúrio, um dos eventos mais frequentes no conjunto 3W.
+é a origem do fechamento espúrio da DHSV, a classe 2 do conjunto 3W.
 
 \item[Válvulas de gás de elevação (GLV).] Em poços com elevação artificial por gás,
 permitem a injeção de gás do anular para a coluna, reduzindo a densidade da mistura e,
@@ -89,11 +89,11 @@ e no conjunto 3W:
 \textbf{Sigla} & \textbf{Nome} & \textbf{Função} \\
 \midrule
 M1 & Master 1        & Válvula mestre inferior da linha de produção; primeira barreira. \\
-M2 & Master 2        & Válvula mestre superior; segunda barreira em série com M1. \\
+M2 & Master 2        & Válvula mestra do anular. \\
 W1 & Wing 1          & Válvula de asa da linha de produção. \\
-W2 & Wing 2          & Válvula de asa da linha de serviço ou anular. \\
+W2 & Wing 2          & Válvula lateral (de asa) do anular. \\
 XO & \ing{Cross-Over}& Interliga produção e anular; usada em operações especiais. \\
-PXO & \ing{Production Cross-Over} & Cruzamento dedicado à produção. \\
+PXO & \ing{Pig Cross-Over} & Interligação usada para a passagem de \ing{pig}. \\
 CKP & \ing{Production Choke} & Válvula reguladora de produção; controla a vazão por
     estrangulamento. Também chamada PCK. \\
 CKGL & \ing{Gas-Lift Choke} & Válvula reguladora da injeção de gás de elevação. \\
@@ -128,7 +128,7 @@ Adaptado de \citet{aranha2023system}.}
 A \cref{fig:dominio-esquema} situa os sensores no caminho do fluido. Essa geometria
 explica boa parte do que vem a seguir: o PDG está a montante de tudo e responde primeiro
 a variações no reservatório; o TPT está no leito marinho, onde o resfriamento é máximo;
-o PT está a jusante da reguladora, e portanto enxerga a pressão já estrangulada. Duas
+o PT de produção fica a jusante da válvula de asa W1, depois da árvore de natal. Duas
 anomalias de mesma origem física produzem assinaturas diferentes em cada um desses
 pontos, e é essa diferença que os modelos exploram.
 
@@ -236,8 +236,9 @@ aquífera por falha de isolamento.
 
 \textbf{Assinatura.} Água é mais densa que óleo. O aumento da fração de água eleva a
 massa específica média da coluna, aumentando a pressão hidrostática. Espera-se aumento
-de P-PDG e mudança no gradiente entre fundo e cabeça. A temperatura pode cair, já que a
-água tem capacidade calorífica maior.
+de P-PDG e mudança no gradiente entre fundo e cabeça. A temperatura no topo tende a
+subir, já que a água tem capacidade calorífica maior e perde menos calor no caminho
+até a cabeça do poço.
 
 \textbf{Dificuldade.} O evento é gradual em muitos casos reais, o que o confunde com
 declínio natural. A classe 1 apresenta desempenho apenas mediano em quase todos os
@@ -254,8 +255,8 @@ a jusante (P-TPT) despenca. As duas pressões divergem de forma inequívoca. As
 temperaturas caem, pois cessa o transporte convectivo de calor do fundo.
 
 \textbf{Consequência para os métodos.} A classe 2 é aquela em que praticamente todo
-método deste livro atinge desempenho excelente --- 95\,\% no ensemble binário do
-\cref{cap:closedworld}, 100\,\% na detecção de novidade do \cref{cap:resultados-agente}.
+método deste livro atinge desempenho excelente --- 92\,\% no ensemble binário do
+\cref{cap:binarios}, 100\,\% na detecção de novidade do \cref{cap:resultados-agente}.
 É o caso fácil, e serve de controle positivo: um método que falhe na classe 2 tem um
 defeito estrutural.
 
@@ -289,7 +290,7 @@ estabilidade.
 \textbf{Advertência.} A classe 4 é \emph{sintomática}, não causal. Instabilidade de
 fluxo é aquilo que se observa; o que a causou pode ser qualquer coisa. Essa
 característica explica por que ela apresenta o pior desempenho médio do livro --- 69\,\%
-no ensemble binário (\cref{cap:closedworld}), 18,5\,\% na primeira escolha do agente
+no ensemble binário (\cref{cap:binarios}), 18,5\,\% na primeira escolha do agente
 (\cref{cap:resultados-agente}) --- e por que foi deliberadamente excluída de dois dos
 três estudos com modelos de linguagem.
 
@@ -304,7 +305,8 @@ deixa de conseguir entregar fluido à mesma taxa).
 
 \textbf{Advertência.} Como a classe 4, é sintomática. O \cref{cap:mahalanobis} reporta
 para ela o pior resultado de detecção de novidade de toda a Tabela correspondente:
-67,5\,\% no espaço latente, contra mais de 96\,\% para as demais classes.
+67,5\,\% no espaço latente, à frente apenas da classe 7 (52,3\,\%), enquanto a maioria
+das demais passa de 96\,\%.
 
 \subsection{Classe 6 --- Restrição rápida no PCK}
 
@@ -349,8 +351,7 @@ injeção de gás), que opera em condições distintas e é menos instrumentada.
 \textbf{Assinatura.} Semelhante à classe 8, porém observada indiretamente, por reflexo
 sobre a linha de produção.
 
-\textbf{Advertência.} A classe 9 é a mais escassa em número de instâncias e a de pior
-desempenho consistente. No \cref{cap:resultados-agente}, o agente acerta 7,1\,\% na
+\textbf{Advertência.} A classe 9 é a de pior desempenho consistente. No \cref{cap:resultados-agente}, o agente acerta 7,1\,\% na
 primeira tentativa e não converge para um nome consensual quando solicitado a batizar
 o evento como novidade.
 

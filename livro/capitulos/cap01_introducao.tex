@@ -116,8 +116,8 @@ resultado muda linearmente com $q$, $p$, $d$ e $c$.
 
 \begin{exemplo}{Da janela de detecção ao valor}
 Considere o caso do hidrato, discutido em profundidade no \cref{cap:closedworld}.
-O intervalo disponível para agir depende do processo e da implantação; a fonte do 3W
-consultada nesta revisão não fornece uma faixa temporal que permita fixá-lo. Ainda
+O intervalo disponível para agir depende do processo e da implantação; as publicações do 3W
+não fornecem uma faixa temporal que permita fixá-lo. Ainda
 assim, o comprimento da janela determina quanto histórico o sistema precisa acumular
 antes de produzir uma decisão e deve ser comparado ao intervalo operacional disponível.
 
@@ -127,8 +127,8 @@ hiperparâmetro: ela combina desempenho observado e restrição operacional, que
 ser definida para cada implantação.
 \end{exemplo}
 
-Há ainda um custo que não aparece em planilha: o \termo{custo de credibilidade}{alarm
-fatigue}. Um sistema que gera falsos alarmes em excesso é desligado --- não
+Há ainda um custo que não aparece em planilha: a \termo{fadiga de alarmes}{alarm
+fatigue}, que corrói a credibilidade do sistema. Um sistema que gera falsos alarmes em excesso é desligado --- não
 formalmente, mas na prática, quando o operador aprende a ignorá-lo. Esse é o motivo
 pelo qual, ao longo do livro, a taxa de falsos positivos recebe tanta atenção quanto a
 acurácia, e por que a acurácia balanceada (\cref{cap:aprendizado}) é preferida à
@@ -265,7 +265,7 @@ aberto.
 Uma advertência de método. Este livro reporta resultados ruins com o mesmo destaque
 que reporta resultados bons. A classe 4 (instabilidade de fluxo) atravessa todos os
 capítulos com desempenho medíocre; a classe 9 (hidrato na linha de serviço) idem; a
-detecção precoce medida por SoftED fica em 0,22 no \cref{cap:segmentacao}; o agente de
+detecção antecipada, medida ao lado do SoftED, fica em 0,22 no \cref{cap:segmentacao}; o agente de
 linguagem acerta apenas 35,1\% na primeira tentativa no \cref{cap:resultados-agente}.
 Esses números estão aqui porque são informativos: eles delimitam a fronteira do que a
 metodologia atual alcança, e é nessa fronteira que o trabalho futuro tem valor.

@@ -3,19 +3,37 @@
 
 Todos os conceitos da \cref{parte:fundamentos} podem ser exercitados sobre o próprio 3W,
 com código público. Este apêndice descreve o recurso
-\emph{Introduction to Machine Learning Applied to Multivariate Time Series}
+\emph{Introduction to Machine Learning using the 3W Toolkit 3.2.1}
 \citep{Lopes2026Intro3W}, disponível no repositório oficial do projeto
 \citep{Petrobras3W}, e mapeia cada um de seus cadernos aos capítulos do livro.
 
-O recurso foi apresentado no 4º Workshop on 3W e é destinado a ensino: cursos,
-oficinas e disciplinas de aprendizado de máquina aplicado a séries temporais
-multivariadas.
+O recurso foi apresentado no 5th Workshop on the 3W Project, em novembro de 2026, em
+duas aulas que vieram logo depois do minicurso do 3W Toolkit, e é destinado a ensino:
+cursos, oficinas e disciplinas de aprendizado de máquina aplicado a séries temporais
+multivariadas. Ele substitui uma versão anterior, apresentada no 4th Workshop on 3W, em
+outubro de 2025, e escrita antes da adoção do toolkit, com um autoencoder em
+TensorFlow \citep{Lopes2025IntroMTS}. As gravações desse workshop cobrem a versão
+anterior; por isso, números e código diferem dos descritos aqui.
+
+\begin{destaque}[O papel do 3W Toolkit]
+O 3W Toolkit é o pacote Python mantido no mesmo repositório que o conjunto de dados. Nos
+cadernos, ele é chamado diretamente, sempre primeiro: carga dos arquivos Parquet com
+\texttt{ParquetDataset}, imputação e escalonamento com \texttt{ImputeMissing} e
+\texttt{Normalize}, partição com \texttt{KFoldSplitter}, janelamento com
+\texttt{Windowing}, atributos estatísticos com \texttt{StatisticalFeatures},
+classificadores com \texttt{SklearnModelsConfig}, métricas, matriz de confusão e
+agrupamento hierárquico por DTW. O que o toolkit ainda não oferece --- autoencoder
+recorrente, OCSVM, t-SNE e UMAP, balanceamento de classes, $K$-médias, MeanShift e
+DBSCAN --- fica em \texttt{src/}, depois da parte do toolkit, e é marcado como
+extensão. O toolkit não é o foco deste livro, mas usá-lo torna o caminho mais curto e
+mais fácil de comparar com outros trabalhos sobre o 3W.
+\end{destaque}
 
 \begin{destaque}[O que este apêndice é e o que não é]
 Não é uma reprodução dos experimentos do livro --- esses estão no
 \cref{cap:reproducao}. É um \emph{roteiro de aprendizagem}: um caminho executável que
-leva o leitor dos dados brutos do 3W até um autoencoder LSTM, um conjunto de
-classificadores e três algoritmos de agrupamento, com configurações deliberadamente
+leva o leitor dos dados brutos do 3W até um autoencoder LSTM, sete classificadores
+supervisionados e quatro formas de agrupamento, com configurações deliberadamente
 reduzidas para caber no tempo de uma aula.
 
 As diferenças em relação às configurações do livro são intencionais e estão listadas na
@@ -34,11 +52,11 @@ As diferenças em relação às configurações do livro são intencionais e est
 \textbf{Caderno} & \textbf{Conteúdo} & \textbf{Capítulos} \\
 \midrule
 \texttt{1\_data\_treatment} &
-Carga, escalonamento, janelamento e validação cruzada &
-\cref{cap:dados} \\
+Carga, procedência, limpeza, escalonamento, partição por evento e janelamento &
+\cref{cap:dados,cap:aprendizado} \\
 \addlinespace
 \texttt{2\_visualization\_techniques} &
-Redução de dimensionalidade e separabilidade de classes &
+Atributos estatísticos, t-SNE e UMAP &
 \cref{cap:dados,cap:novidades} \\
 \addlinespace
 \texttt{3\_introduction\_to\_unsu\-pervised\_learning} &
@@ -46,59 +64,68 @@ Autoencoder LSTM, limiar de reconstrução e OCSVM &
 \cref{cap:profundo,cap:novidades,cap:dual} \\
 \addlinespace
 \texttt{4\_introduction\_to\_super\-vised\_learning} &
-Árvores, florestas, SVM e redes densas &
+Árvores, florestas, SVM e redes densas; o nível do sensor e o poço &
 \cref{cap:aprendizado,cap:binarios} \\
 \addlinespace
 \texttt{5\_clustering\_methods} &
-$K$-médias, DBSCAN e MeanShift, com índices de qualidade &
+DTW hierárquico do toolkit; $K$-médias, DBSCAN e MeanShift &
 \cref{cap:novidades,cap:mundoaberto} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-O código de apoio fica em \texttt{src/}, com treze módulos. Toda a parametrização está
+O código de apoio fica em \texttt{src/}, com onze módulos. Toda a parametrização está
 centralizada em \texttt{src/config.py}, o que permite alterar o experimento sem tocar nos
 cadernos.
 
 \section{Instalação}
 
+O recurso usa Python 3.10 ou mais recente e o gerenciador \texttt{uv}. Não exige GPU; o
+pico de memória é de cerca de \SI{2,5}{\giga\byte}, no caderno 1. A partir da pasta do
+recurso, dentro de um clone do repositório do 3W:
+
 \begin{lstlisting}
-conda env create -f environment.yml
-conda activate 3W-ml-mts
+uv venv .venv
+source .venv/bin/activate
+uv pip install -e "../../.[notebooks,resources]" jupyter
 jupyter notebook
 \end{lstlisting}
 
-O arquivo \texttt{environment.yml} local, dentro da pasta do recurso, fixa as versões dos
-pacotes. Usá-lo é o que garante que os resultados sejam consistentes entre execuções e
-entre máquinas.
+O comando instala o toolkit em modo editável a partir do próprio clone, com as versões
+de pacotes fixadas no \texttt{pyproject.toml} do projeto. É isso que garante resultados
+consistentes entre execuções e entre máquinas. A primeira célula do caderno 1 imprime a
+versão instalada do toolkit e avisa quando ela difere da esperada, \texttt{3.2.1}. O
+recurso foi executado apenas com o código do repositório; o pacote de mesmo número
+publicado no PyPI não é idêntico e não foi testado. Se o conjunto de dados 2.0.0 não
+estiver na pasta \texttt{dataset/} do clone, o toolkit o baixa no primeiro uso; como o
+arquivo é grande, convém fazer isso antes da aula.
 
-Verificação de que os dados foram preparados:
+Verificação de que o caderno 1 salvou os dados que os demais leem:
 
 \begin{lstlisting}
-from src.data_persistence import DataPersistence
 from src import config
+from src.data_persistence import DataPersistence
 
-persistence = DataPersistence(base_dir=config.PROCESSED_DATA_DIR)
-print(persistence.check_windowed_data())
-print(persistence.check_raw_data())
+persistence = DataPersistence(base_dir=config.PROCESSED_DATA_DIR, verbose=False)
+print(persistence.get_save_summary())
 \end{lstlisting}
 
 \section{Configuração central}
 \label{sec:pratica-config}
 
 \begin{lstlisting}
-TARGET_FEATURES        = ["P-PDG", "P-TPT", "T-TPT", "class"]
-MAX_FILES_PER_CLASS    = 50        # ~4 a 5 GB de RAM
-DEFAULT_SCALING_METHOD = "minmax"  # standard | minmax | robust | normalizer
-RANDOM_SEED            = 42
-
-ENABLE_DATA_SAMPLING   = True
-SAMPLING_RATE          = 5         # mantem 1 linha a cada 5
-
-N_FOLDS                = 3
-WINDOW_SIZE            = 300
-WINDOW_STRIDE          = 150       # janelas com 50% de sobreposicao
-MIN_WINDOW_SIZE        = 300       # descarta janelas incompletas
+EXPECTED_TOOLKIT_VERSION = "3.2.1"
+TARGET_FEATURES          = ["P-PDG", "P-TPT", "T-TPT", "class"]
+NON_REAL_EVENT_TYPES     = ["simulated", "drawn"]
+MAX_FILES_PER_CLASS      = 50
+SAMPLING_RATE            = 5      # mantem 1 linha a cada 5
+WINDOW_SIZE              = 300    # window_size do Windowing
+WINDOW_OVERLAP           = 0.5    # janelas a 150 amostras uma da outra
+N_FOLDS                  = 3      # num_splits do KFoldSplitter
+DEFAULT_SCALING_METHOD   = "normalizer"  # Normalize do toolkit
+NORMALIZE_NORM           = "l2"   # z-score; ou "l1", "max"
+SELECTED_ANOMALY_CLASSES = [3, 4, 8]
+RANDOM_SEED              = 42
 \end{lstlisting}
 
 \begin{destaque}[Três parâmetros que mudam a natureza do experimento]
@@ -107,30 +134,43 @@ vezes. Uma janela de 300 pontos passa a cobrir \SI{1500}{\second} de operação,
 \SI{300}{\second}. Ao comparar com os números do livro, é esse tempo coberto --- e não a
 contagem de pontos --- que deve ser confrontado.
 
-\textbf{\texttt{WINDOW\_STRIDE = 150}} produz sobreposição de $50\,\%$. Com partição
-aleatória, isso vazaria informação entre treino e teste; o recurso evita o problema
-particionando por instância, e não por janela.
+\textbf{\texttt{WINDOW\_OVERLAP = 0.5}} produz sobreposição de $50\,\%$. Com partição
+aleatória de janelas, isso vazaria informação entre treino e teste; o recurso evita o
+problema particionando por evento, e não por janela.
 
-\textbf{\texttt{MAX\_FILES\_PER\_CLASS = 50}} é o parâmetro que controla o consumo de
-memória. É o primeiro a ajustar quando o caderno 1 falha.
+\textbf{\texttt{NON\_REAL\_EVENT\_TYPES}} decide que procedências entram no treinamento.
+Com \texttt{["simulated"]}, as instâncias desenhadas à mão ficam de fora, o que aproxima
+o recurso do protocolo do livro.
 \end{destaque}
+
+\texttt{MAX\_FILES\_PER\_CLASS} é o parâmetro que controla o consumo de memória e o
+primeiro a reduzir quando o caderno 1 falha por falta dela.
 
 \section{Caderno 1: tratamento de dados}
 
-Corresponde ao \cref{cap:dados}. Executa quatro etapas.
+Corresponde ao \cref{cap:dados} e à parte de validação do \cref{cap:aprendizado}.
+Executa quatro etapas.
 
 \begin{enumerate}[leftmargin=*,itemsep=0.3em]
-  \item \textbf{Carga} dos arquivos Parquet do 3W, com limite por classe.
-  \item \textbf{Comparação de escalonamentos} --- padronização, Min-Max, robusto e
-        normalizador --- sobre as mesmas séries.
-  \item \textbf{Validação cruzada com separação entre real e simulado.}
-  \item \textbf{Janelamento} para modelos de sequência, produzindo tensores de forma
-        $(n_{\text{janelas}}, 300, 3)$.
+  \item \textbf{Carga} dos arquivos Parquet do 3W com \texttt{ParquetDataset}, que
+        identifica a procedência de cada evento (real, simulado ou desenhado). Os
+        eventos reais são lidos primeiro, até \texttt{MAX\_FILES\_PER\_CLASS} eventos
+        utilizáveis por classe; um evento com um sensor inteiramente ausente é descartado.
+  \item \textbf{Comparação de escalonamentos} --- o \texttt{Normalize} do toolkit e as
+        padronizações do scikit-learn --- sobre o mesmo evento.
+  \item \textbf{Partição por evento} com \texttt{KFoldSplitter} sobre os eventos reais,
+        com o escalonador ajustado apenas nos eventos de treino de cada dobra.
+  \item \textbf{Janelamento} com \texttt{Windowing}, produzindo janelas de forma
+        $(300, 3)$, salvas em \texttt{processed\_data/} para os demais cadernos.
 \end{enumerate}
+
+Com a configuração padrão, o caderno mantém 434 eventos. A classe 6 fica com apenas
+seis, porque nenhuma de suas instâncias simuladas ou desenhadas tem o sensor T-TPT --- um
+exemplo concreto das armadilhas de dados do \cref{cap:dados}.
 
 \subsection{A separação entre real e simulado}
 
-A classe \texttt{CrossValidator} implementa uma política explícita:
+O caderno 1 implementa uma política explícita:
 
 \begin{quote}
 \emph{o treinamento usa todos os dados disponíveis --- reais e simulados --- e o teste usa
@@ -152,9 +192,10 @@ exercício instrutivo, e está proposto ao final deste apêndice.
 
 \section{Caderno 2: técnicas de visualização}
 
-Corresponde às discussões de projeção do \cref{cap:novidades}. As janelas são achatadas
---- de $(300, 3)$ para um vetor --- e projetadas em duas dimensões por t-SNE e UMAP, com
-quatro configurações cada:
+Corresponde às discussões de projeção do \cref{cap:novidades}. O caderno começa
+comparando os 30 atributos de \texttt{StatisticalFeatures}, do toolkit, com a janela
+achatada --- 900 valores --- como entrada de um t-SNE. Em seguida, projeta as janelas em
+duas dimensões por t-SNE e UMAP, com quatro configurações cada:
 
 \begin{table}[htbp]
 \centering
@@ -190,8 +231,10 @@ se aplica às figuras de espaço latente dos \cref{cap:mundoaberto,cap:mahalanob
 
 \section{Caderno 3: aprendizado não supervisionado}
 
-Corresponde aos \cref{cap:profundo,cap:dual}. Treina um autoencoder LSTM sobre janelas da
-classe 0 e usa o erro de reconstrução como escore de anomalia.
+Corresponde aos \cref{cap:profundo,cap:dual}. Treina sobre janelas da classe 0 e testa
+sobre janelas normais e das classes 3, 4 e 8, dobra a dobra. Primeiro, uma OCSVM do
+scikit-learn; depois, um autoencoder LSTM, escrito em PyTorch, cujo erro de reconstrução
+é o escore de anomalia.
 
 \subsection{A arquitetura}
 
@@ -201,10 +244,9 @@ from src.autoencoder_models import StableLSTMAutoencoder
 ae = StableLSTMAutoencoder(
     time_steps=300,
     n_features=3,
-    latent_dim=16,
+    latent_dim=32,
     lstm_units=64,
 )
-ae.build_model()
 \end{lstlisting}
 
 \begin{table}[htbp]
@@ -216,8 +258,8 @@ ae.build_model()
 \toprule
 \textbf{Decisão} & \textbf{Motivo} \\
 \midrule
-Ativação \texttt{tanh} nas LSTM & Mais estável que ReLU em recorrentes; evita
-divergência do estado interno \\
+Ativação \texttt{tanh} nas LSTM e no latente & Mais estável que ReLU em recorrentes;
+evita divergência do estado interno \\
 \addlinespace
 Inicialização ortogonal nos pesos recorrentes & Preserva a norma do estado ao longo dos
 300 passos \\
@@ -230,7 +272,8 @@ confiável \\
 \addlinespace
 Saída sigmoide & Casa com o intervalo $[0,1]$ produzido pelo escalonamento Min-Max \\
 \addlinespace
-Sementes fixas nos inicializadores & Reprodutibilidade entre execuções \\
+Semente fixa antes de criar o modelo & Mesmos pesos iniciais e mesma ordem de lotes
+em cada execução \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -252,7 +295,12 @@ escolhas interagem, e nenhuma delas é universalmente correta.
 from src.anomaly_detection import AnomalyDetector
 
 detector = AnomalyDetector()
-detector.compute_reconstruction_errors(ae, normal_data, anomaly_data)
+detector.compute_reconstruction_errors(
+    autoencoder=ae,
+    normal_data=test_normal,
+    anomaly_data=test_anomaly,
+    calibration_data=train_normal,  # o limiar nao ve o teste
+)
 detector.determine_threshold(method="percentile", percentile=95)
 metrics = detector.evaluate_detection()
 \end{lstlisting}
@@ -261,28 +309,45 @@ Duas políticas estão implementadas: percentil dos erros normais, e $\mu + 2\si
 exatamente as duas alternativas discutidas nos \cref{cap:dual,cap:mahalanobis} --- ali com
 $k = 3$ e com o percentil 95, respectivamente. Comparar as duas sobre os mesmos erros é
 uma forma direta de ver que a escolha do limiar move o compromisso entre detecção e
-alarme falso muito mais do que a escolha da arquitetura.
+alarme falso muito mais do que a escolha da arquitetura. O limiar é calculado sobre as
+janelas normais de \emph{treino}, nunca sobre as de teste.
+
+\begin{destaque}[Uma AUC boa demais]
+Com a configuração padrão, a área sob a curva ROC do autoencoder fica próxima de $1$.
+O caderno mostra por quê: o \texttt{Normalize} usa estatísticas globais e preserva o
+nível absoluto de cada sensor, e esse nível basta para separar as classes escolhidas.
+Com uma padronização Min-Max por evento, que apaga o nível, o resultado cai. É o mesmo
+cuidado do \cref{cap:aprendizado}: um número alto pede que se pergunte o que, nos
+dados, o tornou fácil.
+\end{destaque}
 
 \subsection{A alternativa geométrica}
 
-O módulo \texttt{unsupervised\_preprocessing} traz a máquina de vetores de suporte de uma
-classe como comparação:
+O caderno começa, na verdade, pela máquina de vetores de suporte de uma classe, usada
+diretamente do scikit-learn. O \texttt{SklearnModelsConfig} do toolkit não a aceita,
+porque o estimador não tem o método \texttt{score} exigido pelo protocolo do toolkit:
 
 \begin{lstlisting}
-from src.unsupervised_preprocessing import DistanceAnomalyDetector
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import OneClassSVM
 
-ocsvm = DistanceAnomalyDetector(nu=0.05, gamma="scale", kernel="rbf")
-ocsvm.fit(normal_data)
+ocsvm = make_pipeline(
+    StandardScaler(),
+    OneClassSVM(nu=0.05, gamma="scale", kernel="rbf"),
+)
+ocsvm.fit(train_normal_flat)
 \end{lstlisting}
 
-A implementação achata a janela para um vetor de $300 \times 3$ posições e encadeia
-padronização e OCSVM. É a mesma família de método que, no \cref{cap:binarios}, obteve
-$0{,}65$ de acurácia contra $0{,}87$ do ensemble binário --- e a razão desse desempenho
-fica evidente ao inspecionar a dimensão do vetor achatado.
+A janela é achatada para um vetor de $300 \times 3$ posições. É a mesma família de
+método que, no \cref{cap:binarios}, obteve $0{,}65$ de acurácia contra $0{,}87$ do
+ensemble binário --- e a dimensão do vetor achatado ajuda a entender esse desempenho.
 
 \section{Caderno 4: aprendizado supervisionado}
 
-Corresponde ao \cref{cap:aprendizado}. Treina e compara seis modelos clássicos.
+Corresponde aos \cref{cap:aprendizado,cap:binarios}. Começa com uma floresta aleatória
+de ponta a ponta com o toolkit --- \texttt{SklearnModelsConfig}, métricas e matriz de
+confusão --- e depois treina e compara sete modelos clássicos, dobra a dobra.
 
 \begin{table}[htbp]
 \centering
@@ -302,17 +367,17 @@ Corresponde ao \cref{cap:aprendizado}. Treina e compara seis modelos clássicos.
 & Núcleo RBF & $C = 1{,}0$; $\gamma$ automático \\
 \midrule
 \multirow{3}{*}{Redes densas}
-& Rasa & uma camada de 100 unidades \\
+& Simples & uma camada de 100 unidades \\
 & Profunda & camadas de 200, 100 e 50 \\
 & Regularizada & camadas de 150 e 100 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-O experimento padrão usa as classes $\{0, 3, 4, 8\}$ --- normal, golfadas severas,
+O experimento padrão usa as classes de falha $\{3, 4, 8\}$ --- golfadas severas,
 instabilidade de fluxo e hidrato na linha de produção. O balanceamento do treinamento é
-feito por estratégia combinada de sobre e subamostragem, com teto de mil amostras por
-classe; o conjunto de teste não é balanceado.
+feito por estratégia combinada de sobre e subamostragem; o conjunto de teste não é
+balanceado. As duas SVM são treinadas sobre um subconjunto aleatório de mil janelas.
 
 \begin{destaque}[Balancear o treino e não balancear o teste]
 Essa assimetria é deliberada e frequentemente invertida por engano.
@@ -329,10 +394,24 @@ uma execução de poucos minutos, é a forma mais econômica de entender o argum
 \cref{cap:sintese} sobre taxonomia.
 \end{destaque}
 
+\begin{destaque}[O nível do sensor identifica o poço]
+A última seção do caderno faz uma pergunta incômoda: uma floresta aleatória consegue
+dizer de que poço vem uma janela? Com o \texttt{Normalize}, que preserva o nível absoluto
+dos sensores, acerta em cerca de $96\,\%$ das janelas; com Min-Max por evento, em cerca
+de $57\,\%$. E a acurácia balanceada da classificação de falhas cai de cerca de $0{,}90$,
+com dobras por evento, para cerca de $0{,}30$, com dobras por poço. A amostra é pequena,
+mas o recado é o do \cref{cap:dados}: sem partição por poço, parte do que o modelo
+aprende é o poço, e não a falha.
+\end{destaque}
+
 \section{Caderno 5: métodos de agrupamento}
 
-Corresponde aos \cref{cap:novidades,cap:mundoaberto}. Opera sobre as séries brutas,
-redimensionadas para 500 pontos, e aplica três algoritmos.
+Corresponde aos \cref{cap:novidades,cap:mundoaberto}. Começa pelo toolkit: filtro de
+qualidade, reamostragem e escalonamento dos eventos, distância por DTW e agrupamento
+hierárquico, com dendrograma, sobre eventos reais do sensor P-TPT. O objetivo dessa
+primeira parte é selecionar eventos parecidos, e não recuperar as classes. Em seguida,
+o caderno redimensiona as séries para 500 pontos e aplica três algoritmos do
+scikit-learn.
 
 \begin{table}[htbp]
 \centering
@@ -355,8 +434,10 @@ DBSCAN & Varredura de $\varepsilon$ com curva de $k$-distância, $k = 4$ &
 \end{tabular}
 \end{table}
 
-A avaliação usa silhueta e índice de Rand ajustado, além de uma rotina de interpretação
-que associa cada grupo à classe dominante e produz uma leitura operacional.
+A avaliação usa silhueta, índice de Rand ajustado e a acurácia do melhor pareamento entre
+grupos e classes, pelo método húngaro. Com a configuração padrão, os grupos são
+compactos, mas nenhum método recupera as três classes: o índice de Rand ajustado fica
+em torno de $0{,}5$.
 
 \begin{destaque}[Reconhecendo o \cref{cap:mundoaberto} em escala reduzida]
 O caderno 5 é o ciclo de mundo aberto sem a etapa de rejeição: agrupa, avalia a coesão e
@@ -391,13 +472,16 @@ Janela & 300 pontos, subamostrados a 1:5 &
 Instâncias por classe & Até 50 arquivos &
 Todas as disponíveis \\
 \addlinespace
-Partição & Três dobras; treino com real e simulado, teste só com real &
+Partição & Três dobras por evento; treino com real, simulado e desenhado, teste só com real &
 Partição temporal $80/20$; simulado só em classes escassas \\
 \addlinespace
-Latente do autoencoder & 16 dimensões, 64 unidades LSTM &
+Escalonamento & \texttt{Normalize} do toolkit, ajustado no treino de cada dobra &
+Min-Max onde o autoencoder tem saída sigmoide; $z$-score para Mahalanobis \\
+\addlinespace
+Latente do autoencoder & 16 a 32 dimensões, 64 unidades LSTM &
 4 a 128 dimensões, conforme o capítulo \\
 \addlinespace
-Classes & Subconjunto $\{0,3,4,8\}$ &
+Classes & Falhas $\{3,4,8\}$; normal contra elas no caderno 3 &
 Todas as dez \\
 \bottomrule
 \end{tabular}
@@ -416,8 +500,9 @@ parametrização em um único arquivo.
 \section{Exercícios guiados}
 
 \begin{exercicios}
-\item Execute o caderno 1 com os quatro métodos de escalonamento disponíveis e compare a
-      distribuição resultante de cada sensor. Qual método preserva melhor os valores
+\item Execute o caderno 1 com os quatro métodos de escalonamento disponíveis
+      (\texttt{normalizer}, \texttt{standard}, \texttt{minmax} e \texttt{robust}) e
+      compare a distribuição resultante de cada sensor. Qual método preserva melhor os valores
       extremos que caracterizam as anomalias?
 
 \item Altere \texttt{SAMPLING\_RATE} de 5 para 1 e reexecute o caderno 3. O erro de
@@ -425,15 +510,16 @@ parametrização em um único arquivo.
       mudança no tempo coberto pela janela.
 
 \item Implemente, no caderno 1, a política de procedência adotada no
-      \cref{cap:reproducao} --- excluir instâncias desenhadas e incluir simuladas apenas
-      nas classes escassas --- e compare os resultados do caderno 4 sob as duas políticas.
+      \cref{cap:reproducao} --- excluir instâncias desenhadas (comece por
+      \texttt{NON\_REAL\_EVENT\_TYPES = ["simulated"]}) e incluir simuladas apenas nas
+      classes escassas --- e compare os resultados do caderno 4 sob as duas políticas.
 
 \item Compare, no caderno 3, o limiar por percentil 95 e o limiar $\mu + 2\sigma$ sobre os
       mesmos erros de reconstrução. Construa a curva ROC e localize os dois limiares
       sobre ela.
 
-\item Execute o caderno 4 com \texttt{selected\_classes = None} e compare o desempenho das
-      classes 4 e 5 com o das demais. O padrão descrito no \cref{cap:sintese} se
+\item Execute o caderno 4 com \texttt{selected\_classes = None}, que inclui todas as
+      classes de falha, e compare o desempenho das classes 4 e 5 com o das demais. O padrão descrito no \cref{cap:sintese} se
       reproduz?
 
 \item Substitua, no caderno 5, o espaço de entrada pelo espaço latente do autoencoder
@@ -447,8 +533,9 @@ parametrização em um único arquivo.
 
 \begin{leituras}
 \item \citet{Lopes2026Intro3W} --- o recurso descrito neste apêndice, com os cinco
-      cadernos e a gravação do workshop.
+      cadernos e o roteiro das aulas; \citet{Lopes2025IntroMTS} é a versão anterior, cuja
+      gravação do 4th Workshop on 3W está disponível.
 \item \citet{Petrobras3W} --- o repositório oficial, com o conjunto de dados, o 3W Toolkit
-      e os demais recursos da comunidade.
+      (com documentação e demonstrações próprias) e os demais recursos da comunidade.
 \item \citet{VazVargas2026_3w2} --- a descrição formal da versão 2.0.0 do conjunto.
 \end{leituras}

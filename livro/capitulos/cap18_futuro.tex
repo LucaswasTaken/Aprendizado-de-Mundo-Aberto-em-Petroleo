@@ -55,8 +55,8 @@ novidade e $n = 14$ no de classificação. Intervalos de confiança de Wilson co
 amostras são largos o bastante para tornar várias comparações inconclusivas.
 
 \item \textbf{Rótulos de qualidade heterogênea.} A análise do poço A3 no
-\cref{cap:segmentacao} mostrou que a discordância entre modelo e anotação podia ser
-atribuída à anotação. Não se sabe quantos outros casos assim existem.
+\cref{cap:segmentacao} mostrou uma combinação de métricas que aponta para um problema na anotação ou na
+avaliação desse poço, e não no modelo. Não se sabe quantos outros casos assim existem.
 
 \item \textbf{Classes definidas por sintoma.} As classes 4 e 5, discutidas em quatro
 capítulos. Não é um problema de método.
@@ -74,7 +74,9 @@ melhores existentes.
 
 Avançar exige mais dados públicos de qualidade, com anotação por especialista e taxonomia
 por mecanismo. É trabalho menos glamouroso que propor arquiteturas, e provavelmente mais
-impactante.
+impactante. Ferramentas comuns ajudam: o 3W Toolkit, mantido junto ao conjunto,
+padroniza carga, pré-processamento, validação e avaliação, o que torna comparações
+entre trabalhos mais fáceis de reproduzir.
 \end{destaque}
 
 \section{Limitações de método}
@@ -101,8 +103,8 @@ O limiar no percentil 95 é uma escolha, não uma derivação. A justificativa d
 \cref{cap:mahalanobis} --- que a hipótese de normalidade multivariada não se sustenta ---
 explica por que não se usa $\chi^2$, mas não estabelece que 95 seja ótimo.
 
-A classe 7 permanece em $52{,}3\,\%$. O diagnóstico é claro: a janela de duzentos passos
-não comporta um fenômeno de semanas. A solução exige representação multiescala.
+A classe 7 permanece em $52{,}3\,\%$. A hipótese mais provável é que a janela de
+duzentos passos não comporte um fenômeno de semanas. A solução exige representação multiescala.
 
 \subsection{Agente}
 
@@ -259,8 +261,8 @@ autoencoder eleva a detecção de novidade em quarenta e seis pontos. Isso depen
 classes conhecidas suficientes. Qual é o mínimo? A vantagem persiste com três classes?
 Com duas?
 
-\item[Sistemas que descrevem auditam melhor os dados?] O artefato de telemetria do 3W só
-se tornou visível pela descrição em linguagem natural. Isso sugere um uso não previsto de
+\item[Sistemas que descrevem auditam melhor os dados?] O artefato de telemetria do 3W ganhou
+destaque pela descrição em linguagem natural. Isso sugere um uso não previsto de
 modelos de linguagem: auditoria automática de conjuntos de dados. A hipótese pode ser
 testada injetando artefatos conhecidos e verificando se são descritos.
 
@@ -335,8 +337,8 @@ afirmar identidade é uma propriedade universal.}
 \begin{leituras}
 \item \citet{Pimentel2014review} --- levantamento que contextualiza as limitações
       discutidas neste capítulo.
-\item \citet{Salles2024softed} --- a métrica cujos valores de revocação e detecção
-      antecipada apontam as lacunas da segmentação.
+\item \citet{Salles2024softed} --- a métrica cuja revocação, lida ao lado da detecção
+      antecipada medida à parte, aponta as lacunas da segmentação.
 \item \citet{VazVargas2026_3w2} --- a evolução do 3W, e o caminho pelo qual várias das
       limitações de dados podem ser atacadas.
 \item \citet{Sharma2025xaiagents}, \citet{Belay2026agenticAD} e \citet{Zhang2026llmrules}

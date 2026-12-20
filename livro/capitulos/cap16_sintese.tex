@@ -167,7 +167,7 @@ Mahalanobis contra $54{,}5\,\%$ do agente. A complementaridade é bidirecional.
 \cref{cap:binarios} & Ensemble binário (espaço bruto)      & $0{,}87$ \\
 \cref{cap:binarios} & Multiclasse (espaço bruto)           & $0{,}86$ \\
 \cref{cap:mahalanobis} & Binários no latente do multiclasse & $0{,}755 \pm 0{,}171$ \\
-\cref{cap:mundoaberto} & Binários no latente do autoencoder & $0{,}730$ \\
+\cref{cap:mundoaberto} & Ciclo de mundo aberto, latente do autoencoder & $0{,}730$ \\
 \cref{cap:binarios} & OCSVM (espaço bruto)                 & $0{,}65$ \\
 \cref{cap:resultados-agente} & Agente, top-3               & $0{,}639$ \\
 \cref{cap:resultados-agente} & Agente, top-1               & $0{,}351$ \\
@@ -266,8 +266,8 @@ que não é internamente coerente.
 
 O suporte empírico é a consistência com que essas classes falham: $0{,}69$ e $0{,}79$ nos
 ensembles binários; $67{,}5\,\%$ de detecção de novidade para a classe 5 contra mais de
-$96\,\%$ das demais; $18{,}5\,\%$ e $26{,}7\,\%$ de acerto do agente. Quatro métodos
-independentes, o mesmo resultado.
+$96\,\%$ da maioria das demais; $18{,}5\,\%$ e $26{,}7\,\%$ de acerto do agente. Quatro métodos
+diferentes, o mesmo padrão.
 
 \begin{destaque}[Uma recomendação para o próprio conjunto de dados]
 A conclusão que este livro sustenta é que as classes 4 e 5 deveriam ser
@@ -337,7 +337,8 @@ geradas pelo agente com taxa de convergência mensurável. O especialista recebe
 coeso, um nome proposto, uma justificativa ancorada em estatísticas verificáveis, e um
 indicador de quão consistente foi a descrição.
 
-Confirmar ou corrigir isso é trabalho de minutos. Era trabalho de horas.
+A expectativa é que confirmar ou corrigir isso leve minutos, e não as horas de uma
+análise feita do zero; esse tempo ainda precisa ser medido em operação.
 \end{destaque}
 
 \section{Sete princípios}
@@ -356,9 +357,10 @@ Antes de trocar o método, verifique o espaço.
 Essa assimetria foi observada nos métodos geométricos e no modelo de linguagem avaliados.
 Projete sistemas que a meçam e, quando confirmada, a explorem.
 
-\item \textbf{Escores acoplados não podem expressar rejeição.} A restrição
+\item \textbf{Escores acoplados não expressam rejeição por si mesmos.} A restrição
 $\sum_k \hat{p}_k = 1$ é uma decisão de projeto com consequência epistemológica, e quase
-sempre é tomada sem que se note.
+sempre é tomada sem que se note. Rejeitar com um classificador desse tipo exige um
+mecanismo a mais, como um limiar sobre a confiança, que depende de calibração.
 
 \item \textbf{Reportar desempenho desagregado é o que permite projetar arquiteturas.} A
 divisão de trabalho da \cref{tab:sint-papeis} é invisível em qualquer média global.
@@ -410,7 +412,8 @@ justificativas verificáveis. Sete princípios generalizáveis encerram o capít
       decisões que precisou reconstruir. Compare com cada componente isolado. O ganho da
       integração é aditivo, subaditivo ou superaditivo?
 
-\item O princípio 5 afirma que reduzir variância vale mais que aumentar média. Formalize
+\item O princípio 5 afirma que reduzir a variância pode ser tão importante quanto
+      aumentar a média. Formalize
       essa intuição: sob que função de utilidade do operador ela é verdadeira? Construa um
       contraexemplo em que ela seja falsa.
 
