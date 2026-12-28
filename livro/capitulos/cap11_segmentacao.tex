@@ -200,25 +200,26 @@ diretamente a sobreposição entre o segmento predito e o real.
 
 \begin{table}[htbp]
 \centering
-\caption{Acurácia e interseção sobre união da segmentação por U-Net, por poço.}
+\caption{Interseção sobre união da segmentação por U-Net, por poço. A acurácia por poço
+está na \cref{tab:seg-comparacao}.}
 \label{tab:seg-iou}
 \small
-\begin{tabular}{lcc}
+\begin{tabular}{lc}
 \toprule
-\textbf{Poço} & \textbf{ACC (\%)} & \textbf{IoU (\%)} \\
+\textbf{Poço} & \textbf{IoU (\%)} \\
 \midrule
-A1 & $89{,}00$ & $74$ \\
-A2 & $95{,}50$ & $93$ \\
-A3 & $96{,}00$ & $85$ \\
-B1 & $84{,}00$ & $56$ \\
-C1 & $99{,}50$ & $98$ \\
-C2 & $97{,}75$ & $84$ \\
-D1 & $97{,}05$ & $93$ \\
-E1 & $94{,}22$ & $83$ \\
-F1 & $86{,}94$ & $72$ \\
-G1 & $98{,}73$ & $94$ \\
+A1 & $74$ \\
+A2 & $93$ \\
+A3 & $85$ \\
+B1 & $56$ \\
+C1 & $98$ \\
+C2 & $84$ \\
+D1 & $93$ \\
+E1 & $83$ \\
+F1 & $72$ \\
+G1 & $94$ \\
 \midrule
-\textbf{Global} & $\bm{94{,}00}$ & $\bm{85}$ \\
+\textbf{Global} & $\bm{85}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -228,7 +229,8 @@ IoU global de $85\,\%$: o segmento predito e o segmento real coincidem em cerca 
 sextos de sua união.
 \end{resultadochave}
 
-O poço B1 merece atenção: $84\,\%$ de acurácia mas apenas $56\,\%$ de IoU. A combinação é
+O poço B1 merece atenção: $0{,}752$ de acurácia (\cref{tab:seg-comparacao}) mas apenas
+$56\,\%$ de IoU. A combinação é
 diagnóstica --- o modelo acerta a maior parte das amostras, mas as fronteiras do
 segmento estão substancialmente deslocadas. Em termos operacionais, o evento é detectado
 e mal delimitado. Como toda a cadeia de explicabilidade depende da delimitação, esse é
@@ -251,7 +253,8 @@ verdadeiro dentro de uma tolerância $k$.
 
 \begin{table}[htbp]
 \centering
-\caption{Avaliação SoftED com tolerância $k = 1000$ amostras, por poço.}
+\caption{Avaliação SoftED com tolerância $k = 1000$ amostras, por poço. A métrica do
+poço C1 não está disponível nesta edição.}
 \label{tab:seg-softed}
 \small
 \begin{tabular}{lccc}

@@ -112,7 +112,8 @@ espaço em que ele opera}.
 \begin{table}[htbp]
 \centering
 \caption{Detecção de novidade ao longo do livro. Valores em porcentagem. Traços indicam
-que a combinação não foi avaliada.}
+que a combinação não foi avaliada. Na coluna do Mahalanobis latente, o valor global é a
+média das dez linhas; na do agente, é o valor global do \cref{cap:resultados-agente}.}
 \label{tab:sint-novidade}
 \small
 \begin{tabular}{lcccc}
@@ -131,7 +132,7 @@ que a combinação não foi avaliada.}
 9 & $51{,}9$ & $88{,}7$ & $99{,}0$ & $54{,}5$ \\
 ICV & $52{,}0$ & $67{,}5$ & $98{,}2$ & --- \\
 \midrule
-\textbf{Global} & --- & --- & $\bm{95{,}4}$ & $89{,}7$ \\
+\textbf{Global} & --- & --- & $\bm{90{,}6}$ & $89{,}7$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -188,7 +189,7 @@ Duas comparações resumem o livro inteiro.
 \toprule
 & \textbf{Afirmar identidade} & \textbf{Reconhecer incompatibilidade} \\
 \midrule
-Métodos numéricos & $87\,\%$   & $95{,}4\,\%$ \\
+Métodos numéricos & $87\,\%$   & $90{,}6\,\%$ \\
 Agente de linguagem & $35{,}1\,\%$ & $89{,}7\,\%$ \\
 \bottomrule
 \end{tabular}
@@ -332,7 +333,7 @@ O \cref{cap:mundoaberto} terminou com classes virtuais anônimas --- ``grupo 11'
 apontou isso como sua principal limitação.
 
 Nesta arquitetura, a camada 8 recebe segmentos rejeitados por um método que acerta
-$95{,}4\,\%$, agrupados em um espaço com silhueta positiva, e acompanhados de descrições
+$90{,}6\,\%$ em média, agrupados em um espaço com silhueta positiva, e acompanhados de descrições
 geradas pelo agente com taxa de convergência mensurável. O especialista recebe: um grupo
 coeso, um nome proposto, uma justificativa ancorada em estatísticas verificáveis, e um
 indicador de quão consistente foi a descrição.

@@ -218,7 +218,7 @@ Tamanho do lote      & 100 \\
 Ativação             & ReLU \\
 Normalização         & Min-Max para $[0,1]$ \\
 Ruído injetado       & 0 a 0,5\,\% \\
-Dados mínimos        & $\approx 500$ amostras normais ($\approx \SI{5000}{\second}$) \\
+Dados mínimos        & $\approx 500$ janelas normais (passo de \SI{10}{\second}, $\approx \SI{5000}{\second}$) \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -532,7 +532,8 @@ e, em outro registro, a \cref{parte:explicabilidade} vão perseguir.
 diagrama de decisão classifica, mas apenas o que foi programado. Nenhum dos dois nomeia
 um evento inédito.
 
-\item \textbf{Período cego.} São necessárias aproximadamente quinhentas amostras normais
+\item \textbf{Período cego.} São necessárias aproximadamente quinhentas janelas normais,
+com passo de \SI{10}{\second}
 --- cerca de uma hora e vinte e três minutos --- antes que o modelo esteja disponível. E
 o relógio reinicia a cada mudança de válvula.
 

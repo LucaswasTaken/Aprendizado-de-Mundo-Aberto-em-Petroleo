@@ -302,10 +302,10 @@ as tabelas por classe dos capítulos anteriores já mostraram: excelente para as
 \section{Balanço da evolução}
 
 \begin{resultadochave}
-No conjunto das classes avaliadas, a distância de Mahalanobis no espaço latente do
-classificador multiclasse detecta $\bm{95{,}4\,\%}$ das falhas não vistas com
-$\bm{4{,}5\,\%}$ de falsos alarmes --- uma melhoria média de $17\,\%$ sobre a melhor
-alternativa anterior.
+Na média das dez anomalias da \cref{tab:mahal-deteccao}, a distância de Mahalanobis no
+espaço latente do classificador multiclasse detecta $\bm{90{,}6\,\%}$ das falhas não
+vistas com $\bm{4{,}5\,\%}$ de falsos alarmes, contra $63{,}1\,\%$ da melhor alternativa
+anterior, a mesma distância no espaço bruto.
 \end{resultadochave}
 
 A \cref{tab:mahal-evolucao} resume o percurso da \cref{parte:evolucao}.
@@ -387,9 +387,8 @@ permanece inteiramente sem resposta é a terceira: \emph{por quê?}
 
 \resumocapitulo{%
 A distância de Mahalanobis aplicada ao espaço latente extraído da penúltima camada de um
-classificador multiclasse detecta $95{,}4\,\%$ das falhas não vistas com $4{,}5\,\%$ de
-falsos alarmes, contra $67{,}5\,\%$ no espaço bruto e $52\,\%$ com o ensemble sobre o
-latente do autoencoder. Sobre a anomalia de ICV, a detecção salta de $52\,\%$ para
+classificador multiclasse detecta, em média, $90{,}6\,\%$ das falhas não vistas com
+$4{,}5\,\%$ de falsos alarmes, contra $63{,}1\,\%$ no espaço bruto. Sobre a anomalia de ICV, a detecção salta de $52\,\%$ para
 $98{,}2\,\%$. A razão é geométrica e mensurável: a silhueta do latente do autoencoder é
 negativa ($-0{,}0149$), indicando ausência de estrutura de classe, enquanto a do
 multiclasse é $0{,}2299$, com Calinski-Harabasz quatro vezes maior e Davies-Bouldin dois
