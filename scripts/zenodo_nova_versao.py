@@ -25,6 +25,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -99,10 +100,42 @@ def trocar_arquivo(z, rascunho, pdf, nome):
     z.pedir("PUT", destino, conteudo, tipo="application/octet-stream")
 
 
+DATA_ISO = re.compile(r"^\d{4}(-\d{2}(-\d{2})?)?$")
+TIPOS_DE_DATA = {"Collected", "Valid", "Withdrawn"}
+
+
+def datas_validas(datas):
+    """Separa as datas que a API de depósito aceita das que ela recusa.
+
+    O Zenodo devolve no rascunho datas herdadas do registro num formato que a mesma
+    API recusa ao salvar ("Invalid date provided."). Ficam só as entradas com início
+    ou fim em AAAA, AAAA-MM ou AAAA-MM-DD e um tipo aceito.
+    """
+    aceitas, recusadas = [], []
+    for item in datas or []:
+        if not isinstance(item, dict):
+            recusadas.append(item)
+            continue
+        limpo = {k: item[k] for k in ("start", "end", "type", "description") if item.get(k)}
+        limites = [limpo.get("start"), limpo.get("end")]
+        ok = (any(limites)
+              and all(DATA_ISO.match(str(x)) for x in limites if x)
+              and limpo.get("type") in TIPOS_DE_DATA)
+        (aceitas if ok else recusadas).append(limpo if ok else item)
+    return aceitas, recusadas
+
+
 def atualizar_metadados(z, rascunho, versao, data):
     metadados = dict(rascunho.get("metadata", {}))
     metadados.pop("doi", None)  # o Zenodo atribui o DOI da nova versão
     metadados.pop("prereserve_doi", None)
+    if "dates" in metadados:
+        aceitas, recusadas = datas_validas(metadados.pop("dates"))
+        if aceitas:
+            metadados["dates"] = aceitas
+        if recusadas:
+            print(f"::warning::{len(recusadas)} data(s) herdada(s) fora do formato aceito "
+                  f"ficaram fora da nova versão: {json.dumps(recusadas, ensure_ascii=False)}")
     metadados["version"] = versao
     metadados["publication_date"] = data
     z.pedir("PUT", rascunho["links"]["self"], {"metadata": metadados})
