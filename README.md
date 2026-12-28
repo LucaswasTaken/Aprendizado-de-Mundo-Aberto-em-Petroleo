@@ -7,11 +7,11 @@ Lucas Gouveia Omena Lopes · Thales Miranda de Almeida Vieira · Eduardo Toledo 
 Laboratório de Computação Científica e Visualização — Universidade Federal de Alagoas · Petrobras
 
 [![Licença: CC BY 4.0](https://img.shields.io/badge/licen%C3%A7a-CC%20BY%204.0-blue.svg)](LICENSE.md)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22306796.svg)](https://doi.org/10.5281/zenodo.22306796)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22306795.svg)](https://doi.org/10.5281/zenodo.22306795)
 
 ### ➜ **[Ler o livro (PDF, 249 páginas)](dist/Aprendizado-de-Mundo-Aberto-em-Petroleo.pdf)**
 
-**ISBN:** 978-65-02-28836-8 · **DOI:** [10.5281/zenodo.22306796](https://doi.org/10.5281/zenodo.22306796)
+**ISBN:** 978-65-02-28836-8 · **DOI:** [10.5281/zenodo.22306795](https://doi.org/10.5281/zenodo.22306795)
 
 [Ficha catalográfica (PDF)](livro/editorial/ficha-catalografica.pdf) ·
 [Manifesto (PDF)](livro/editorial/manifesto.pdf) · [Manifesto (fonte)](livro/editorial/manifesto.md)
@@ -111,9 +111,9 @@ build/                  artefatos locais de compilação (ignorado pelo Git)
 ## Como citar
 
 Use o arquivo [`CITATION.cff`](CITATION.cff) — o GitHub oferece a citação formatada no
-botão *Cite this repository*. Esta edição está identificada pelo DOI
-[10.5281/zenodo.22306796](https://doi.org/10.5281/zenodo.22306796) e pelo ISBN
-978-65-02-28836-8.
+botão *Cite this repository*. O livro está identificado pelo DOI
+[10.5281/zenodo.22306795](https://doi.org/10.5281/zenodo.22306795), que aponta sempre
+para a versão mais recente, e pelo ISBN 978-65-02-28836-8.
 
 ## Licença
 
@@ -130,6 +130,14 @@ com a obra. O conjunto 3W é público e distribuído pela Petrobras.
 
 ## Arquivamento no Zenodo
 
-Esta edição está preservada no Zenodo sob o DOI
+Todas as versões do livro estão preservadas no Zenodo sob o DOI
+[10.5281/zenodo.22306795](https://doi.org/10.5281/zenodo.22306795), que aponta sempre para
+a mais recente. A versão 1.0, de 4 de setembro de 2026, tem o DOI próprio
 [10.5281/zenodo.22306796](https://doi.org/10.5281/zenodo.22306796). O arquivo
-[`.zenodo.json`](.zenodo.json) mantém os metadados usados no depósito.
+[`.zenodo.json`](.zenodo.json) registra os metadados do depósito.
+
+Ao publicar uma versão com uma tag `v*` (por exemplo, `v1.1`), o workflow de compilação
+envia o PDF ao Zenodo como nova versão do mesmo registro, mantendo os metadados do
+registro e trocando só o número da versão e a data. O envio só acontece se o segredo
+`ZENODO_TOKEN` estiver configurado no repositório; sem ele, o passo avisa e não faz
+nada.
