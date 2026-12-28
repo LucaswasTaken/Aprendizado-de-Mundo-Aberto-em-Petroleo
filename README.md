@@ -7,11 +7,11 @@ Lucas Gouveia Omena Lopes · Thales Miranda de Almeida Vieira · Eduardo Toledo 
 Laboratório de Computação Científica e Visualização — Universidade Federal de Alagoas · Petrobras
 
 [![Licença: CC BY 4.0](https://img.shields.io/badge/licen%C3%A7a-CC%20BY%204.0-blue.svg)](LICENSE.md)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22306796.svg)](https://doi.org/10.5281/zenodo.22306796)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22306795.svg)](https://doi.org/10.5281/zenodo.22306795)
 
 ### ➜ **[Ler o livro (PDF, 249 páginas)](dist/Aprendizado-de-Mundo-Aberto-em-Petroleo.pdf)**
 
-**ISBN:** 978-65-02-28836-8 · **DOI:** [10.5281/zenodo.22306796](https://doi.org/10.5281/zenodo.22306796)
+**ISBN:** 978-65-02-28836-8 · **DOI:** [10.5281/zenodo.22306795](https://doi.org/10.5281/zenodo.22306795)
 
 [Ficha catalográfica (PDF)](livro/editorial/ficha-catalografica.pdf) ·
 [Manifesto (PDF)](livro/editorial/manifesto.pdf) · [Manifesto (fonte)](livro/editorial/manifesto.md)
@@ -54,19 +54,21 @@ baixar, use o botão *Download raw file*.
 ## Código de apoio
 
 O **Apêndice E** mapeia cada conceito da Parte I a cadernos Jupyter executáveis do
-recurso *Introduction to Machine Learning Applied to Multivariate Time Series*, que
-integra o repositório oficial do projeto 3W:
+recurso *Introduction to Machine Learning using the 3W Toolkit 3.2.1*, apresentado no
+5th Workshop on the 3W Project (novembro de 2026), que integra o repositório oficial do
+projeto 3W e usa o 3W Toolkit nas próprias células:
 
 - Repositório 3W — <https://github.com/petrobras/3W>
-- Recurso didático — <https://github.com/petrobras/3W/tree/main/resources/introduction_to_ml_applied_to_mts>
+- Recurso didático — <https://github.com/petrobras/3W/tree/main/resources/introduction_to_ml_using_3w_toolkit_v3.2.1>
+- Versão anterior (4th Workshop on 3W, sem o toolkit) — <https://github.com/petrobras/3W/tree/main/resources/introduction_to_ml_applied_to_mts>
 
 | Caderno | Capítulos exercitados |
 |---|---|
-| `1_data_treatment` | Cap. 3 — janelamento, escalonamento, validação cruzada |
+| `1_data_treatment` | Caps. 3 e 4 — procedência, escalonamento, partição por evento, janelamento |
 | `2_visualization_techniques` | Caps. 3 e 6 — t-SNE, UMAP e as ressalvas sobre projeções |
 | `3_introduction_to_unsupervised_learning` | Caps. 5, 6 e 7 — autoencoder LSTM, limiar, OCSVM |
 | `4_introduction_to_supervised_learning` | Caps. 4 e 8 — árvores, SVM, MLP, métricas |
-| `5_clustering_methods` | Caps. 6 e 9 — K-médias, DBSCAN, MeanShift, silhueta, ARI |
+| `5_clustering_methods` | Caps. 6 e 9 — DTW hierárquico do toolkit, K-médias, DBSCAN, MeanShift, silhueta, ARI |
 
 ## Compilar a partir do fonte
 
@@ -94,7 +96,7 @@ latexmk -pdf -outdir=build livro/main.tex
 ```
 livro/main.tex          documento principal, partes e apêndices
 livro/preambulo.tex     pacotes, ambientes e macros
-livro/referencias.bib   bibliografia (233 entradas)
+livro/referencias.bib   bibliografia (235 entradas)
 livro/frontmatter/      prefácio, guia de leitura, siglas e notação
 livro/capitulos/        capítulos 1 a 18
 livro/apendices/        glossário, notação, formulário, reprodução e prática
@@ -109,9 +111,9 @@ build/                  artefatos locais de compilação (ignorado pelo Git)
 ## Como citar
 
 Use o arquivo [`CITATION.cff`](CITATION.cff) — o GitHub oferece a citação formatada no
-botão *Cite this repository*. Esta edição está identificada pelo DOI
-[10.5281/zenodo.22306796](https://doi.org/10.5281/zenodo.22306796) e pelo ISBN
-978-65-02-28836-8.
+botão *Cite this repository*. O livro está identificado pelo DOI
+[10.5281/zenodo.22306795](https://doi.org/10.5281/zenodo.22306795), que aponta sempre
+para a versão mais recente, e pelo ISBN 978-65-02-28836-8.
 
 ## Licença
 
@@ -128,6 +130,15 @@ com a obra. O conjunto 3W é público e distribuído pela Petrobras.
 
 ## Arquivamento no Zenodo
 
-Esta edição está preservada no Zenodo sob o DOI
+Todas as versões do livro estão preservadas no Zenodo sob o DOI
+[10.5281/zenodo.22306795](https://doi.org/10.5281/zenodo.22306795), que aponta sempre para
+a mais recente. A versão 1.0, de 4 de setembro de 2026, tem o DOI próprio
 [10.5281/zenodo.22306796](https://doi.org/10.5281/zenodo.22306796). O arquivo
-[`.zenodo.json`](.zenodo.json) mantém os metadados usados no depósito.
+[`.zenodo.json`](.zenodo.json) registra os metadados do depósito.
+
+Ao publicar uma versão com uma tag `v*` (por exemplo, `v1.1`), o workflow de compilação
+envia o PDF ao Zenodo como nova versão do mesmo registro, mantendo os metadados do
+registro e trocando só o número da versão e a data. O envio só acontece se o segredo
+`ZENODO_TOKEN` estiver configurado no repositório; sem ele, o passo avisa e não faz
+nada. Se a versão já estiver publicada no Zenodo, ou se houver um rascunho de nova
+versão aberto lá, o passo também não envia nada.

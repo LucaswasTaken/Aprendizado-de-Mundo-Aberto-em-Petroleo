@@ -30,7 +30,7 @@ https://creativecommons.org/licenses/by/4.0/deed.pt-br
 ## Trechos de codigo
 
 Os trechos de codigo reproduzidos no Apendice E sao derivados do recurso
-*Introduction to Machine Learning Applied to Multivariate Time Series*, publicado no
+*Introduction to Machine Learning using the 3W Toolkit 3.2.1*, publicado no
 repositorio do projeto 3W (https://github.com/petrobras/3W) sob a licenca daquele
 repositorio. Consulte o repositorio de origem para os termos aplicaveis.
 

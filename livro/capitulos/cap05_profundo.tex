@@ -118,7 +118,7 @@ onde $\odot$ denota produto elemento a elemento. A \cref{eq:lstm-cell} é o cora
 mecanismo: quando $\vect{f}_t \approx \vect{1}$ e $\vect{i}_t \approx \vect{0}$, o
 estado de célula é copiado inalterado, e o gradiente flui sem atenuação.
 
-\begin{destaque}[LSTM em todos os capítulos da Parte II e III]
+\begin{destaque}[A LSTM ao longo das Partes II e III]
 O \cref{cap:dual} usa uma pilha LSTM(16)--LSTM(4) como codificador e o espelho como
 decodificador. O \cref{cap:mundoaberto} usa LSTM(32)--LSTM(8) com camada densa latente
 de dimensão 16. O \cref{cap:mahalanobis} usa LSTM(256)--LSTM(128) com latente de
@@ -236,7 +236,7 @@ inclusive anomalias, quando sua capacidade é suficiente.
 
 \subsection{Autoencoder variacional}
 
-O \termo{autoencoder variacional}{variational autoencoder} (VAE) \citep{VAE,Kingma2014}
+O \termo{autoencoder variacional}{variational autoencoder} (VAE) \citep{Kingma2014}
 substitui o vetor latente determinístico por uma distribuição. O codificador produz
 $\vect{\mu}(\mat{X})$ e $\vect{\sigma}(\mat{X})$, amostra-se
 $\vect{z} \sim \mathcal{N}(\vect{\mu}, \operatorname{diag}(\vect{\sigma}^2))$ pelo
@@ -360,7 +360,7 @@ para entender o que ele faz e o que ele não faz. Essa discussão é o objeto do
 
 \begin{destaque}[Prática]
 O caderno \texttt{3\_introduction\_to\_unsupervised\_learning}, descrito no
-\cref{cap:pratica}, treina um autoencoder LSTM sobre janelas do 3W e usa o erro de
+\cref{cap:pratica}, treina um autoencoder LSTM, escrito em PyTorch, sobre janelas do 3W e usa o erro de
 reconstrução como escore de anomalia \citep{Lopes2026Intro3W}. Suas escolhas de
 estabilidade numérica --- ativação \texttt{tanh}, inicialização ortogonal e recorte de
 gradiente --- tornam concreto por que treinar recorrentes sobre sequências longas exige
@@ -427,7 +427,10 @@ linguagem da Parte IV.}
 \item \citet{Ronneberger2015} --- a U-Net. A figura em forma de U do artigo é uma das
       mais reproduzidas da área, e por bons motivos.
 \item \citet{Vaswani2017} --- o Transformer.
-\item \citet{Kingma2014} e \citet{VAE} --- autoencoders variacionais.
+\item \citet{Kingma2014} --- o autoencoder variacional original; \citet{VAE} mostram
+      uma aplicação a séries de monitoramento.
+\item \citet{DCN} --- a rede de agrupamento profundo original; \citet{Ren2025deepclustering}
+      revisam a família de métodos de agrupamento profundo.
 \item \citet{srivastava14a} --- \ing{dropout}, com a análise que justifica sua
       interpretação como \ing{ensemble} implícito.
 \end{leituras}

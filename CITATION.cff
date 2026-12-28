@@ -34,8 +34,9 @@ authors:
     given-names: "Ricardo Emanuel Vaz"
     affiliation: "Petrobras"
     orcid: "https://orcid.org/0000-0001-6243-4590"
+version: "1.1"
 year: 2026
-doi: 10.5281/zenodo.22306796
+doi: 10.5281/zenodo.22306795
 publisher:
   name: "Laboratorio de Computacao Cientifica e Visualizacao, Universidade Federal de Alagoas"
   city: "Maceio"

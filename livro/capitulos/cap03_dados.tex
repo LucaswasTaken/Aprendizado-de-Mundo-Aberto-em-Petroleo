@@ -96,16 +96,22 @@ colunas de sensores e uma coluna de rótulo por amostra.
 
 A versão 2.0 \citep{VazVargas2026_3w2} amplia o conjunto para \num{2228} instâncias e
 \num{10} classes (normal mais nove anomalias), revisa a rotulação de instâncias da
-versão anterior e acrescenta metadados de poço. Os trabalhos discutidos nos
-\cref{cap:dual,cap:binarios,cap:mundoaberto} foram desenvolvidos sobre a versão 1.0; os
-dos \cref{cap:segmentacao,cap:mahalanobis,cap:agente} incorporam a versão 2.0.
+versão anterior e acrescenta metadados de poço. Os arquivos passam a ser distribuídos em
+formato Parquet, e cada instância traz também o estado das principais válvulas
+(colunas \texttt{ESTADO-DHSV}, \texttt{ESTADO-M1}, \texttt{ESTADO-W1} e outras, com
+valores $0$, $0{,}5$ ou $1$) e o estado operacional do poço (coluna \texttt{state}).
+O pacote de software que acompanha o conjunto, o 3W Toolkit, lê esses arquivos
+diretamente e oferece blocos prontos de pré-processamento, janelamento, validação e
+avaliação. Os resultados deste livro obtidos sobre o 3W --- dos \cref{cap:binarios} ao
+\cref{cap:resultados-agente} --- usam a versão 2.0. O \cref{cap:dual} é a exceção: seus
+resultados vêm de dados de poços de um operador, não públicos.
 
 \begin{destaque}[Comparabilidade entre versões]
 Números de acurácia obtidos em versões diferentes do 3W \emph{não são diretamente
 comparáveis}. A revisão de rótulos da versão 2.0 alterou a fronteira entre normal e
 transiente em várias instâncias, e a inclusão de novas instâncias mudou a distribuição
-de classes. Sempre que este livro compara resultados de capítulos distintos, a versão
-utilizada é declarada.
+de classes. Por isso os números deste livro, todos da versão 2.0, não devem ser
+comparados diretamente com trabalhos que usaram a versão 1.0.
 \end{destaque}
 
 \subsection{Três procedências}
@@ -119,11 +125,11 @@ nome do arquivo:
 os defeitos que isso implica: ruído, lacunas, deriva, comportamento idiossincrático.
 É a única procedência que sustenta conclusões sobre desempenho em campo.
 
-\item[Simulado (\texttt{SIMULATED-\dots}).] Gerado por simulador de escoamento
+\item[Simulado (\texttt{SIMULATED\_\dots}).] Gerado por simulador de escoamento
 multifásico. Tem a vantagem de cobrir condições raras e a desvantagem de refletir as
 hipóteses do simulador. Útil para aumentar a amostra de classes escassas.
 
-\item[Desenhado à mão (\texttt{DRAWN-\dots}).] Construído manualmente por especialistas
+\item[Desenhado à mão (\texttt{DRAWN\_\dots}).] Construído manualmente por especialistas
 para ilustrar a assinatura canônica de um evento. \emph{Não deve ser usado para
 avaliação}: são exemplos idealizados, e um modelo avaliado sobre eles reporta um
 desempenho que não se sustenta em campo.
@@ -176,8 +182,9 @@ Três políticas convivem na literatura e neste livro:
         desbalanceamento.
 \end{enumerate}
 Os trabalhos deste livro adotam predominantemente a segunda política. A métrica SoftED
-do \cref{cap:segmentacao} foi introduzida precisamente para avaliar a detecção com
-tolerância temporal, tornando a questão menos binária.
+\citep{Salles2024softed}, apresentada no \cref{cap:aprendizado} e usada no
+\cref{cap:segmentacao}, avalia a detecção com tolerância temporal, tornando a
+questão menos binária.
 \end{destaque}
 
 \subsection{Rótulo por instância}
@@ -231,15 +238,18 @@ válvula e retoma apenas após a estabilização, e é por isso que ele mantém 
 distintos por configuração. Não é excesso de zelo: sem essa segmentação, toda manobra
 programada vira um alarme.
 
-O mesmo cuidado não é possível no 3W, que não distribui o estado das válvulas. Essa
-ausência é uma limitação do conjunto, e não do método.
+Na versão 1.0 do 3W esse cuidado não era possível, porque o conjunto não distribuía o
+estado das válvulas. A versão 2.0 passou a incluí-lo em colunas próprias, mas o
+preenchimento varia muito entre classes e instâncias, e os trabalhos deste livro não
+as usaram. Explorar essas colunas é um passo natural para quem for reproduzir os
+experimentos.
 \end{destaque}
 
 \subsection{Desbalanceamento}
 
 A classe normal domina o conjunto por ordens de magnitude ao nível de amostra, e as
-classes de anomalia são desbalanceadas entre si --- a classe 9 tem uma pequena fração
-das instâncias da classe 7. As consequências são conhecidas e as contramedidas também:
+classes de anomalia são desbalanceadas entre si --- na versão 2.0, a classe 2 tem
+\num{38} instâncias, contra \num{450} da classe 5. As consequências são conhecidas e as contramedidas também:
 métricas balanceadas (\cref{cap:aprendizado}), amostragem estratificada, ponderação de
 classe na função de perda e, no caso do ensemble binário do \cref{cap:binarios},
 subamostragem da classe negativa.
@@ -288,6 +298,7 @@ classificador silencioso teria escondido.
 \end{destaque}
 
 \subsection{Vazamento temporal e vazamento entre poços}
+\label{sec:dados-vazamento}
 
 Duas formas de vazamento comprometem avaliações neste domínio.
 
@@ -366,7 +377,8 @@ apenas a ordem, mas também os dados usados para ajustar cada transformação.
 Todo o percurso deste capítulo --- carga dos arquivos do 3W, comparação entre os quatro
 métodos de escalonamento, janelamento e partição por validação cruzada --- está
 implementado e executável no recurso descrito no \cref{cap:pratica}, no caderno
-\texttt{1\_data\_treatment} \citep{Lopes2026Intro3W}.
+\texttt{1\_data\_treatment} \citep{Lopes2026Intro3W}, que usa os componentes do
+3W Toolkit para carga, limpeza, escalonamento, validação cruzada e janelamento.
 \end{destaque}
 
 \resumocapitulo{%
@@ -405,7 +417,8 @@ alto desempenho e nenhum valor.}
       ``dado ausente'' é deliberadamente removida.
 
 \item Justifique matematicamente por que a normalização Min-Max é sensível a
-      \ing{outliers} e a padronização é sensível à hipótese de simetria. Para cada uma,
+      \ing{outliers} e por que a padronização ($z$-score) também é afetada por eles,
+embora menos. Para cada uma,
       construa um exemplo numérico de dez pontos em que ela falha.
 
 \item Projete um protocolo de validação cruzada para o 3W que simultaneamente:
@@ -420,8 +433,8 @@ alto desempenho e nenhum valor.}
       rotulação.
 \item \citet{VazVargas2026_3w2} --- versão 2.0, com discussão explícita das limitações da
       versão anterior.
-\item \citet{marins2020fault} e \citet{Marins2021} --- primeiros trabalhos de referência
-      sobre o 3W, úteis como linha de base e como ilustração das convenções de avaliação
+\item \citet{Marins2021} --- um dos primeiros trabalhos de referência
+      sobre o 3W, útil como linha de base e como ilustração das convenções de avaliação
       que se consolidaram na área.
 \item \citet{carvalho2021flow} e \citet{bronstad2021data} --- perspectivas
       complementares sobre qualidade de dados em séries temporais industriais.

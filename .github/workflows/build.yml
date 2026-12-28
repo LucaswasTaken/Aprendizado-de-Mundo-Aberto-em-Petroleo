@@ -51,3 +51,14 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: dist/Aprendizado-de-Mundo-Aberto-em-Petroleo.pdf
+
+      - name: Enviar ao Zenodo como nova versão
+        # Ao publicar uma tag v*, envia o PDF como nova versão do registro do Zenodo.
+        # Sem o segredo ZENODO_TOKEN, o passo avisa e não envia nada.
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+        run: |
+          python3 scripts/zenodo_nova_versao.py \
+            --pdf dist/Aprendizado-de-Mundo-Aberto-em-Petroleo.pdf \
+            --versao "${GITHUB_REF_NAME}"
