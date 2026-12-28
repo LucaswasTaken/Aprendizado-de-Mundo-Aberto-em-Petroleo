@@ -10,6 +10,9 @@ Sem ela, o script avisa e sai sem erro, sem tocar no Zenodo.
 
 O que ele faz:
 1. encontra a versão mais recente do registro (por padrão, o da versão 1.0);
+   se ela já tiver o mesmo número de versão, avisa e sai sem enviar nada;
+   se já houver um rascunho de nova versão aberto no Zenodo, para com um aviso,
+   sem mexer nele;
 2. cria um rascunho de nova versão desse registro, sob o mesmo DOI global;
 3. tira do rascunho os arquivos herdados e envia o PDF novo;
 4. mantém os metadados herdados do registro e troca só a versão e a data;
@@ -57,10 +60,25 @@ class Zenodo:
         return json.loads(texto) if texto else {}
 
 
+def normalizar(versao):
+    return "".join(str(versao or "").split()).lstrip("vV")
+
+
 def versao_mais_recente(z, registro):
-    """Id da versão mais recente do mesmo registro conceitual."""
+    """Id e número de versão da versão mais recente do mesmo registro conceitual."""
     dados = z.pedir("GET", f"/records/{registro}/versions/latest")
-    return str(dados["id"])
+    metadados = dados.get("metadata", {})
+    return str(dados["id"]), metadados.get("version", "")
+
+
+def rascunho_aberto(z, registro):
+    """Id de um rascunho de nova versão já aberto para o registro, se houver."""
+    dados = z.pedir("GET", f"/deposit/depositions/{registro}")
+    rascunho = dados.get("links", {}).get("latest_draft", "")
+    if not rascunho:
+        return None
+    id_rascunho = rascunho.rstrip("/").rsplit("/", 1)[-1]
+    return None if id_rascunho == str(registro) else id_rascunho
 
 
 def criar_rascunho(z, registro):
@@ -111,11 +129,20 @@ def main(argv=None):
     if not os.path.isfile(args.pdf):
         raise SystemExit(f"PDF não encontrado: {args.pdf}")
 
-    versao = args.versao.lstrip("vV")
+    versao = normalizar(args.versao)
     z = Zenodo(os.environ.get("ZENODO_API", API_PADRAO), token)
 
-    atual = versao_mais_recente(z, args.registro)
-    print(f"Versão mais recente no Zenodo: registro {atual}")
+    atual, versao_atual = versao_mais_recente(z, args.registro)
+    print(f"Versão mais recente no Zenodo: registro {atual}, versão {versao_atual or '?'}")
+    if normalizar(versao_atual) == versao:
+        print(f"::warning::A versão {versao} já está publicada no Zenodo; nada foi enviado.")
+        return 0
+    aberto = rascunho_aberto(z, atual)
+    if aberto:
+        print(f"::error::Já existe um rascunho de nova versão aberto no Zenodo ({aberto}). "
+              "Publique ou descarte esse rascunho no site do Zenodo e rode de novo; "
+              "nada foi enviado e o rascunho não foi alterado.")
+        return 1
     rascunho = criar_rascunho(z, atual)
     print(f"Rascunho da nova versão: {rascunho.get('id')}")
     trocar_arquivo(z, rascunho, args.pdf, args.nome)

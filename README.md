@@ -140,4 +140,5 @@ Ao publicar uma versão com uma tag `v*` (por exemplo, `v1.1`), o workflow de co
 envia o PDF ao Zenodo como nova versão do mesmo registro, mantendo os metadados do
 registro e trocando só o número da versão e a data. O envio só acontece se o segredo
 `ZENODO_TOKEN` estiver configurado no repositório; sem ele, o passo avisa e não faz
-nada.
+nada. Se a versão já estiver publicada no Zenodo, ou se houver um rascunho de nova
+versão aberto lá, o passo também não envia nada.
