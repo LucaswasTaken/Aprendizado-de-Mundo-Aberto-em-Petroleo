@@ -44,9 +44,19 @@ class Evento:
 
     @property
     def anomalo(self) -> np.ndarray:
-        """Máscara por amostra: 1 onde o rótulo não é normal (classe 0)."""
-        r = pd.to_numeric(self.rotulo, errors="coerce").fillna(0).to_numpy()
-        return (r != 0).astype(np.int8)
+        """Máscara por amostra: 1 onde o rótulo não é normal (classe 0).
+
+        No 3W 2.0, a primeira hora de toda instância real vem sem rótulo. Ela recebe o
+        primeiro rótulo conhecido: normal na maioria das classes, e evento nas classes 3
+        e 4, em que o trecho rotulado já começa no evento.
+        """
+        r = pd.to_numeric(self.rotulo, errors="coerce").ffill().bfill()
+        return (r != 0).to_numpy(dtype=np.int8)
+
+    @property
+    def inicio_rotulado(self) -> int:
+        """Posição da primeira amostra com rótulo."""
+        return int(np.argmax(self.rotulo.notna().to_numpy()))
 
 
 def _poco(nome: str) -> str | None:
@@ -131,10 +141,12 @@ def politica_do_livro(
     classes: Iterable[int] = range(10),
     sensores: Sequence[str] = SENSORES_LIVRO,
     passo: int = 1,
+    max_por_classe: int | None = None,
 ) -> list[Evento]:
     """Política de procedência do Apêndice D.
 
-    Reais sempre; simuladas só nas classes com menos de 30 reais; desenhadas nunca.
+    Reais sempre; simuladas só nas classes com menos de 30 reais; desenhadas nunca. Com
+    ``max_por_classe``, ficam os primeiros eventos de cada classe, com os reais na frente.
     """
     classes = list(classes)
     reais = carregar_eventos(caminho, classes, ("real",), sensores, passo)
@@ -143,7 +155,16 @@ def politica_do_livro(
     simuladas = (
         carregar_eventos(caminho, escassas, ("simulated",), sensores, passo) if escassas else []
     )
-    return reais + simuladas
+    eventos = reais + simuladas
+    if max_por_classe is None:
+        return eventos
+    vistos: dict[int, int] = {}
+    limitados = []
+    for e in eventos:
+        vistos[e.classe] = vistos.get(e.classe, 0) + 1
+        if vistos[e.classe] <= max_por_classe:
+            limitados.append(e)
+    return limitados
 
 
 class EventosEmMemoria(BaseDataset):
@@ -305,15 +326,7 @@ def janelas_do_3w(
     O escalonador é ajustado só nos 80 % iniciais de cada evento. Devolve
     ``(x_treino, y_treino, x_teste, y_teste, eventos, escalonador)``.
     """
-    eventos = politica_do_livro(caminho, classes, sensores, passo_amostragem)
-    if max_por_classe is not None:
-        vistos: dict[int, int] = {}
-        filtrados = []
-        for e in eventos:
-            if vistos.get(e.classe, 0) < max_por_classe:
-                filtrados.append(e)
-                vistos[e.classe] = vistos.get(e.classe, 0) + 1
-        eventos = filtrados
+    eventos = politica_do_livro(caminho, classes, sensores, passo_amostragem, max_por_classe)
     esc = Escalonador(metodo_escala).ajustar([particao_temporal(e.sinal)[0] for e in eventos])
     (xtr, ytr), (xte, yte) = janelas_temporais(eventos, esc, passos)
     return xtr, ytr, xte, yte, eventos, esc

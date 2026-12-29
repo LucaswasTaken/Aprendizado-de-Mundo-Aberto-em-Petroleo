@@ -46,6 +46,13 @@ def test_inicio_dos_eventos_com_os_rotulos_do_3w():
     assert np.flatnonzero(event_onsets([0, 0, 101, 101, 1, 1])).tolist() == [2]
 
 
+def test_evento_sem_inicio_registrado():
+    # classes 3 e 4: o trecho rotulado já começa no evento
+    rotulo = [np.nan, np.nan, 4, 4]
+    assert event_onsets(rotulo).sum() == 0
+    assert np.flatnonzero(event_onsets(rotulo, include_initial=True)).tolist() == [2]
+
+
 def test_avaliacao_de_segmentacao():
     real = np.r_[np.zeros(100), np.ones(50), np.zeros(50)].astype(int)
     pred = np.r_[np.zeros(95), np.ones(55), np.zeros(50)].astype(int)

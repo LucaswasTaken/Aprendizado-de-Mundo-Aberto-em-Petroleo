@@ -11,4 +11,6 @@ def argumentos(descricao: str) -> argparse.Namespace:
                         "se não existir, o 3W Toolkit baixa o conjunto")
     p.add_argument("--rapido", action="store_true",
                    help="poucos eventos e épocas, para conferir que tudo roda (os números não valem)")
+    p.add_argument("--max-por-classe", type=int, default=None, metavar="N",
+                   help="limita o número de eventos por classe (capítulos 8 a 12), para rodar em CPU")
     return p.parse_args()

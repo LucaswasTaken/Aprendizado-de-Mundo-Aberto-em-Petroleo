@@ -99,7 +99,8 @@ def avaliar_segmentacao(predita: np.ndarray, real: np.ndarray, k: float = 1000) 
     """
     from ..cap04_metricas.eventos import deteccao_antecipada, event_onsets, softed_evaluation
 
-    ev, det = event_onsets(real), event_onsets(predita)
+    # um evento que já começa ativo não tem início anotado; um alarme, sim
+    ev, det = event_onsets(real), event_onsets(predita, include_initial=True)
     s = softed_evaluation(ev, det, k=k, zero_division=1.0)
     return {
         "acuracia": float(np.mean(predita == real)),

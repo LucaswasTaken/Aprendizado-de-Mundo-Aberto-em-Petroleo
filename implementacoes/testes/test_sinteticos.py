@@ -135,6 +135,25 @@ def test_metricas_do_agente():
     assert validar_resposta(ok, {2, 8, 9})["is_novel"] is False
 
 
+def test_sensor_congelado_e_estavel():
+    congelado = pd.DataFrame({"P-PDG": np.full(50, 0.1)})
+    m = metricas_segmento(congelado, congelado.iloc[:30] * (1 + 1e-16))["sensors"]["P-PDG"]
+    assert m["direction"] == "stable" and m["magnitude"] == "small"
+    assert np.isfinite(m["noise_ratio"])
+
+
+def test_rotulos_ausentes_no_comeco_do_evento():
+    from mundo_aberto.comum import Evento
+
+    def evento(rotulo):
+        r = pd.Series(rotulo, dtype="Int16")
+        return Evento(pd.DataFrame({"a": np.zeros(len(r))}), r, 1, "real", "x")
+
+    assert evento([None, None, 0, 101, 1]).anomalo.tolist() == [0, 0, 0, 1, 1]
+    assert evento([None, None, 4, 4]).anomalo.tolist() == [1, 1, 1, 1]
+    assert evento([None, None, 4, 4]).inicio_rotulado == 2
+
+
 def test_nivel_de_risco_e_manobras():
     assert [nivel_de_risco(v) for v in (10, 50, 90)] == ["baixo", "medio", "alto"]
     df = pd.DataFrame({"ESTADO-W1": [1, 1, 0, 0, 1]})

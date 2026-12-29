@@ -13,7 +13,7 @@ from mundo_aberto.comum import janelas_do_3w
 if __name__ == "__main__":
     a = argumentos(__doc__)
     classes = [0, 1, 2, 5, 6, 8] if a.rapido else list(range(10))
-    xtr, ytr, xte, yte, _, _ = janelas_do_3w(a.dataset, classes, max_por_classe=5 if a.rapido else None)
+    xtr, ytr, xte, yte, _, _ = janelas_do_3w(a.dataset, classes, max_por_classe=5 if a.rapido else a.max_por_classe)
     ens = EnsembleBinario(epocas=3 if a.rapido else 25).treinar(xtr, ytr)
     pred = ens.prever(xte)
     print("rejeitadas:", float(np.mean(pred == DESCONHECIDO)))

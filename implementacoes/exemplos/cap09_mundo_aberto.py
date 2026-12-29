@@ -5,7 +5,6 @@ ciclo sobre janelas de teste e mostra quantas foram rejeitadas e promovidas.
 Uso: python exemplos/cap09_mundo_aberto.py --dataset CAMINHO [--rapido]
 """
 
-import numpy as np
 import torch
 
 from _comum import argumentos
@@ -18,7 +17,7 @@ ESCONDIDA = 8
 if __name__ == "__main__":
     a = argumentos(__doc__)
     classes = [0, 1, 2, 5, 8] if a.rapido else list(range(10))
-    xtr, ytr, xte, yte, _, _ = janelas_do_3w(a.dataset, classes, max_por_classe=5 if a.rapido else None)
+    xtr, ytr, xte, yte, _, _ = janelas_do_3w(a.dataset, classes, max_por_classe=5 if a.rapido else a.max_por_classe)
     conh = ytr != ESCONDIDA
     ae = AutoencoderLSTM(xtr.shape[1], xtr.shape[2], (32, 8), 16)
     treinar(ae, xtr[conh], None, torch.nn.functional.mse_loss, epocas=3 if a.rapido else 50)

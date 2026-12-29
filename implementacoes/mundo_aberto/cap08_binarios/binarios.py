@@ -17,7 +17,7 @@ import numpy as np
 import torch
 
 from ..cap05_redes import ClassificadorLSTM
-from ..comum import janelas_temporais, prever, treinar
+from ..comum import prever, treinar
 
 DESCONHECIDO = -1
 

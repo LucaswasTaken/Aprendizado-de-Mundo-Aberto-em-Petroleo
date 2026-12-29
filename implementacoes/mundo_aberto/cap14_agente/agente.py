@@ -59,12 +59,14 @@ def metricas_sensor(base: np.ndarray, evento: np.ndarray) -> dict:
 
     A inclinação é por amostra, na unidade do sinal recebido. Os cortes de ``rate``
     (0,01 e 0,002) foram definidos sobre sinais normalizados; com sinais em unidade
-    física, normalize antes ou recalibre os cortes.
+    física, normalize antes ou recalibre os cortes. O desvio da base tem piso de 1e-6,
+    para que um sensor congelado, comum no 3W, conte como estável.
     """
     b, e = np.asarray(base, float), np.asarray(evento, float)
     mb, me, sb, se = b.mean(), e.mean(), b.std(), e.std()
     delta = me - mb
-    z = abs(delta) / max(sb, 1e-6)
+    sb = max(sb, 1e-6)
+    z = abs(delta) / sb
     incl = _inclinacao(e)
     return {
         "delta": float(delta),
@@ -76,7 +78,7 @@ def metricas_sensor(base: np.ndarray, evento: np.ndarray) -> dict:
         "slope": incl,
         "behavior": _comportamento(e),
         "oscillation_ratio": _razao_oscilacao(e, b),
-        "noise_ratio": float(se / sb) if sb > 0 else float("inf"),
+        "noise_ratio": float(se / sb),
         "event_range": float(np.ptp(e)) if len(e) else 0.0,
         "baseline_mean": float(mb),
         "event_mean": float(me),

@@ -10,7 +10,7 @@ from mundo_aberto.comum import carregar_eventos, janelas_do_3w
 if __name__ == "__main__":
     a = argumentos(__doc__)
     classes = [0, 1, 2, 5, 8] if a.rapido else list(range(10))
-    xtr, ytr, xte, yte, _, _ = janelas_do_3w(a.dataset, classes, max_por_classe=5 if a.rapido else None)
+    xtr, ytr, xte, yte, _, _ = janelas_do_3w(a.dataset, classes, max_por_classe=5 if a.rapido else a.max_por_classe)
     r = classe_escondida(xtr, ytr, xte, yte, escondida=8, epocas=3 if a.rapido else 25)
     r.pop("ensemble")
     print(r)

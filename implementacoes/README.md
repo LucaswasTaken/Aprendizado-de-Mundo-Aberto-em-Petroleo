@@ -64,6 +64,7 @@ export THREEW_DATASET=/caminho/para/3W/dataset/
 python exemplos/cap04_softed.py               # não precisa do 3W
 python exemplos/cap08_binarios.py --rapido    # confere que tudo roda, em poucos minutos
 python exemplos/cap08_binarios.py             # experimento completo
+python exemplos/cap12_mahalanobis.py --max-por-classe 30   # menos eventos, para CPU
 ```
 
 A opção `--rapido` usa poucos eventos e poucas épocas: serve para conferir a instalação,
@@ -75,6 +76,9 @@ e os números que ela imprime não valem como resultado.
   cujos resultados vêm de dados de um operador; o módulo mostra o método sobre o 3W.
 - **Sensores.** O livro usa P-PDG, P-TPT, T-TPT e P-MON-CKP. Eventos com um desses
   sensores inteiramente vazio são descartados, o que reduz algumas classes.
+- **Rótulos.** No 3W 2.0, a primeira hora de toda instância real vem sem rótulo, e os
+  eventos das classes 3 e 4 não têm o início registrado. O código dá a esse trecho o
+  primeiro rótulo conhecido.
 - **Procedência.** A política é a do Apêndice D: reais sempre, simuladas só nas classes
   com menos de 30 reais, desenhadas nunca. O recurso do workshop usa outra política
   (treino com real e simulado, teste só com real); as duas são defensáveis.
