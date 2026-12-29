@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mundo-aberto-3w"
+version = "0.1.0"
+description = "Implementações das técnicas do livro Aprendizado de Mundo Aberto em Poços de Petróleo, sobre o 3W Dataset 2.0 e o 3W Toolkit"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "CC-BY-4.0" }
+authors = [{ name = "Lucas Gouveia Omena Lopes" }]
+dependencies = [
+    "ThreeWToolkit>=3.4.1",
+    "numpy>=1.26",
+    "pandas>=2.2",
+    "scikit-learn>=1.6",
+    "scipy>=1.15",
+    "torch>=2.7",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+testes = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["mundo_aberto*"]
+
+[tool.pytest.ini_options]
+testpaths = ["testes"]
