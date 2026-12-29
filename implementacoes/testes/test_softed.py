@@ -1,4 +1,4 @@
-"""SoftED do 3W Toolkit nos números do livro (Capítulos 4 e 11), com dados sintéticos."""
+"""SoftED do 3W Toolkit nos números do livro (Capítulo 4), em casos controlados."""
 
 import numpy as np
 import pytest
@@ -8,13 +8,8 @@ import ThreeWToolkit.metrics
 if not hasattr(ThreeWToolkit.metrics, "softed_evaluation"):
     pytest.skip("esta versão do 3W Toolkit ainda não tem o SoftED", allow_module_level=True)
 
-from mundo_aberto.cap04_metricas.eventos import (
-    deteccao_antecipada,
-    event_onsets,
-    marcar_instantes,
-    softed_evaluation,
-)
-from mundo_aberto.cap11_segmentacao import avaliar_segmentacao
+from mundo_aberto.cap04_metricas import deteccao_antecipada
+from mundo_aberto.cap04_metricas.eventos import event_onsets, marcar_instantes, softed_evaluation
 
 N = 10_000
 
@@ -37,8 +32,8 @@ def test_softed_e_simetrico_e_a_deteccao_antecipada_nao():
     evento = marcar_instantes([1000], N)
     antes, depois = marcar_instantes([940], N), marcar_instantes([1060], N)
     assert softed_evaluation(evento, antes, k=100).f1 == pytest.approx(softed_evaluation(evento, depois, k=100).f1)
-    assert deteccao_antecipada(evento, antes, 100) == 1.0
-    assert deteccao_antecipada(evento, depois, 100) == 0.0
+    assert deteccao_antecipada([1000], [940], 100) == 1.0
+    assert deteccao_antecipada([1000], [1060], 100) == 0.0
 
 
 def test_inicio_dos_eventos_com_os_rotulos_do_3w():
@@ -53,16 +48,7 @@ def test_evento_sem_inicio_registrado():
     assert np.flatnonzero(event_onsets(rotulo, include_initial=True)).tolist() == [2]
 
 
-def test_avaliacao_de_segmentacao():
-    real = np.r_[np.zeros(100), np.ones(50), np.zeros(50)].astype(int)
-    pred = np.r_[np.zeros(95), np.ones(55), np.zeros(50)].astype(int)
-    r = avaliar_segmentacao(pred, real, k=20)
-    assert r["iou"] > 0.9 and r["deteccao_antecipada"] == 1.0
-    assert r["softed_f1"] == pytest.approx(0.75)
-
-
 def test_precisao_zero_com_revocacao_um_e_uma_serie_sem_evento_anotado():
-    # a combinação do poço A3 (Capítulo 11)
-    pred = np.r_[np.zeros(100), np.ones(100)].astype(int)
-    r = avaliar_segmentacao(pred, np.zeros(200, int), k=20)
-    assert (r["softed_precisao"], r["softed_revocacao"], r["eventos_anotados"]) == (0.0, 1.0, 0)
+    # a combinação do poço A3 (Capítulo 11), com zero_division=1
+    r = softed_evaluation(marcar_instantes([], N), marcar_instantes([100], N), k=20, zero_division=1.0)
+    assert (r.precision, r.recall) == (0.0, 1.0)

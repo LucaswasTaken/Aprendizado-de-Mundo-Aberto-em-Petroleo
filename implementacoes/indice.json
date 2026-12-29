@@ -75,9 +75,9 @@
     "id": "segmentacao_unet",
     "tecnica": "Segmentação com U-Net unidimensional",
     "capitulo": "11",
-    "secao": "A U-Net unidimensional; Avaliação por SoftED",
+    "secao": "A U-Net unidimensional",
     "arquivo": "implementacoes/mundo_aberto/cap11_segmentacao/unet.py",
-    "descricao": "U-Net 1-D por sensor (32 e 64 filtros, gargalo de 128, atalhos), janelas de 200 passos com deslizamento de 100 a cada 5 s, combinação das máscaras e avaliação por acurácia, IoU, SoftED e detecção antecipada.",
+    "descricao": "U-Net 1-D por sensor (32 e 64 filtros, gargalo de 128, atalhos), janelas de 200 passos com deslizamento de 100 a cada 5 s, combinação das máscaras e avaliação por acurácia, IoU e detecção antecipada.",
     "como_rodar": "PYTHONPATH=implementacoes python implementacoes/exemplos/cap11_segmentacao.py --dataset CAMINHO"
   },
   {

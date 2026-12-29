@@ -65,3 +65,28 @@ def acuracia_topk(rankings: Sequence[Sequence], verdade: Sequence, k: int) -> fl
     """Fração das instâncias cuja classe verdadeira está entre as ``k`` primeiras."""
     acertos = [y in list(r)[:k] for r, y in zip(rankings, verdade)]
     return float(np.mean(acertos)) if acertos else 0.0
+
+
+def deteccao_antecipada(eventos: Sequence[float], deteccoes: Sequence[float], k: float) -> float:
+    """Fração dos eventos cuja detecção associada chega *antes* do instante anotado.
+
+    É a medida que o livro reporta ao lado do SoftED, já que o SoftED não premia a
+    antecipação.
+    """
+    if not eventos:
+        return 0.0
+    antes = 0
+    for e in eventos:
+        proximas = [d for d in deteccoes if abs(d - e) < k]
+        if proximas and min(proximas, key=lambda d: abs(d - e)) < e:
+            antes += 1
+    return antes / len(eventos)
+
+
+def inicios_de_eventos(mascara: np.ndarray) -> list[int]:
+    """Instantes em que uma máscara binária passa de 0 para 1 (início de cada evento)."""
+    m = np.asarray(mascara, int)
+    if len(m) == 0:
+        return []
+    bordas = np.flatnonzero(np.diff(np.r_[0, m]) == 1)
+    return bordas.tolist()

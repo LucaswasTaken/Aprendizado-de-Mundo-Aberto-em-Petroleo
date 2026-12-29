@@ -10,7 +10,7 @@ Cada subpacote corresponde a uma técnica e traz o seu próprio README:
 - ``cap08_binarios``: ensemble de classificadores binários um-contra-todos com rejeição.
 - ``cap09_mundo_aberto``: ciclo de mundo aberto (rejeitar, agrupar, refinar, promover).
 - ``cap10_classe_escondida``: protocolo da classe escondida e índice de hidrato.
-- ``cap11_segmentacao``: U-Net unidimensional e avaliação por IoU e SoftED.
+- ``cap11_segmentacao``: U-Net unidimensional e avaliação por IoU.
 - ``cap12_mahalanobis``: distância de Mahalanobis em espaços de representação.
 - ``cap14_agente``: métricas, perfis e prompt da camada de linguagem.
 """

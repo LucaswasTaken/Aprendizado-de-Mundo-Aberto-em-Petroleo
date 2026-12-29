@@ -11,7 +11,7 @@ from mundo_aberto.cap07_dual import manobras, nivel_de_risco
 from mundo_aberto.cap08_binarios import DESCONHECIDO, EnsembleBinario
 from mundo_aberto.cap09_mundo_aberto import ReconhecedorLatente, ciclo_mundo_aberto, k_adaptativo, refinar_grupo
 from mundo_aberto.cap10_classe_escondida import indice_hidrato, temperatura_hidrato
-from mundo_aberto.cap11_segmentacao import UNet1D
+from mundo_aberto.cap11_segmentacao import UNet1D, avaliar_segmentacao
 from mundo_aberto.cap12_mahalanobis import DetectorMahalanobis
 from mundo_aberto.cap14_agente import metricas_segmento, remover_extremos_iqr, validar_resposta
 from mundo_aberto.comum import janelar
@@ -118,6 +118,13 @@ def test_agrupamento_e_indices():
     assert indices_internos(z, r)["silhueta"] > 0.8
     assert rejeicao_ensemble(np.array([[0.1, 0.2], [0.9, 0.1]]), 0.5).tolist() == [-1, 0]
     assert Mahalanobis().ajustar(z).distancia(z).shape == (100,)
+
+
+def test_avaliacao_de_segmentacao():
+    real = np.r_[np.zeros(100), np.ones(50), np.zeros(50)].astype(int)
+    pred = np.r_[np.zeros(95), np.ones(55), np.zeros(50)].astype(int)
+    r = avaliar_segmentacao(pred, real, k=20)
+    assert r["iou"] > 0.9 and r["deteccao_antecipada"] == 1.0
 
 
 def test_metricas_do_agente():

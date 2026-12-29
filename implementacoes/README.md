@@ -27,7 +27,7 @@ descrição e comando. Cada pasta tem o seu README.
 | `mundo_aberto/cap08_binarios` | Ensemble binário um-contra-todos com rejeição | 8 |
 | `mundo_aberto/cap09_mundo_aberto` | Ciclo de mundo aberto e classes virtuais | 9 |
 | `mundo_aberto/cap10_classe_escondida` | Classe escondida, varredura de janela, índice de hidrato | 10 |
-| `mundo_aberto/cap11_segmentacao` | U-Net 1-D, IoU e SoftED do toolkit | 11 |
+| `mundo_aberto/cap11_segmentacao` | U-Net 1-D e IoU | 11 |
 | `mundo_aberto/cap12_mahalanobis` | Mahalanobis em três espaços de representação | 12 |
 | `mundo_aberto/cap14_agente` | Métricas, perfis, prompt e validação da camada de linguagem | 14 |
 | `exemplos/` | Um script por capítulo, sobre o 3W | 4 a 14 |
@@ -44,11 +44,10 @@ pip install -e ".[testes]"
 python -m pytest                   # testes sintéticos, alguns segundos, sem GPU
 ```
 
-**Versão do 3W Toolkit.** A pasta roda com o toolkit 3.4.1, exceto o SoftED, usado no
-exemplo do Capítulo 4 e na avaliação do Capítulo 11. Ele precisa de uma versão que tenha
-`softed_evaluation` em `ThreeWToolkit.metrics`, o que a 3.4.1 ainda não tem. Com uma
-versão sem o SoftED, os testes dele são pulados e esses dois exemplos avisam o que
-falta. Para conferir a sua:
+**Versão do 3W Toolkit.** A pasta roda com o toolkit 3.4.1, exceto o exemplo de SoftED
+do Capítulo 4. Ele precisa de uma versão que tenha `softed_evaluation` em
+`ThreeWToolkit.metrics`, o que a 3.4.1 ainda não tem. Com uma versão sem o SoftED, os
+testes dele são pulados e o exemplo avisa o que falta. Para conferir a sua:
 
 ```bash
 python -c "from ThreeWToolkit.metrics import softed_evaluation"
@@ -90,6 +89,13 @@ e os números que ela imprime não valem como resultado.
   a horas em CPU; com GPU, bem menos. A camada de linguagem do Capítulo 14 só chama um
   modelo com endereço e chave seus (variáveis `AGENTE_ENDERECO`, `AGENTE_CHAVE` e
   `AGENTE_MODELO`).
+
+## Pendências
+
+- **SoftED nos outros exemplos.** Por enquanto, o SoftED aparece só em casos controlados:
+  o exemplo numérico do Capítulo 4 e os testes. Eles mostram como a métrica pontua, e não
+  medem os modelos. Falta aplicá-la às saídas dos modelos, a começar pela U-Net do
+  Capítulo 11, em que a primeira rodada deu resultado ruim e precisa ser investigada.
 
 ## Licença
 

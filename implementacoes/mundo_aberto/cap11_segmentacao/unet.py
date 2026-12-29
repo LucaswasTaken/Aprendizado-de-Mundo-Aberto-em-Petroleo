@@ -4,8 +4,8 @@ Um modelo por sensor marca, amostra a amostra, o que é anômalo. A configuraç�
 o Apêndice D: dois níveis de codificador (32 e 64 filtros, núcleo 5, BN, MaxPool 2,
 Dropout 0,2), gargalo de 128 filtros, decodificador com conexões de atalho e saída
 sigmoide com limiar 0,5. Janelas de 200 passos com deslizamento de 100, amostradas a
-cada 5 s. A avaliação usa acurácia por amostra, IoU e o SoftED do 3W Toolkit sobre os
-inícios dos segmentos, com a detecção antecipada medida à parte.
+cada 5 s. A avaliação usa acurácia por amostra, IoU e a detecção antecipada sobre os
+inícios dos segmentos.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from ..cap04_metricas import iou
+from ..cap04_metricas import deteccao_antecipada, inicios_de_eventos, iou
 from ..comum import prever, treinar
 
 
@@ -91,24 +91,12 @@ def combinar_sensores(mascaras: list[np.ndarray], regra: str = "uniao") -> np.nd
 
 
 def avaliar_segmentacao(predita: np.ndarray, real: np.ndarray, k: float = 1000) -> dict:
-    """Acurácia por amostra, IoU, SoftED (tolerância ``k`` em amostras) e detecção antecipada.
-
-    Sem eventos anotados a revocação é 1, e sem detecções a precisão é 1
-    (``zero_division=1``). Assim, precisão 0 com revocação 1, como no poço A3 do livro,
-    indica uma série sem evento anotado.
-    """
-    from ..cap04_metricas.eventos import deteccao_antecipada, event_onsets, softed_evaluation
-
-    # um evento que já começa ativo não tem início anotado; um alarme, sim
-    ev, det = event_onsets(real), event_onsets(predita, include_initial=True)
-    s = softed_evaluation(ev, det, k=k, zero_division=1.0)
+    """Acurácia por amostra, IoU e detecção antecipada (tolerância ``k`` em amostras)."""
+    ev, det = inicios_de_eventos(real), inicios_de_eventos(predita)
     return {
         "acuracia": float(np.mean(predita == real)),
         "iou": iou(predita, real),
-        "softed_precisao": s.precision,
-        "softed_revocacao": s.recall,
-        "softed_f1": s.f1,
         "deteccao_antecipada": deteccao_antecipada(ev, det, k),
-        "eventos_anotados": int(ev.sum()),
-        "deteccoes": int(det.sum()),
+        "eventos_anotados": len(ev),
+        "deteccoes": len(det),
     }
