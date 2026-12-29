@@ -102,7 +102,7 @@ livro/apendices/        glossário, notação, formulário, reprodução e prát
 livro/figuras/          figuras usadas no livro
 livro/editorial/        ficha catalográfica e manifesto
 scripts/                comandos de compilação para Windows, Linux e macOS
-dist/                   PDF final versionado
+dist/                   PDF da versão 1.0
 docs/                   créditos de figuras e relatório de revisão
 build/                  artefatos locais de compilação (ignorado pelo Git)
 ```
