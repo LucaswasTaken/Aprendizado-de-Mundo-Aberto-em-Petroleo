@@ -13,8 +13,8 @@
     "tecnica": "SoftED e métricas de avaliação",
     "capitulo": "4",
     "secao": "Avaliação de detecção de eventos",
-    "arquivo": "implementacoes/mundo_aberto/cap04_metricas/metricas.py",
-    "descricao": "Métricas por amostra do 3W Toolkit; SMAPE, intervalo de Wilson, IoU, acurácia top-k; SoftED (pertinência triangular, matriz de confusão suave) e detecção antecipada, medida à parte porque o SoftED é simétrico.",
+    "arquivo": "implementacoes/mundo_aberto/cap04_metricas/eventos.py",
+    "descricao": "Métricas por amostra e SoftED do 3W Toolkit; SMAPE, intervalo de Wilson, IoU e acurácia top-k; detecção antecipada, medida à parte porque o SoftED é simétrico.",
     "como_rodar": "PYTHONPATH=implementacoes python implementacoes/exemplos/cap04_softed.py"
   },
   {

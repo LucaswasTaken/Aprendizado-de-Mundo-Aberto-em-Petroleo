@@ -4,39 +4,19 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mundo_aberto.cap04_metricas import deteccao_antecipada, iou, pertinencia, smape, softed, wilson
+from mundo_aberto.cap04_metricas import iou, smape, wilson
 from mundo_aberto.cap05_redes import AutoencoderLSTM, AutoencoderVariacional, ClassificadorLSTM
 from mundo_aberto.cap06_novidade import Mahalanobis, agrupar, indices_internos, rejeicao_ensemble
 from mundo_aberto.cap07_dual import manobras, nivel_de_risco
 from mundo_aberto.cap08_binarios import DESCONHECIDO, EnsembleBinario
 from mundo_aberto.cap09_mundo_aberto import ReconhecedorLatente, ciclo_mundo_aberto, k_adaptativo, refinar_grupo
 from mundo_aberto.cap10_classe_escondida import indice_hidrato, temperatura_hidrato
-from mundo_aberto.cap11_segmentacao import UNet1D, avaliar_segmentacao
+from mundo_aberto.cap11_segmentacao import UNet1D
 from mundo_aberto.cap12_mahalanobis import DetectorMahalanobis
 from mundo_aberto.cap14_agente import metricas_segmento, remover_extremos_iqr, validar_resposta
 from mundo_aberto.comum import janelar
 
 import torch
-
-
-def test_exemplo_softed_do_capitulo_4():
-    r = softed([1000, 5000], [1010, 5060, 3000], k=100)
-    assert r.pontuacoes == pytest.approx([0.9, 0.4, 0.0])
-    assert r.vp == pytest.approx(1.3) and r.fp == pytest.approx(1.7) and r.fn == pytest.approx(0.7)
-    assert r.precisao == pytest.approx(1.3 / 3) and r.revocacao == pytest.approx(0.65)
-
-
-def test_softed_e_simetrico_e_nao_premia_antecipacao():
-    assert pertinencia(940, 1000, 100) == pytest.approx(pertinencia(1060, 1000, 100))
-    assert deteccao_antecipada([1000], [940], 100) == 1.0
-    assert deteccao_antecipada([1000], [1060], 100) == 0.0
-
-
-def test_precisao_zero_com_revocacao_um_exige_sem_eventos():
-    r = softed([], [10, 20], k=5)
-    assert (r.precisao, r.revocacao) == (0.0, 1.0)
-    r = softed([10], [10, 500, 900], k=5)
-    assert r.precisao > 0
 
 
 def test_wilson_e_smape():
@@ -138,13 +118,6 @@ def test_agrupamento_e_indices():
     assert indices_internos(z, r)["silhueta"] > 0.8
     assert rejeicao_ensemble(np.array([[0.1, 0.2], [0.9, 0.1]]), 0.5).tolist() == [-1, 0]
     assert Mahalanobis().ajustar(z).distancia(z).shape == (100,)
-
-
-def test_avaliacao_de_segmentacao():
-    real = np.r_[np.zeros(100), np.ones(50), np.zeros(50)].astype(int)
-    pred = np.r_[np.zeros(95), np.ones(55), np.zeros(50)].astype(int)
-    r = avaliar_segmentacao(pred, real, k=20)
-    assert r["iou"] > 0.9 and r["deteccao_antecipada"] == 1.0
 
 
 def test_metricas_do_agente():

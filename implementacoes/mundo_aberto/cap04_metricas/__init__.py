@@ -1,17 +1,9 @@
-"""Métricas: por amostra (3W Toolkit), SMAPE, Wilson, IoU, top-k e SoftED (Capítulo 4)."""
+"""Métricas: por amostra (3W Toolkit), SMAPE, Wilson, IoU e top-k (Capítulo 4).
 
-from .metricas import (
-    ResultadoSoftED,
-    acuracia_topk,
-    deteccao_antecipada,
-    inicios_de_eventos,
-    iou,
-    pertinencia,
-    resumo_classificacao,
-    smape,
-    softed,
-    wilson,
-)
+O SoftED fica em ``mundo_aberto.cap04_metricas.eventos``, importado à parte porque
+precisa de uma versão do 3W Toolkit posterior à 3.4.1.
+"""
 
-__all__ = ["ResultadoSoftED", "acuracia_topk", "deteccao_antecipada", "inicios_de_eventos", "iou",
-           "pertinencia", "resumo_classificacao", "smape", "softed", "wilson"]
+from .metricas import acuracia_topk, iou, resumo_classificacao, smape, wilson
+
+__all__ = ["acuracia_topk", "iou", "resumo_classificacao", "smape", "wilson"]

@@ -3,7 +3,7 @@
 Cada subpacote corresponde a uma técnica e traz o seu próprio README:
 
 - ``comum``: carga do 3W Dataset 2.0 com o 3W Toolkit, partições, janelas e treino.
-- ``cap04_metricas``: métricas de avaliação, incluindo SoftED e intervalo de Wilson.
+- ``cap04_metricas``: métricas de avaliação, SoftED do 3W Toolkit e intervalo de Wilson.
 - ``cap05_redes``: autoencoders LSTM, VAE e DCN.
 - ``cap06_novidade``: escores de novidade, agrupamento e índices internos.
 - ``cap07_dual``: autoencoder do sistema dual, limiar mu + 3 sigma e níveis de risco.

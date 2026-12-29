@@ -1,12 +1,14 @@
 # SoftED e métricas de avaliação (Capítulo 4)
 
-Métricas por amostra do 3W Toolkit; SMAPE, intervalo de Wilson, IoU, acurácia top-k; SoftED (pertinência triangular, matriz de confusão suave) e detecção antecipada, medida à parte porque o SoftED é simétrico.
+Métricas por amostra e SoftED do 3W Toolkit; SMAPE, intervalo de Wilson, IoU e acurácia top-k; detecção antecipada, medida à parte porque o SoftED é simétrico.
 
 - **Seção do livro:** Avaliação de detecção de eventos
-- **Arquivo:** `cap04_metricas/metricas.py`
+- **Arquivos:** `cap04_metricas/metricas.py` e `cap04_metricas/eventos.py` (SoftED)
 - **Como rodar:** `PYTHONPATH=implementacoes python implementacoes/exemplos/cap04_softed.py`
 
 ## O que difere do livro
 
-- O SoftED segue Salles et al. (2024). A implementação de referência dos autores está em R; a convenção para conjuntos vazios (sem eventos, revocação 1; sem detecções, precisão 1) é desta implementação e deve ser conferida ao comparar números.
-- `testes/test_sinteticos.py` reproduz o exemplo numérico "SoftED em números" do Capítulo 4.
+- O SoftED é o do 3W Toolkit (`softed_evaluation` e `event_onsets`, em `ThreeWToolkit.metrics`), que segue as equações de Salles et al. (2024), as mesmas do Capítulo 4. Ele precisa de uma versão do toolkit posterior à 3.4.1.
+- O artigo não define a métrica para séries sem eventos ou sem detecções. O toolkit devolve 0 nesses casos, e `zero_division` muda esse valor. A avaliação do Capítulo 11 usa 1, a convenção que explica o poço A3.
+- O pacote Harbinger, em R, dos autores do SoftED, resolve de outro modo os casos em que vários eventos e detecções caem a menos de `k` uns dos outros: escolhe os pares que somam mais pontos, em vez de associar cada detecção ao evento mais próximo. Nesses casos a pontuação dele pode ser maior.
+- `testes/test_softed.py` reproduz o exemplo numérico "SoftED em números" do Capítulo 4.

@@ -20,14 +20,14 @@ descrição e comando. Cada pasta tem o seu README.
 | Pasta | Técnica | Capítulo |
 |---|---|---|
 | `mundo_aberto/comum` | Carga do 3W 2.0 com o toolkit, política de procedência, partições, janelas, treino | 3 e Apêndice D |
-| `mundo_aberto/cap04_metricas` | Métricas, SoftED e detecção antecipada, intervalo de Wilson | 4 |
+| `mundo_aberto/cap04_metricas` | Métricas, SoftED do toolkit, detecção antecipada, intervalo de Wilson | 4 |
 | `mundo_aberto/cap05_redes` | Autoencoder LSTM, VAE, DCN, classificador LSTM | 5 |
 | `mundo_aberto/cap06_novidade` | Escores de novidade, agrupamento, índices internos, DTW do toolkit | 6 |
 | `mundo_aberto/cap07_dual` | Detector por autoencoder do sistema dual, com reinício por manobra | 7 |
 | `mundo_aberto/cap08_binarios` | Ensemble binário um-contra-todos com rejeição | 8 |
 | `mundo_aberto/cap09_mundo_aberto` | Ciclo de mundo aberto e classes virtuais | 9 |
 | `mundo_aberto/cap10_classe_escondida` | Classe escondida, varredura de janela, índice de hidrato | 10 |
-| `mundo_aberto/cap11_segmentacao` | U-Net 1-D, IoU e SoftED | 11 |
+| `mundo_aberto/cap11_segmentacao` | U-Net 1-D, IoU e SoftED do toolkit | 11 |
 | `mundo_aberto/cap12_mahalanobis` | Mahalanobis em três espaços de representação | 12 |
 | `mundo_aberto/cap14_agente` | Métricas, perfis, prompt e validação da camada de linguagem | 14 |
 | `exemplos/` | Um script por capítulo, sobre o 3W | 4 a 14 |
@@ -42,6 +42,16 @@ python -m venv .venv
 source .venv/bin/activate          # no Windows: .venv\Scripts\activate
 pip install -e ".[testes]"
 python -m pytest                   # testes sintéticos, alguns segundos, sem GPU
+```
+
+**Versão do 3W Toolkit.** A pasta roda com o toolkit 3.4.1, exceto o SoftED, usado no
+exemplo do Capítulo 4 e na avaliação do Capítulo 11. Ele precisa de uma versão que tenha
+`softed_evaluation` em `ThreeWToolkit.metrics`, o que a 3.4.1 ainda não tem. Com uma
+versão sem o SoftED, os testes dele são pulados e esses dois exemplos avisam o que
+falta. Para conferir a sua:
+
+```bash
+python -c "from ThreeWToolkit.metrics import softed_evaluation"
 ```
 
 O 3W Dataset 2.0 fica na pasta `dataset/` de um clone do repositório do 3W
