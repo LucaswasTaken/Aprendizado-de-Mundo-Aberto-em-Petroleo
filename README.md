@@ -9,7 +9,7 @@ Laboratório de Computação Científica e Visualização — Universidade Feder
 [![Licença: CC BY 4.0](https://img.shields.io/badge/licen%C3%A7a-CC%20BY%204.0-blue.svg)](LICENSE.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22306795.svg)](https://doi.org/10.5281/zenodo.22306795)
 
-### ➜ **[Ler o livro (PDF, 249 páginas)](dist/Aprendizado-de-Mundo-Aberto-em-Petroleo.pdf)**
+### ➜ **[Ler o livro (PDF, 257 páginas)](https://github.com/LucaswasTaken/Aprendizado-de-Mundo-Aberto-em-Petroleo/releases/latest/download/Aprendizado-de-Mundo-Aberto-em-Petroleo.pdf)**
 
 **ISBN:** 978-65-02-28836-8 · **DOI:** [10.5281/zenodo.22306795](https://doi.org/10.5281/zenodo.22306795)
 
@@ -31,7 +31,7 @@ O fio condutor é a passagem de três hipóteses que a prática desmente:
 2. que detectar um evento é o mesmo que localizá-lo no tempo;
 3. que uma decisão correta sem justificativa é uma decisão utilizável.
 
-**249 páginas · 18 capítulos em cinco partes · cinco apêndices.**
+**257 páginas · 18 capítulos em cinco partes · cinco apêndices.**
 
 | Parte | Conteúdo |
 |---|---|
@@ -46,10 +46,9 @@ prático executável.
 
 ## Baixar
 
-O PDF compilado está versionado em
-[`dist/Aprendizado-de-Mundo-Aberto-em-Petroleo.pdf`](dist/Aprendizado-de-Mundo-Aberto-em-Petroleo.pdf)
-e é anexado a cada *release*. O GitHub abre o arquivo em um visualizador embutido; para
-baixar, use o botão *Download raw file*.
+O PDF da versão mais recente é anexado a cada *release*:
+[baixar o livro (PDF)](https://github.com/LucaswasTaken/Aprendizado-de-Mundo-Aberto-em-Petroleo/releases/latest/download/Aprendizado-de-Mundo-Aberto-em-Petroleo.pdf).
+A pasta `dist/` preserva o PDF da versão 1.0.
 
 ## Código de apoio
 
