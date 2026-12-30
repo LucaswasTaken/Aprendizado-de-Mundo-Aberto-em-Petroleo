@@ -11,8 +11,8 @@ Ao final deste capítulo, você será capaz de:
   \item explicar o papel das conexões de atalho na preservação da resolução temporal;
   \item avaliar segmentação com IoU e com SoftED, e interpretar a diferença entre
         as duas famílias de métrica;
-  \item diagnosticar desalinhamento de anotação a partir de padrões anômalos nas
-        métricas.
+  \item conferir uma tabela de métricas pelas próprias definições e reconhecer valores
+        incompatíveis entre si.
 \end{itemize}
 \end{objetivos}
 
@@ -287,7 +287,9 @@ verdadeiro dentro de uma tolerância $k$.
 \begin{table}[htbp]
 \centering
 \caption{Avaliação SoftED com tolerância $k = 1000$ amostras, por poço. A métrica do
-poço C1 não está disponível nesta edição.}
+poço C1 não está disponível nesta edição. O valor global é a média simples dos nove poços.
+A revocação marcada com (*) decorre das demais colunas, como explica o texto, e aguarda nova
+rodada.}
 \label{tab:seg-softed}
 \small
 \begin{tabular}{lccc}
@@ -302,7 +304,7 @@ F1 & $1{,}00$ & $1{,}00$ & $1{,}00$ \\
 B1 & $1{,}00$ & $0{,}40$ & $0{,}58$ \\
 E1 & $1{,}00$ & $0{,}41$ & $0{,}58$ \\
 A2 & $1{,}00$ & $0{,}30$ & $0{,}46$ \\
-A3 & $0{,}00$ & $1{,}00$ & $0{,}00$ \\
+A3 & $0{,}00$ & $0{,}00$ (*) & $0{,}00$ \\
 \midrule
 \textbf{Global} & $\bm{0{,}89}$ & $\bm{0{,}68}$ & $\bm{0{,}74}$ \\
 \bottomrule
@@ -329,44 +331,48 @@ razões podem ser investigadas.
 detecta no momento em que ocorre ou pouco depois. Para eventos de desenvolvimento lento
 --- incrustação, aumento de BSW --- a antecipação seria valiosa e não está sendo obtida.
 
-\subsection{O poço A3, ou como uma métrica revela um problema de dados}
+\subsection{O poço A3, ou como conferir uma tabela pelas próprias fórmulas}
 
-O poço A3 apresenta a combinação mais estranha do livro:
+O poço A3 é o caso mais estranho da tabela:
 
 \begin{center}
 \small
 \begin{tabular}{lc}
 \toprule
-Acurácia de segmentação (\cref{tab:seg-comparacao}) & $0{,}951$ \\
+Acurácia de segmentação (\cref{tab:seg-iou})        & $96{,}00\,\%$ \\
 IoU (\cref{tab:seg-iou})                            & $85\,\%$ \\
-SoftED --- revocação                                 & $1{,}00$ \\
-SoftED --- precisão                                  & $\bm{0{,}00}$ \\
+SoftED --- precisão                                  & $0{,}00$ \\
+SoftED --- revocação                                 & $0{,}00$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Um modelo que segmenta com $95\,\%$ de acurácia e $85\,\%$ de IoU, e cuja precisão de
-detecção de evento é exatamente zero. Isso não é um resultado ruim --- é um resultado
-\emph{impossível}, se a anotação e a avaliação estiverem corretas.
+O modelo acerta $96\,\%$ das amostras e não acerta nenhum evento. As versões 1.0 e 1.1 deste
+livro traziam revocação de $1{,}00$ para esse poço, e discutiam a combinação com precisão
+zero como sinal de erro na anotação. Duas contas mostram que o $1{,}00$ não se sustenta.
 
-\begin{destaque}[O que precisão $0{,}00$ com revocação $1{,}00$ significa]
-Pelas definições do \cref{cap:aprendizado}, precisão e revocação suaves têm o mesmo
-numerador, $\text{VP}_s$. Revocação $1{,}00$ exige $\text{VP}_s = m$, o número de
-eventos anotados; se há pelo menos um evento anotado e uma detecção, a precisão é então
-$m/n > 0$. Muitas detecções reduzem a precisão, mas não a levam a zero; e um
-deslocamento sistemático maior que a tolerância zera a revocação, não a precisão.
+\begin{destaque}[Duas contas que levam ao mesmo valor]
+\textbf{Pela definição.} Precisão e revocação suaves têm o mesmo numerador, $\text{VP}_s$
+(\cref{cap:aprendizado}). Precisão zero com ao menos uma detecção exige
+$\text{VP}_s = 0$. Havendo ao menos um evento anotado, a revocação também é zero.
 
-A combinação observada só é possível, portanto, em dois casos: quando a métrica não
-encontrou nenhum evento anotado no poço ($m = 0$) --- e a revocação $1{,}00$ é o valor
-convencional que a implementação atribui a esse caso --- ou quando há um erro na
-implementação ou no pareamento entre rótulos e detecções. Ambos apontam para a cadeia
-de anotação e avaliação do poço A3, e não para o modelo: a alta acurácia de segmentação
-mostra que o modelo encontra a região anômala. Distinguir os dois casos exige
-reprocessar o A3 conferindo quantos eventos anotados chegam à métrica.
+\textbf{Pela média.} As revocações dos outros oito poços somam $6{,}11$. Com $1{,}00$ no A3,
+a média dos nove seria $0{,}79$. Com zero, é $0{,}68$, o valor global da
+\cref{tab:seg-softed}. O valor global foi calculado com revocação zero no A3.
+
+As contas dizem qual valor é coerente com o resto da tabela. Elas não substituem a medição:
+se nenhum evento anotado tivesse chegado à métrica, a revocação nem estaria definida.
+Reprocessar o A3 está na lista da Seção~\ref{sec:rep-pendencias}.
 \end{destaque}
 
-Este é o tipo de achado que justifica reportar múltiplas métricas em vez de uma. Nenhuma
-delas, isoladamente, revelaria o problema; a \emph{contradição} entre elas revela.
+Acurácia alta e SoftED zero podem ser verdade ao mesmo tempo. Em um segmento longo, um
+início marcado a mais de mil amostras do instante anotado preserva a maior parte das
+amostras e perde o evento. A causa pode ser atraso do modelo, anotação deslocada ou falha no
+pareamento entre rótulos e detecções, e a tabela não separa as três.
+
+O A3 também pesa na média. Sem ele, os outros oito poços têm precisão de $1{,}00$, revocação
+de $0{,}76$ e $F_1$ de $0{,}83$. Reportar várias métricas, poço a poço, é o que permite ver
+isso e conferir uma coluna contra a outra.
 
 \section{Os classificadores binários sobre segmentos}
 
@@ -414,8 +420,8 @@ segmento é representado, é o assunto do \cref{cap:mahalanobis}.
         $98\,\%$ em C1.
   \item \textbf{Sem comparação pareada}. O autoencoder e a U-Net não foram avaliados sobre
         as mesmas amostras, e o ganho de um para o outro não está medido.
-  \item \textbf{Dependência da qualidade da anotação}, como o caso A3 demonstra de forma
-        contundente.
+  \item \textbf{Dependência da qualidade da anotação}. O SoftED mede a distância até o
+        instante anotado; no poço A3, não se sabe se o erro é do modelo ou da anotação.
   \item \textbf{Segmentação binária}. A U-Net separa normal de anômalo; ela não
         classifica o tipo de anomalia.
 \end{enumerate}
@@ -433,11 +439,10 @@ amostras: o ganho de um método para o outro ainda precisa ser medido. Implanta�
 validação prospectiva, latência e análise de falhas. A avaliação
 por SoftED, que atribui crédito parcial a detecções próximas do instante verdadeiro,
 dá precisão de $0{,}89$, revocação de $0{,}68$ e medida $F_1$ de $0{,}74$, com cinco dos
-nove poços avaliados resolvidos perfeitamente. O poço A3, com revocação $1{,}00$ e precisão
-$0{,}00$ apesar de $95\,\%$ de acurácia de segmentação, é uma combinação que as
-definições do SoftED não admitem quando há eventos anotados; ela aponta para um
-problema na anotação ou na avaliação desse poço --- um achado que só a contradição
-entre métricas distintas torna visível.}
+nove poços avaliados resolvidos perfeitamente. No poço A3, precisão e revocação são zero
+apesar de $96\,\%$ de acurácia de segmentação: acertar quase todas as amostras não garante
+acertar o instante do evento, e a causa, no modelo ou na anotação, ainda precisa ser
+investigada.}
 
 \begin{exercicios}
 \item Calcule o campo receptivo do gargalo da U-Net descrita, considerando núcleos de
@@ -459,9 +464,11 @@ entre métricas distintas torna visível.}
       valor de $k$ além do qual os resultados deixam de mudar? O que ele significa
       fisicamente?
 
-\item O poço A3 apresenta precisão $0{,}00$ e revocação $1{,}00$. Usando as fórmulas do
-      SoftED no \cref{cap:aprendizado}, mostre que essa combinação exige $m = 0$ ou um
-      erro de pareamento. Em seguida, projete um procedimento automático que detecte
+\item Uma tabela traz, para um poço, precisão SoftED de $0{,}00$ e revocação de $1{,}00$.
+      Usando as fórmulas do \cref{cap:aprendizado}, mostre que essa combinação exige
+      $m = 0$ ou um erro. Refaça então a média global de revocação da
+      \cref{tab:seg-softed} com $0{,}00$ e com $1{,}00$ no poço A3 e diga qual das duas a
+      tabela usa. Em seguida, projete um procedimento automático que detecte
       contradições desse tipo entre métricas e sinalize possíveis erros de anotação ou de
       avaliação em um conjunto de dados novo.
 
