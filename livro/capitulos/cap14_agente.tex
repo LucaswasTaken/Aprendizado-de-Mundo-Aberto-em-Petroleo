@@ -27,7 +27,7 @@ que preserve a informação diagnóstica e seja compreensível pelo modelo.
 
 Duas abordagens ingênuas falham de imediato. Despejar os números brutos no prompt gasta
 milhares de \ing{tokens} em informação de baixíssima densidade, e o modelo não é bom em
-extrair padrões de listas longas de floats. Descrever qualitativamente --- ``a pressão
+extrair padrões de listas longas de números decimais. Descrever qualitativamente --- ``a pressão
 subiu'' --- perde a magnitude, a velocidade e a relação entre sensores.
 
 \begin{destaque}[A solução: uma linguagem intermediária]
@@ -50,7 +50,7 @@ O preço é que \emph{o que as métricas não capturam está perdido}. A escolha
 
 \section{Pré-processamento}
 
-A cadeia tem quatro etapas, nesta ordem.
+A cadeia tem quatro operações.
 
 \begin{enumerate}[leftmargin=*,itemsep=0.4em]
 
@@ -67,9 +67,16 @@ exclusivas do treinamento.
 \item \textbf{Remoção de ruído por \ing{wavelet}.} Transformada de Daubechies db4, nível
 3, com limiarização suave.
 
-\item \textbf{Tratamento de valores ausentes.} Conforme o \cref{cap:dados}.
+\item \textbf{Tratamento de valores ausentes.} Cada lacuna recebe o último valor válido; as
+do início da série, o próximo valor válido; e o que ainda sobrar, zero. Este último caso só
+ocorre quando o sensor não tem nenhuma leitura no trecho tratado. Embora descrito por último, o
+preenchimento é feito antes da \ing{wavelet}, que não aceita lacunas.
 
 \end{enumerate}
+
+O resultado é um sinal sem unidade, na escala $[0,1]$ da referência de ajuste. Poços que operam em níveis diferentes de
+pressão e temperatura ficam comparáveis desde que os limites sejam ajustados por poço ou por
+instância: com limites comuns a todos, a diferença de nível entre poços permanece no sinal.
 
 \begin{destaque}[Por que db4, nível 3, limiar suave]
 A escolha não é arbitrária, e cada componente responde a uma exigência do problema.
@@ -78,13 +85,14 @@ A escolha não é arbitrária, e cada componente responde a uma exigência do pr
 representar bem transições abruptas, como o fechamento de uma válvula, sem introduzir os
 artefatos oscilatórios que uma base mais suave produziria.
 
-\textbf{Nível 3} remove três oitavas de alta frequência. Em sinais amostrados a cada
-segundo, isso elimina ruído de instrumentação preservando dinâmicas de dezenas de
-segundos.
+\textbf{Nível 3} atua sobre as três oitavas de frequência mais alta. Em sinais amostrados a
+cada segundo, são as oscilações com período de 2 a 16 segundos: atenua-se o ruído de
+instrumentação e preservam-se dinâmicas de dezenas de segundos.
 
-\textbf{Limiarização suave} encolhe os coeficientes em vez de zerá-los, evitando as
-descontinuidades que a limiarização dura introduz --- descontinuidades que seriam
-interpretadas pelas métricas de \texttt{slope} e \texttt{rate} como eventos reais.
+\textbf{Limiarização suave} zera os coeficientes menores que o limiar e encolhe os demais
+pelo mesmo valor. Evita assim os saltos que a limiarização dura, que mantém os demais
+intactos, introduz --- saltos que as métricas de forma da próxima seção poderiam tomar por
+eventos reais.
 \end{destaque}
 
 \subsection{Seleção de instâncias}
@@ -110,6 +118,9 @@ ao evento, e o \termo{regime do evento}{event window}, delimitado pela segmenta�
 \cref{cap:segmentacao}. Sejam $\bar{b}$ e $\sigma_b$ a média e o desvio padrão do
 primeiro, e $\bar{e}$ e $\sigma_e$ os do segundo.
 
+As métricas são calculadas sobre o sinal pré-processado. Os níveis, os deslocamentos e as
+inclinações estão, portanto, em escala normalizada, e não em bar ou em graus.
+
 \subsection{Métricas de deslocamento}
 
 \begin{align}
@@ -119,7 +130,8 @@ primeiro, e $\bar{e}$ e $\sigma_e$ os do segundo.
 \end{align}
 
 \begin{destaque}[As três métricas dizem coisas diferentes]
-Uma pressão que sobe \SI{5}{\bar} sobre uma base de \SI{200}{\bar} com desvio padrão de
+As três definições valem em qualquer escala, e em unidade física o contraste entre elas é
+mais fácil de ver. Uma pressão que sobe \SI{5}{\bar} sobre uma base de \SI{200}{\bar} com desvio padrão de
 \SI{0,5}{\bar} tem $\delta = 5$, variação percentual de $2{,}5\,\%$ e $z = 10$.
 
 O deslocamento absoluto é pequeno. A variação percentual é desprezível. E o escore-$z$
@@ -127,11 +139,14 @@ de $10$ indica um evento estatisticamente extraordinário.
 
 É por isso que as três são fornecidas ao modelo. Cada uma responde a uma pergunta:
 ``quanto mudou?'', ``mudou muito em relação ao nível?'' e ``mudou muito em relação ao
-que costuma variar?''. A última é quase sempre a diagnóstica, e é a que um humano
+que costuma variar?''. A última costuma ser a mais diagnóstica, e é a que um humano
 examinando o gráfico tende a subestimar.
 
 O termo $\max(\sigma_b, 10^{-6})$ protege contra divisão por zero quando o sensor está
 congelado --- situação frequente, como o \cref{cap:dados} discutiu.
+
+A variação percentual pede cuidado em sinal normalizado: seu valor depende de onde a base
+cai na faixa $[0,1]$ e cresce sem limite quando $\bar{b}$ se aproxima de zero.
 \end{destaque}
 
 \subsection{Métricas categóricas}
@@ -157,15 +172,20 @@ linguagem manipula melhor que números.
 \midrule
 \multirow{3}{*}{\texttt{rate}}
 & \ing{sudden}   & $|\text{inclinação}| > 0{,}01$ \\
-& \ing{fast}     & $|\text{inclinação}| > 0{,}002$ \\
+& \ing{fast}     & $0{,}002 < |\text{inclinação}| \leq 0{,}01$ \\
 & \ing{gradual}  & caso contrário \\
 \bottomrule
 \end{tabular}
 \end{center}
 
+Os cortes de \texttt{rate} referem-se à inclinação por amostra do sinal normalizado. Como a
+inclinação é a da reta ajustada ao evento inteiro, um degrau dentro de um segmento longo
+rende inclinação pequena e sai como \ing{gradual}: \texttt{rate} mede a tendência média do
+evento, não a nitidez do seu início.
+
 \begin{destaque}[Categorizar é uma decisão, não uma conveniência]
 Fornecer ``a pressão aumentou de forma súbita e de grande magnitude'' em vez de
-``$\delta = 4{,}7$, $z = 8{,}2$, inclinação $= 0{,}031$'' facilita o trabalho do modelo,
+``$\delta = 0{,}47$, $z = 8{,}2$, inclinação $= 0{,}031$'' facilita o trabalho do modelo,
 que foi treinado sobre texto e não sobre tabelas numéricas.
 
 O custo é a perda de informação nas fronteiras: $z = 2{,}99$ e $z = 3{,}01$ recebem
@@ -177,24 +197,28 @@ recebe ambas e pode reconhecer casos de fronteira.
 \subsection{Métricas de forma e variabilidade}
 
 \begin{itemize}[leftmargin=*,itemsep=0.3em]
-  \item \texttt{slope} --- inclinação da regressão linear sobre o segmento.
-  \item \texttt{behavior} --- descrição qualitativa da forma da curva.
-  \item \texttt{oscillation\_ratio} --- razão entre a energia oscilatória do evento e a
-        da base. Discrimina golfadas de deslocamentos monotônicos.
+  \item \texttt{slope} --- inclinação da reta ajustada por mínimos quadrados ao evento, por
+        amostra.
+  \item \texttt{behavior} --- rótulo de forma, como degrau ou subida acentuada, composto a
+        partir da razão de oscilação, da inclinação e de um teste de degrau.
+  \item \texttt{oscillation\_ratio} --- fração de trocas de sinal na primeira diferença do
+        evento. É zero em uma curva monotônica e cresce quando a curva sobe e desce
+        repetidamente, como nas golfadas ou no ruído que restar da filtragem.
   \item \texttt{noise\_ratio} $= \sigma_e / \sigma_b$ --- razão entre desvios padrão.
-  \item \texttt{event\_range} --- amplitude do segmento.
-  \item \texttt{baseline\_mean} e \texttt{event\_mean} --- os níveis absolutos.
+  \item \texttt{event\_range} $= \max(e) - \min(e)$ --- amplitude do evento.
+  \item \texttt{baseline\_mean} $= \bar{b}$ e \texttt{event\_mean} $= \bar{e}$ --- os dois
+        níveis médios.
 \end{itemize}
 
-\begin{destaque}[Por que fornecer os níveis absolutos]
-As demais onze métricas são relativas ou qualitativas, e há um bom motivo: elas precisam ser comparáveis
-entre poços. Mas há informação diagnóstica no valor absoluto que o relativo apaga.
+\begin{destaque}[O que os níveis dizem, e o que não dizem]
+O deslocamento $\delta$ não diz de onde o sensor partiu nem aonde chegou. Os dois níveis
+dizem: uma pressão que vai de $0{,}9$ a $0{,}1$ percorreu quase toda a faixa observada, e uma
+que oscila em torno de $0{,}5$ ficou no meio dela.
 
-Uma temperatura de fundo de \SI{4}{\celsius} está próxima da condição de formação de
-hidrato; uma de \SI{60}{\celsius} não está, e nenhuma variação relativa comunica isso.
-Fornecer \texttt{baseline\_mean} e \texttt{event\_mean} permite ao modelo aplicar
-conhecimento físico sobre faixas absolutas --- exatamente o tipo de raciocínio que os
-métodos numéricos dos capítulos anteriores não fazem.
+O que eles não dizem é o valor físico. Uma temperatura na árvore de natal próxima de
+\SI{4}{\celsius} favorece a formação de hidrato; uma de \SI{60}{\celsius}, não. A
+normalização apaga essa diferença. Fornecer também os níveis em unidade física permitiria ao
+modelo aplicar conhecimento sobre faixas absolutas, e é uma extensão natural deste projeto.
 \end{destaque}
 
 \subsection{Métricas entre sensores}
@@ -207,27 +231,52 @@ métricas adicionais capturam isso:
   \item \textbf{relação P-PDG $\times$ P-TPT}, com três valores possíveis:
         \ing{same\_direction}, \ing{diverging}, ou
         \ing{one\_stable\_or\_both\_stable};
-  \item \textbf{sensor dominante}, aquele com maior $|z|$.
+  \item \textbf{sensor dominante}, aquele com maior $|\delta|$ em escala normalizada.
 \end{itemize}
 
 \begin{exemplo}{Por que a divergência é diagnóstica}
 Considere duas situações.
 
-\emph{Primeira}: P-PDG e P-TPT caem juntas. O poço inteiro está despressurizando --- é
-consistente com uma redução de produção, uma restrição a jusante, ou uma parada.
+\emph{Primeira}: P-PDG e P-TPT sobem juntas. Algo a jusante dos dois sensores passou a
+segurar o escoamento --- é consistente com uma restrição na \ing{choke} ou com um fechamento
+na superfície. Se as duas caíssem juntas, a leitura seria outra: abertura da \ing{choke} ou
+perda de produtividade.
 
 \emph{Segunda}: P-PDG sobe enquanto P-TPT cai. As duas pressões estão divergindo, o que
-só é fisicamente possível se algo entre elas mudou --- tipicamente uma restrição ou o
-fechamento de uma válvula na coluna.
+indica que algo \emph{entre elas} mudou --- tipicamente uma restrição ou o fechamento de uma
+válvula na coluna, como a DHSV.
 
-O valor absoluto de cada pressão pode ser idêntico nos dois casos. É a relação que
+A magnitude da variação de cada pressão pode ser a mesma nos dois casos. É a relação que
 distingue, e nenhuma métrica por sensor a captura.
+\end{exemplo}
+
+\begin{exemplo}{Do segmento à evidência, com dois sensores}
+Valores ilustrativos, em escala normalizada. Para P-PDG: $\bar{b} = 0{,}40$,
+$\sigma_b = 0{,}02$, $\bar{e} = 0{,}47$ e inclinação $0{,}004$ por amostra. Para P-TPT:
+$\bar{b} = 0{,}60$, $\sigma_b = 0{,}05$, $\bar{e} = 0{,}56$ e inclinação $-0{,}0008$.
+
+\emph{P-PDG}: $\delta = 0{,}07$; variação percentual de $17{,}5\,\%$; $z = 3{,}5$. Como
+$\delta > 0{,}5\,\sigma_b = 0{,}01$, a direção é \ing{increase}; $z \geq 3$ dá magnitude
+\ing{large}; a inclinação, entre $0{,}002$ e $0{,}01$, dá velocidade \ing{fast}.
+
+\emph{P-TPT}: $\delta = -0{,}04$; variação percentual de $-6{,}7\,\%$; $z = 0{,}8$. Como
+$\delta < -0{,}5\,\sigma_b = -0{,}025$, a direção é \ing{decrease}; $z < 1$ dá magnitude
+\ing{small}; a velocidade é \ing{gradual}.
+
+\emph{Entre sensores}: uma sobe e a outra desce, logo a relação é \ing{diverging}. O sensor
+dominante é P-PDG, com $|\delta| = 0{,}07$ contra $0{,}04$.
+
+Note que uma direção \ing{decrease} pode vir com magnitude \ing{small}: as duas categorias
+usam limiares diferentes, $0{,}5\,\sigma_b$ e $1\,\sigma_b$.
 \end{exemplo}
 
 \section{Perfis de classe}
 
 O modelo precisa saber contra o que comparar. Para cada classe conhecida constrói-se um
-perfil estatístico a partir das instâncias de treinamento.
+perfil: reúnem-se as métricas por sensor dos segmentos de treinamento da classe, removem-se
+os valores extremos e calculam-se estatísticas-resumo --- média, desvio padrão, quartis,
+mínimo e máximo. O modelo de linguagem não é treinado com esses segmentos; ``treinamento''
+designa aqui apenas o conjunto de onde saem os perfis.
 
 \subsection{Remoção de valores extremos em duas passagens}
 
@@ -239,15 +288,17 @@ critério do intervalo interquartil em duas passagens, com rigor crescente:
   \item segunda passagem com $k = 1{,}5$ --- refina sobre a distribuição já limpa.
 \end{enumerate}
 
-\begin{destaque}[Por que duas passagens e não uma com $k = 1{,}5$]
-Porque quartis são estimados a partir dos próprios dados. Um único valor muito extremo
-desloca o terceiro quartil e, com ele, o limite superior --- fenômeno conhecido como
-mascaramento. Aplicar $k = 1{,}5$ diretamente pode não remover o extremo que corrompeu a
-estimativa.
+\begin{destaque}[O que as duas passagens fazem, e o que não fazem]
+O critério do intervalo interquartil remove todo valor fora de
+$[Q_1 - k\,\mathrm{IQR},\ Q_3 + k\,\mathrm{IQR}]$, com $\mathrm{IQR} = Q_3 - Q_1$. Como os
+quartis mal se movem com poucos valores extremos, o critério já é robusto em uma única
+passagem. Ele não sofre do \emph{mascaramento} que afeta a regra ``média $\pm$ três
+desvios'', em que o próprio extremo infla o desvio padrão e se esconde.
 
-Removendo primeiro os extremos grosseiros com $k = 3{,}0$, os quartis da segunda
-passagem são estimados sobre dados mais limpos, e o critério mais rigoroso opera sobre
-uma referência confiável. É um procedimento simples e frequentemente esquecido.
+A segunda passagem acrescenta outra coisa. Removidos os extremos grosseiros, os quartis são
+recalculados sobre o que restou, e a faixa aceita com $k = 1{,}5$ fica, em geral, um pouco
+mais estreita que a de uma passagem única. O perfil se concentra no comportamento típico da
+classe, ao preço de descartar alguns casos legítimos de borda.
 \end{destaque}
 
 \subsection{Composição do perfil}
@@ -255,8 +306,10 @@ uma referência confiável. É um procedimento simples e frequentemente esquecid
 Cada perfil contém quatro elementos:
 
 \begin{description}[leftmargin=0pt,style=nextline,itemsep=0.4em]
-\item[Comportamento macro.] Padrão agregado ao longo de todo o evento.
-\item[Comportamento local.] Padrão nos instantes iniciais --- útil para detecção precoce.
+\item[Comportamento macro.] Padrão agregado ao longo de todo o evento, por sensor: tipo de
+mudança, nível de ruído e consistência entre os segmentos.
+\item[Comportamento local.] Forma do evento em cada sensor: nitidez do início, pico e
+recuperação.
 \item[Conhecimento de domínio.] Descrição física do mecanismo, redigida a partir da
 literatura e da experiência operacional. É a única parte não derivada dos dados, e é
 deliberadamente explícita: não se confia no que o modelo possa ter absorvido durante o
@@ -265,13 +318,22 @@ pré-treinamento.
 \end{description}
 
 \begin{destaque}[O último elemento é o mais importante]
-As três primeiras seções descrevem a classe. A quarta descreve suas \emph{fronteiras}.
+Os três primeiros elementos descrevem a classe. O quarto descreve suas \emph{fronteiras}.
 
 Uma classe descrita isoladamente permite ao modelo reconhecer compatibilidade; descrita
-em contraste com suas vizinhas, permite discriminar. Como o \cref{cap:resultados-agente}
-mostrará, a maior parte dos erros do agente é entre classes fisicamente vizinhas --- e é
-exatamente essa seção do perfil que ataca esse modo de falha.
+em contraste com suas vizinhas, permite discriminar. É esse elemento do perfil que ataca a
+confusão entre classes fisicamente próximas, como a 6 e a 7.
 \end{destaque}
+
+\begin{exemplo}{Um trecho do perfil da classe 2}
+O perfil do fechamento espúrio de DHSV reúne 38 segmentos. Os deslocamentos médios, em
+escala normalizada, são $+0{,}90$ em P-PDG, $-0{,}73$ em P-TPT, $-0{,}41$ em T-PDG e
+$-0{,}84$ em T-TPT. Entre as características distintivas está a divergência entre P-PDG e
+P-TPT \citep{Lopes2026LLM}.
+
+A leitura física é a do \cref{cap:dominio}: a pressão sobe abaixo da válvula fechada, cai
+acima dela, e as temperaturas caem porque o fluido quente deixou de subir.
+\end{exemplo}
 
 \section{O prompt}
 
@@ -299,13 +361,15 @@ pertencentes ao conjunto declarado, confiança em $\{$\ing{High}, \ing{Medium},
 \ing{Low}$\}$.
 
 \begin{destaque}[O que este projeto \emph{não} inclui --- e por quê]
-Não há ajuste fino do modelo, não há aprendizado com exemplos no prompt, não há múltiplas
-passagens com agregação de votos, não há uso de ferramentas externas pelo agente.
+Não há ajuste fino do modelo, não há aprendizado com exemplos no prompt (\ing{few-shot}),
+não há múltiplas passagens com agregação de votos, não há uso de ferramentas externas pelo
+agente.
 
-Cada uma dessas técnicas provavelmente melhoraria os resultados. A omissão é deliberada:
-o objetivo é estabelecer uma \textbf{linha de base honesta} para o que um modelo de
-propósito geral, sem qualquer adaptação, consegue fazer nesta tarefa. Os números do
-\cref{cap:resultados-agente} devem ser lidos como piso, não como teto.
+Cada uma dessas técnicas poderia melhorar os resultados. A omissão é deliberada: o objetivo é
+estabelecer uma \textbf{linha de base} para o que um modelo de propósito geral, sem ajuste de
+seus pesos, consegue fazer nesta tarefa. Nesse sentido, os números do
+\cref{cap:resultados-agente} são mais piso do que teto. A leitura supõe que os segmentos
+avaliados não tenham entrado nos perfis; se entraram, o número é otimista.
 \end{destaque}
 
 \section{A arquitetura completa}
@@ -318,9 +382,14 @@ Vale, ao final desta descrição, situar a camada de agente no sistema inteiro.
         (\cref{cap:mahalanobis}).
   \item A distância de Mahalanobis decide se o segmento é conhecido ou novidade.
   \item As métricas deste capítulo são calculadas sobre o segmento.
-  \item O agente recebe métricas e perfis, e produz hipóteses justificadas.
+  \item O agente recebe métricas e perfis. Se o segmento é conhecido, julga a classe proposta
+        pelos classificadores; se é novidade, propõe nome e descrição. Nos dois casos devolve
+        hipóteses justificadas.
   \item O operador decide.
 \end{enumerate}
+
+O \cref{cap:resultados-agente} avalia o passo 5 isoladamente, sobre segmentos rotulados do
+3W. A cadeia completa, com a U-Net delimitando o segmento, não foi avaliada de ponta a ponta.
 
 \begin{destaque}[Cada camada depende da anterior]
 A cadeia é sequencial, e isso significa que erros se propagam. Se a segmentação erra as
@@ -338,17 +407,19 @@ descrição textual que preserve informação diagnóstica. A solução é uma l
 intermediária de treze métricas por sensor --- deslocamento absoluto, variação
 percentual, escore-$z$, inclinação, direção, magnitude, velocidade, comportamento, razão
 de oscilação, razão de ruído, amplitude e os dois níveis médios --- acrescidas de duas
-métricas entre sensores, entre as quais a relação entre P-PDG e P-TPT. Métricas
+métricas entre sensores: a relação entre P-PDG e P-TPT e o sensor dominante. Métricas
 contínuas e categóricas são fornecidas simultaneamente, para que o modelo reconheça casos
-de fronteira. O pré-processamento aplica padronização e normalização Min-Max com
+de fronteira. As métricas são calculadas em escala normalizada, o que apaga o valor físico
+de pressões e temperaturas. O pré-processamento aplica padronização e normalização Min-Max com
 referências de ajuste que precisam ser registradas, além de remoção de
 ruído por \ing{wavelet} db4 nível 3 com limiarização suave, e usa instâncias de poços reais,
 completadas por simuladas nas classes com menos de trinta. Os perfis de classe, depurados por remoção de extremos em duas passagens com
 $k = 3{,}0$ e depois $k = 1{,}5$, contêm comportamento macro, comportamento local,
-conhecimento de domínio explícito e --- o elemento decisivo --- as características que
+conhecimento de domínio explícito e as características que
 distinguem a classe de suas vizinhas. O agente recebe perfis e evidência, e produz três
 candidatas ordenadas com justificativa e confiança, em JSON validado. Não há ajuste fino
-nem agregação de múltiplas passagens: os resultados do próximo capítulo são um piso.}
+nem agregação de múltiplas passagens: os resultados do próximo capítulo são os dessa
+configuração de base.}
 
 \begin{exercicios}
 \item \textbf{Projeto de extensão.} Implemente as treze métricas e aplique-as a
@@ -385,8 +456,8 @@ nem agregação de múltiplas passagens: os resultados do próximo capítulo sã
 \end{exercicios}
 
 \begin{leituras}
-\item \citet{Lopes2026LLM} --- o trabalho que originou este capítulo, com o prompt
-      completo.
+\item \citet{Lopes2026LLM} --- o trabalho que originou este capítulo, com as definições das
+      métricas e a estrutura dos perfis e do prompt.
 \item \citet{VARGAS2019} e \citet{VazVargas2026_3w2} --- a descrição do 3W e das
       proveniências das instâncias.
 \item \citet{Ma2024wellrecords} e \citet{Wei2024leakage} --- aplicações de modelos de

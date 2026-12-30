@@ -24,22 +24,27 @@ F_1 &= 2 \cdot \frac{\text{PR} \cdot \text{REC}}{\text{PR} + \text{REC}}
 \label{eq:for-accb}
 \end{align}
 
-Para segmentação, com $A$ e $B$ os conjuntos de instantes preditos e anotados:
+No caso binário, $\text{ACC}_b = (\text{REC} + \text{SP})/2$.
+
+Para segmentação, com $\hat{A}$ e $A$ os conjuntos de instantes preditos e anotados
+(\cref{cap:aprendizado}):
 
 \begin{equation}
-\text{IoU} = \frac{|A \cap B|}{|A \cup B|}
+\text{IoU} = \frac{|\hat{A} \cap A|}{|\hat{A} \cup A|}
 \label{eq:for-iou}
 \end{equation}
 
-Para listas ordenadas de $N$ segmentos, com $\rho_i$ a posição da classe correta:
+Para listas ordenadas de $N$ segmentos, com $\rho_i$ a posição da classe correta
+(\cref{cap:aprendizado}):
 
 \begin{equation}
-\text{top-}k = \frac{1}{N} \sum_{i=1}^{N} \mathbb{1}[\rho_i \le k]
+\text{top-}k = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}[\rho_i \le k]
 \label{eq:for-topk}
 \end{equation}
 
-Para detecção de eventos com tolerância $k$ (SoftED), com $t_e$ o instante anotado,
-$t_d$ o da detecção, $ds_i$ a pontuação da detecção $i$, $m$ eventos e $n$ detecções:
+Para detecção de eventos com tolerância $k$ (SoftED, \cref{cap:aprendizado}), com $t_e$ o
+instante anotado, $t_d$ o da detecção, $ds_i$ a pontuação da detecção $i$ (zero para a
+detecção excedente), $m$ eventos e $n$ detecções:
 
 \begin{equation}
 \mu_e(t_d) = \max\!\left(\min\!\left(\frac{t_d - (t_e - k)}{k},\,
@@ -50,19 +55,24 @@ $t_d$ o da detecção, $ds_i$ a pontuação da detecção $i$, $m$ eventos e $n$
 \label{eq:for-softed}
 \end{equation}
 
+As contagens suaves, com $|X|$ o número de instantes da série, são
+$\text{VP}_s = \sum_i ds_i$, $\text{FP}_s = \sum_i (1 - ds_i)$,
+$\text{FN}_s = m - \text{VP}_s$ e $\text{VN}_s = (|X| - m) - \text{FP}_s$; a medida $F_1$
+suave é a média harmônica de $\text{PR}_s$ e $\text{REC}_s$.
+
 \section{Erro de reconstrução e limiar}
 
 Erro percentual absoluto médio simétrico, usado como perda e como escore de anomalia
 (\cref{cap:dual}):
 
 \begin{equation}
-\text{SMAPE} = \frac{100}{n} \sum_{i=1}^{n}
-\frac{|\hat{x}_i - x_i|}{(|x_i| + |\hat{x}_i|)/2}
+\text{SMAPE} = \frac{100\,\%}{n} \sum_{t=1}^{n}
+\frac{|\hat{x}_t - x_t|}{(|x_t| + |\hat{x}_t|)/2}
 \label{eq:for-smape}
 \end{equation}
 
-Limiar sobre o erro de reconstrução, com $\mu$ e $\sigma$ estimados no conjunto de
-treinamento e $k = 3$:
+Limiar sobre o erro de reconstrução, com $\mu$ e $\sigma$ a média e o desvio padrão do erro
+nos dados normais e, no \cref{cap:dual}, $k = 3$:
 
 \begin{equation}
 \tau = \mu + k\,\sigma
@@ -71,8 +81,18 @@ treinamento e $k = 3$:
 
 \section{Detecção de novidade}
 
+Risco de espaço aberto de uma função de decisão $f$, com $\mathcal{S}_o$ uma região que contém
+os exemplos de treinamento e $\mathcal{O}$ a parte dela longe de todos eles
+(\cref{cap:novidades}):
+
+\begin{equation}
+R_{\mathcal{O}}(f) = \frac{\int_{\mathcal{O}} f(\vect{x})\, d\vect{x}}
+{\int_{\mathcal{S}_o} f(\vect{x})\, d\vect{x}}
+\label{eq:for-risco}
+\end{equation}
+
 Distância de Mahalanobis de um ponto $\vect{x}$ à distribuição de média $\bm{\mu}$ e
-covariância $\bm{\Sigma}$ (\cref{cap:mahalanobis}):
+covariância $\bm{\Sigma}$ (\cref{cap:novidades,cap:mahalanobis}):
 
 \begin{equation}
 d_M(\vect{x}) = \sqrt{(\vect{x} - \bm{\mu})^{\top}\,
@@ -88,8 +108,8 @@ amostras:
 \label{eq:for-sigmareg}
 \end{equation}
 
-Decisão de novidade, com $\tau_{95}$ o percentil 95 das distâncias no conjunto de
-referência:
+Decisão de novidade, com $\tau_{95}$ o percentil 95 das distâncias dos dados conhecidos
+(\cref{cap:mahalanobis}):
 
 \begin{equation}
 \text{novidade}(\vect{x}) =
@@ -108,17 +128,19 @@ da classe $k$:
 \label{eq:for-rejeicao}
 \end{equation}
 
-Voto ponderado entre classificador latente e OCSVM (\cref{cap:mundoaberto}):
+Voto ponderado, para a classe $i$, entre o classificador latente (b) e a OCSVM (o)
+(\cref{cap:mundoaberto}):
 
 \begin{equation}
-v = w_{\text{bin}}\, s_{\text{bin}} + w_{\text{ocsvm}}\, s_{\text{ocsvm}},
-\qquad w_{\text{bin}} + w_{\text{ocsvm}} = 1
+S_i = w_i^{(b)}\, s_i^{(b)} + w_i^{(o)}\, s_i^{(o)},
+\qquad w_i^{(b)} + w_i^{(o)} = 1,
+\qquad \text{rejeitar} \iff \max_i S_i < 0{,}65
 \label{eq:for-voto}
 \end{equation}
 
 \section{Agrupamento}
 
-Objetivo do $K$-médias:
+Objetivo do K-means (\cref{cap:novidades}):
 
 \begin{equation}
 \min_{\{C_j\}} \sum_{j=1}^{K} \sum_{\vect{x} \in C_j}
@@ -126,25 +148,25 @@ Objetivo do $K$-médias:
 \label{eq:for-kmeans}
 \end{equation}
 
-Silhueta de uma amostra, com $a$ a distância média ao próprio grupo e $b$ a distância
-média ao grupo vizinho mais próximo:
+Silhueta de uma amostra, com $a$ a distância média às demais amostras do próprio grupo e $b$
+a distância média às do grupo vizinho mais próximo (\cref{cap:novidades}):
 
 \begin{equation}
 s = \frac{b - a}{\max(a, b)}
 \label{eq:for-silhueta}
 \end{equation}
 
-Índice de Calinski-Harabasz, com $B$ e $W$ as dispersões entre e dentro dos grupos e $n$
-o número de amostras:
+Índice de Calinski-Harabasz, com $\mat{B}$ e $\mat{W}$ as matrizes de dispersão entre os
+grupos e dentro deles, $n$ o número de amostras e $K$ o de grupos (\cref{cap:novidades}):
 
 \begin{equation}
-\text{CH} = \frac{\operatorname{tr}(B)}{\operatorname{tr}(W)} \cdot
+\text{CH} = \frac{\operatorname{tr}(\mat{B})}{\operatorname{tr}(\mat{W})} \cdot
 \frac{n - K}{K - 1}
 \label{eq:for-ch}
 \end{equation}
 
-Índice de Davies-Bouldin, com $\sigma_j$ a dispersão do grupo $j$ e $d_{ij}$ a distância
-entre centroides:
+Índice de Davies-Bouldin, com $\sigma_j$ a distância média do grupo $j$ ao seu centroide e
+$d_{ij}$ a distância entre centroides (\cref{cap:novidades}):
 
 \begin{equation}
 \text{DB} = \frac{1}{K} \sum_{i=1}^{K}
@@ -152,10 +174,13 @@ entre centroides:
 \label{eq:for-db}
 \end{equation}
 
-Limiar adaptativo do ciclo de mundo aberto, com $R = \mu/\sigma$ das distâncias
-intragrupo (\cref{cap:mundoaberto}):
+Limiar adaptativo do ciclo de mundo aberto, com $\mu$ e $\sigma$ a média e o desvio padrão das
+distâncias ao centroide do grupo e $R = \mu/\sigma$ (\cref{cap:mundoaberto}). Removem-se os
+pontos além de $T$; se forem mais de um terço, mantêm-se os dois terços mais próximos:
 
 \begin{equation}
+T = \mu + k(R)\,\sigma,
+\qquad
 k(R) =
 \begin{cases}
 2, & R \ge 4 \\[0.2em]
@@ -168,12 +193,12 @@ k(R) =
 \section{Formação de hidrato}
 
 Temperatura de formação de hidrato pela correlação de Motiee, com
-$x=\log_{10}(P/\mathrm{psia})$, saída em graus Fahrenheit e $\gamma$ a densidade
+$x=\log_{10}(P/\mathrm{psia})$, saída em graus Fahrenheit e $q$ a densidade
 relativa do gás (\cref{cap:closedworld}):
 
 \begin{equation}
 T_{\text{hid}} = -238{,}24469 + 78{,}99667x - 5{,}352544x^2
-+ 349{,}473877\gamma - 150{,}854675\gamma^2 - 27{,}604065x\gamma
++ 349{,}473877q - 150{,}854675q^2 - 27{,}604065xq
 \label{eq:for-motiee}
 \end{equation}
 
@@ -224,20 +249,21 @@ Categorizações derivadas:
 \midrule
 \multirow{3}{*}{Taxa}
 & súbita     & $|\text{inclinação}| > 0{,}01$ \\
-& rápida     & $|\text{inclinação}| > 0{,}002$ \\
+& rápida     & $0{,}002 < |\text{inclinação}| \le 0{,}01$ \\
 & gradual    & caso contrário \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Métricas restantes: inclinação, comportamento, razão de oscilação, amplitude do evento,
-média da linha de base, média do evento, relação entre P-PDG e P-TPT, e sensor mais
-afetado.
+Métricas restantes, por sensor: inclinação, comportamento, razão de oscilação (fração de trocas
+de sinal na primeira diferença do evento), amplitude do evento, média da linha de base e média do
+evento. Duas métricas adicionais comparam sensores entre si: a relação entre P-PDG e P-TPT e o
+sensor mais afetado, o de maior $|\delta|$.
 
 \section{Intervalo de confiança}
 
 Intervalo de Wilson para uma proporção $\hat{p}$ observada em $n$ ensaios, com
-$z_{\alpha/2} = 1{,}96$ para $95\,\%$ (\cref{cap:aprendizado}):
+$z = 1{,}96$ para $95\,\%$ (\cref{cap:aprendizado}):
 
 \begin{equation}
 \frac{\hat{p} + \dfrac{z^2}{2n} \pm
@@ -257,14 +283,14 @@ por isso foi usado uniformemente.
 
 \section{Normalizações}
 
-Padronização por escore-$z$:
+Padronização por escore-$z$ (\cref{cap:dados}):
 
 \begin{equation}
 x' = \frac{x - \mu}{\sigma}
 \label{eq:for-zscore}
 \end{equation}
 
-Normalização Min-Max para o intervalo $[0,1]$:
+Normalização Min-Max para o intervalo $[0,1]$ (\cref{cap:dados}):
 
 \begin{equation}
 x' = \frac{x - \min(x)}{\max(x) - \min(x)}
