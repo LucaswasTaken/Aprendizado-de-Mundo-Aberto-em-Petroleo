@@ -441,30 +441,29 @@ possível para o desempenho equivalente de autoencoder, VAE e DCN no \cref{cap:m
 Permanecem em aberto as classes 5 e 7, a detecção antecipada e --- sobretudo --- a explicação.}
 
 \begin{exercicios}
+\item Um conjunto de referência hipotético tem média $\bm{\mu} = (0, 0)$ e covariância
+      $\mat{\Sigma} = \begin{pmatrix} 4 & 0 \\ 0 & 0{,}25 \end{pmatrix}$. (a) Calcule a
+      distância euclidiana e a de Mahalanobis dos pontos $(2, 0)$ e $(0, 1)$ ao centro. Qual
+      deles é mais estranho para cada distância? (b) Troque a covariância por
+      $\begin{pmatrix} 1 & 0{,}8 \\ 0{,}8 & 1 \end{pmatrix}$ e repita para $(1, 1)$ e
+      $(1, -1)$. Explique o resultado com um desenho da elipse.
+
+\item Calcule a média de cada coluna da \cref{tab:mahal-deteccao} e a diferença entre o
+      espaço latente e o bruto em cada linha. Em quais classes está a maior parte do ganho? A
+      média resume bem a tabela?
+
 \item Demonstre que a distância de Mahalanobis é invariante a transformações lineares
       invertíveis do espaço, e que a distância euclidiana não é. Relacione esse fato à
-      superioridade observada da primeira em espaços latentes com escalas heterogêneas.
+      vantagem da primeira em espaços com escalas heterogêneas. O ganho do latente sobre o
+      espaço bruto poderia vir de uma transformação linear invertível dos dados?
 
 \item A razão de separação da classe 8 é menor que $1{,}0$ no espaço bruto. Construa um
-      exemplo bidimensional em que amostras de uma classe ausente do treinamento fiquem,
-      em média, mais próximas do centroide dos dados de treinamento do que os próprios
-      dados de treinamento e, ainda assim, mais de $90\,\%$ delas ultrapassem o percentil 95
-      das distâncias conhecidas. Que geometria produz esse efeito?
-
-\item \textbf{Projeto de reprodução e extensão.} Com acesso aos dados, implemente os três
-      espaços e busque reproduzir a \cref{tab:mahal-qualidade}, registrando protocolo e
-      divergências. Em seguida, calcule a silhueta do latente de um classificador
-      multiclasse treinado com diferentes números de classes ($3$, $5$, $7$, $9$). A
-      qualidade do espaço melhora monotonicamente com o número de classes?
-
-\item A hipótese elíptica é violada quando a classe conhecida é multimodal. Implemente
-      uma alternativa baseada em mistura de gaussianas e compare com o Mahalanobis
-      simples sobre as classes do 3W. Em quais classes o ganho é maior? Isso corresponde
-      à sua expectativa sobre quais classes são multimodais?
-
-\item O limiar é o percentil 95 dos dados conhecidos. Trace a curva de detecção de
-      novidade \emph{versus} taxa de falso alarme variando o percentil de 80 a 99{,}9,
-      para o espaço bruto e para o latente. Compare as áreas sob as curvas.
+      exemplo bidimensional, com $\bm{\mu}$ e $\mat{\Sigma}$ estimados nos dados de
+      treinamento, em que as amostras de uma classe ausente tenham distância de Mahalanobis
+      média menor que a dos próprios dados de treinamento e, ainda assim, mais de $90\,\%$
+      delas ultrapassem o percentil 95 das distâncias conhecidas. Sugestão: pense em um
+      conjunto de treinamento com poucos pontos muito afastados. Que geometria produz o
+      efeito, e o que ela diz sobre resumir a separação por uma razão de médias?
 
 \item Argumenta-se que a classe 7 falha por razão de escala temporal e não de
       representação. Projete um experimento que teste essa hipótese --- por exemplo,
@@ -475,6 +474,24 @@ Permanecem em aberto as classes 5 e 7, a detecção antecipada e --- sobretudo -
       a deriva lenta do poço sem absorver eventos anômalos. Discuta o compromisso entre
       taxa de adaptação e risco de o modelo aprender a considerar normal uma degradação
       progressiva.
+
+\item O limiar é o percentil 95 dos dados conhecidos. Trace a curva de detecção de
+      novidade \emph{versus} taxa de falso alarme variando o percentil de 80 a 99{,}9,
+      para o espaço bruto e para o latente. Compare as áreas sob as curvas. Meça a
+      taxa de falso alarme em dados conhecidos que não entraram na calibração e compare com a
+      que o percentil promete.
+
+\item A hipótese elíptica é violada quando a classe conhecida é multimodal. Implemente
+      uma alternativa baseada em mistura de gaussianas e compare com o Mahalanobis
+      simples sobre as classes do 3W. Em quais classes o ganho é maior? Isso corresponde
+      à sua expectativa sobre quais classes são multimodais?
+
+\item \textbf{Projeto de reprodução e extensão.} Com acesso aos dados, implemente os três
+      espaços e busque reproduzir a \cref{tab:mahal-qualidade}, registrando protocolo e
+      divergências. Em seguida, treine o classificador multiclasse com $3$, $5$, $7$ e $9$ classes e
+      calcule a silhueta do latente sempre sobre o mesmo conjunto de amostras, com as nove
+      classes como rótulos. A qualidade do espaço melhora com o número de classes vistas no
+      treinamento?
 \end{exercicios}
 
 \begin{leituras}

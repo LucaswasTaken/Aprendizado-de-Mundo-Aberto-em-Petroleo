@@ -563,8 +563,39 @@ investigada.}
 
 \begin{exercicios}
 \item Calcule o campo receptivo do gargalo da U-Net descrita, considerando núcleos de
-      tamanho 5, duas convoluções por bloco e dois níveis de subamostragem por fator 2.
-      Compare com a duração típica da transição de um fechamento de DHSV.
+      tamanho 5, duas convoluções por bloco e dois níveis de subamostragem por fator 2. Repita
+      com núcleos de tamanho 3. Converta os dois valores em tempo, a \SI{1}{\hertz} e com um
+      ponto a cada \SI{5}{\second}. Em uma instância de fechamento de DHSV do 3W, meça quanto
+      dura a mudança brusca das pressões e compare.
+
+\item Um modelo obtém acurácia de $0{,}84$ e IoU de $0{,}56$ (poço B1). Construa dois
+      exemplos de segmentação predita e real, sobre uma série de mil amostras, compatíveis com
+      esse par de valores a menos de arredondamento: um em que o modelo marca o evento com
+      atraso e outro em que marca só uma parte dele. Quantas amostras tem a união nos dois
+      casos? O que o par de métricas diz, e o que não diz, sobre o tipo de erro do modelo?
+
+\item Mostre que, em uma mesma contagem, $F_1 = 2\,\text{IoU}/(1+\text{IoU})$ e que a IoU nunca
+      passa da acurácia. Use as duas relações para conferir os poços B1 e C1 nas
+      \cref{tab:seg-comparacao,tab:seg-iou}.
+
+\item Para cada poço da \cref{tab:seg-comparacao}, calcule $2\,\text{ACC}/(1+\text{ACC})$ com a
+      acurácia do autoencoder e compare com o $F_1$ da mesma linha. Em quais poços os dois
+      valores coincidem? O que a coincidência diz sobre as respostas do detector se a classe
+      positiva for o evento? E se for a operação normal? Que informação a mais você pediria
+      para decidir entre as duas leituras?
+
+\item Uma tabela traz, para um poço, precisão SoftED de $0{,}00$ e revocação de $1{,}00$.
+      Usando as fórmulas do \cref{cap:aprendizado}, mostre que essa combinação exige
+      que não haja evento anotado ($m = 0$) ou que haja um erro na avaliação. Refaça então a média global de revocação da
+      \cref{tab:seg-softed} com $0{,}00$ e com $1{,}00$ no poço A3 e diga qual das duas a
+      tabela usa. Em seguida, projete um procedimento automático que detecte
+      contradições desse tipo entre métricas e sinalize possíveis erros de anotação ou de
+      avaliação em um conjunto de dados novo.
+
+\item A detecção antecipada é de $0{,}22$. Proponha três modificações da arquitetura
+      ou do treinamento que poderiam aumentá-la --- por exemplo, ponderação assimétrica
+      da perda nas amostras iniciais do evento --- e discuta o efeito esperado de cada
+      uma sobre a taxa de falso positivo.
 
 \item \textbf{Projeto de reprodução e ablação.} Com acesso aos dados, implemente a U-Net
       e avalie-a poço a poço no 3W, no formato da \cref{tab:seg-iou}, registrando divisão e
@@ -573,27 +604,12 @@ investigada.}
       degradação em acurácia e, separadamente, em IoU. Qual das duas métricas é mais
       sensível à remoção? Por quê?
 
-\item Um modelo obtém acurácia de $0{,}84$ e IoU de $0{,}56$ (poço B1). Construa um
-      exemplo de segmentação predita e real, sobre uma série de mil amostras, compatível
-      com esse par de valores. O que isso revela sobre o erro do modelo?
-
-\item Implemente o SoftED e avalie a sensibilidade dos resultados à tolerância $k$. Trace
+\item Implemente o SoftED e aplique-o às saídas da U-Net do projeto anterior, tomando
+      como detecção o início de cada região predita e como evento o início de cada região
+      anotada. Avalie a sensibilidade dos resultados à tolerância $k$. Trace
       precisão, revocação e $F_1$ globais em função de $k$, de 100 a 5000. Existe um
       valor de $k$ além do qual os resultados deixam de mudar? O que ele significa
       fisicamente?
-
-\item Uma tabela traz, para um poço, precisão SoftED de $0{,}00$ e revocação de $1{,}00$.
-      Usando as fórmulas do \cref{cap:aprendizado}, mostre que essa combinação exige
-      $m = 0$ ou um erro. Refaça então a média global de revocação da
-      \cref{tab:seg-softed} com $0{,}00$ e com $1{,}00$ no poço A3 e diga qual das duas a
-      tabela usa. Em seguida, projete um procedimento automático que detecte
-      contradições desse tipo entre métricas e sinalize possíveis erros de anotação ou de
-      avaliação em um conjunto de dados novo.
-
-\item A antecedência de detecção é de $0{,}22$. Proponha três modificações da arquitetura
-      ou do treinamento que poderiam aumentá-la --- por exemplo, ponderação assimétrica
-      da perda nas amostras iniciais do evento --- e discuta o efeito esperado de cada
-      uma sobre a taxa de falso positivo.
 
 \item A U-Net é aplicada por sensor e as regiões são combinadas depois. Compare essa
       estratégia com uma U-Net multivariada que recebe os quatro sensores

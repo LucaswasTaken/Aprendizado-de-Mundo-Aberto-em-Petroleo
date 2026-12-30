@@ -465,17 +465,45 @@ classe 4 é fraca nas duas abordagens; a classe 5, só no ensemble. O resultado 
 com uma limitação da taxonomia, mas não exclui limitações dos modelos.}
 
 \begin{exercicios}
-\item Demonstre formalmente que, se $K$ classificadores binários independentes produzem
-      escores $s_k \in [0,1]$, então o vetor $(s_1, \dots, s_K)$ pode assumir qualquer
-      ponto do hipercubo $[0,1]^K$, enquanto a saída de uma \ing{softmax} de $K$ classes
-      está restrita ao simplexo. Calcule a dimensão de cada conjunto e interprete a
-      diferença.
+\item Três classificadores binários produzem, para quatro janelas, os escores
+      $(0{,}92;\ 0{,}10;\ 0{,}05)$, $(0{,}40;\ 0{,}35;\ 0{,}30)$,
+      $(0{,}81;\ 0{,}78;\ 0{,}02)$ e $(0{,}04;\ 0{,}07;\ 0{,}03)$. (a) Aplique a regra de
+      decisão com $\tau = 0{,}5$ a cada janela. (b) Divida cada vetor pela sua soma, para que
+      os escores passem a somar um como os de um multiclasse, e diga que classe venceria sem
+      a opção de rejeitar. (c) Em quais janelas as duas respostas diferem? Em qual delas a
+      regra $\argmax$ decide sem informar ao operador que houve conflito?
+
+\item Suponha que $5\,\%$ das combinações do espaço de busca sejam ``boas''. (a) Qual a
+      probabilidade de que ao menos uma de cem combinações sorteadas ao acaso seja boa?
+      (b) Quantas combinações bastam para que essa probabilidade passe de $95\,\%$?
+      (c) Compare com a grade de $5^4$ combinações e explique por que o resultado do item (a)
+      não depende do número de hiperparâmetros.
+
+\item Considere $K$ classificadores binários, cada um terminado em sua própria sigmoide, e
+      uma rede terminada em \ing{softmax} de $K$ classes. Mostre que o conjunto de vetores de
+      saída possíveis é, no primeiro caso, o hipercubo aberto $(0,1)^K$ e, no segundo, o
+      interior do simplexo $\{\vect{p} : p_k > 0, \sum_k p_k = 1\}$. Calcule a dimensão de
+      cada conjunto e interprete o grau de liberdade que os distingue em termos da resposta
+      ``nenhuma das classes''.
 
 \item Ao treinar o classificador binário da classe $k$, a classe negativa reúne todas as
-      demais. Para o 3W com dez classes aproximadamente equilibradas em número de
-      instâncias, qual a razão de desbalanceamento? Compare três contramedidas ---
-      subamostragem, superamostragem e ponderação na perda --- quanto ao efeito sobre
-      revocação e precisão.
+      demais. Se dez classes tivessem o mesmo número de instâncias, qual seria a razão de
+      desbalanceamento? E para uma classe com \num{40} instâncias em um conjunto hipotético de
+      \num{2000}? Consulte a literatura e compare três contramedidas --- subamostragem,
+      superamostragem e ponderação na perda --- quanto ao efeito sobre revocação e precisão.
+
+\item A classe 6 obtém $0{,}91$ com o ensemble e $0{,}609$ com o multiclasse. Formule
+      duas hipóteses para essa diferença de trinta pontos percentuais e proponha, para
+      cada uma, um experimento que a testaria.
+
+\item O limiar $\tau$ da \cref{eq:ensemble-rejeicao} é único para todas as classes.
+      Proponha um procedimento para calibrar $\tau_k$ por classe usando um conjunto de
+      validação, e discuta o compromisso entre taxa de rejeição e acurácia sobre as
+      janelas não rejeitadas.
+
+\item Discuta a proposta de tratar as classes 4 e 5 como sinalizadores em vez de
+      classes. Que métricas você usaria para avaliar um ``sinalizador''? Como isso
+      afetaria a acurácia global reportada e a utilidade operacional do sistema?
 
 \item \textbf{Projeto de reprodução.} Com acesso ao 3W, implemente o ensemble e busque
       reproduzir a \cref{tab:binarios-porclasse}. Registre versão dos dados, divisão,
@@ -484,24 +512,11 @@ com uma limitação da taxonomia, mas não exclui limitações dos modelos.}
       quantifique o ganho artificial de acurácia. Discuta o que isso implica para a
       leitura da literatura da área.
 
-\item A classe 6 obtém $0{,}91$ com o ensemble e $0{,}609$ com o multiclasse. Formule
-      duas hipóteses para essa diferença de trinta pontos percentuais e proponha, para
-      cada uma, um experimento que a testaria.
-
-\item Discuta a proposta de tratar as classes 4 e 5 como sinalizadores em vez de
-      classes. Que métricas você usaria para avaliar um ``sinalizador''? Como isso
-      afetaria a acurácia global reportada e a utilidade operacional do sistema?
-
-\item Proponha e implemente uma estratégia de resolução de conflito para o caso em que
-      dois classificadores binários reivindicam a mesma janela com escores acima do
-      limiar. Considere: $\argmax$ simples, voto ponderado por desempenho histórico da
-      classe, e apresentação de ambas as hipóteses ao operador. Avalie cada uma no
-      conjunto 3W.
-
-\item O limiar $\tau$ da \cref{eq:ensemble-rejeicao} é único para todas as classes.
-      Proponha um procedimento para calibrar $\tau_k$ por classe usando um conjunto de
-      validação, e discuta o compromisso entre taxa de rejeição e acurácia sobre as
-      janelas não rejeitadas.
+\item \textbf{Projeto de extensão.} Com o ensemble do exercício anterior, implemente três
+      estratégias para o caso em que dois classificadores reivindicam a mesma janela acima do
+      limiar: $\argmax$ simples; $\argmax$ ponderado pela acurácia de validação de cada
+      classificador; e apresentação das duas hipóteses ao operador. Avalie as duas primeiras
+      pela acurácia nas janelas em conflito e discuta como avaliar a terceira.
 \end{exercicios}
 
 \begin{leituras}

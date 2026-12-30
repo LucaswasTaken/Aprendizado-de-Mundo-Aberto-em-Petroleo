@@ -607,38 +607,67 @@ para um evento fora do catálogo. A limitação decisiva é que o sistema detect
 sem classificar --- e é essa lacuna que o restante da Parte II ataca.}
 
 \begin{exercicios}
-\item O autoencoder comprime $500 \times 5 = \num{2500}$ valores em quatro dimensões.
-      Conte o número de parâmetros treináveis de cada camada da arquitetura e compare o
-      total com os \num{2500} valores de uma janela. Discuta, em termos de teoria da
-      informação, que tipos de estrutura podem sobreviver ao gargalo de quatro dimensões
-      e quais necessariamente se perdem.
+\item Em um poço hipotético em operação normal, o escore tem $\mu = 2{,}0\,\%$ e
+      $\sigma = 0{,}8\,\%$. (a) Calcule $\tau$ pela \cref{eq:dual-limiar}. (b) Se o escore
+      fosse gaussiano e avaliado a cada \SI{10}{\second}, quantas ultrapassagens de $\tau$
+      por dia seriam esperadas nesse poço? E em duzentos e cinquenta poços iguais a ele?
+      (c) Janelas consecutivas compartilham $98\,\%$ das amostras. Isso aumenta ou diminui o
+      número de \emph{episódios} de alarme em relação ao item (b)? (d) Proponha uma regra de
+      persistência e calcule o atraso que ela introduz.
 
-\item \textbf{Projeto de extensão.} Com acesso ao 3W e a um ambiente de aprendizado
-      profundo, implemente o autoencoder descrito neste capítulo e treine-o sobre
-      instâncias normais. Compare o histograma do SMAPE de reconstrução em dados normais e
-      anômalos e verifique empiricamente se $\mu + 3\sigma$ é uma escolha adequada de
-      limiar. Teste também $\mu + 2\sigma$ e $\mu + 4\sigma$, reportando a curva ROC.
+\item O sistema usa um limiar único sobre o erro agregado. Suponha que o agregado seja a
+      média dos cinco canais, que em operação normal cada canal tenha SMAPE de $2\,\%$ e que
+      $\tau = 5\,\%$. Um evento eleva o erro da temperatura de fundo a $14\,\%$ e não altera
+      os demais. O sistema alerta? A partir de que erro nesse canal ele alertaria? Proponha
+      um esquema de limiares por sensor e discuta como combinar as decisões individuais e
+      que preço ele cobra em falsos alarmes.
 
-\item O sistema reinicia o treinamento a cada mudança de válvula. Modele o custo dessa
-      política: dado um poço com $\lambda$ manobras por mês e um período cego de
-      \SI{5000}{\second}, qual a fração de tempo em que o sistema está indisponível?
-      Para que valor de $\lambda$ a indisponibilidade ultrapassa $10\,\%$?
+\item O sistema reinicia o treinamento a cada mudança de válvula. Considere um poço com
+      $\lambda$ manobras por mês de trinta dias, espaçadas o bastante para que os períodos
+      cegos não se sobreponham. (a) Com um período cego de \SI{5000}{\second}, que fração do
+      tempo o autoencoder fica indisponível? Para que valor de $\lambda$ ela ultrapassa
+      $10\,\%$? (b) Refaça a conta com duas horas e quarenta minutos, a soma da espera por
+      estabilização e do acúmulo de dados. (c) Em que parte desse intervalo o diagrama de
+      decisão protege o poço, e em que parte nenhum dos dois componentes o faz?
+
+\item Use a \cref{fig:dual-fluxo-ia}. Um poço é ligado às 00:00 e o diagrama de decisão
+      considera normais todos os dados recebidos; às 03:00 o operador muda a abertura da
+      \ing{choke}; às 06:00 ocorre um evento que o diagrama não reconhece. Suponha uma
+      espera por estabilização de uma hora e quinze minutos depois da manobra,
+      \SI{5000}{\second} de acúmulo e tempo de treinamento desprezível. Escreva a sequência
+      de estados informados pelo módulo de inteligência artificial, com o horário de cada
+      transição. Em que intervalos um evento que o diagrama não reconhece passaria sem ser
+      visto?
+
+\item O autoencoder comprime $500 \times 5 = \num{2500}$ valores em quatro dimensões. Uma
+      camada LSTM com $n_h$ unidades e $n_x$ entradas tem $4\,n_h\,(n_h + n_x + 1)$
+      parâmetros. Conte os parâmetros treináveis de cada camada da arquitetura e some.
+      Compare o total com o número de valores contidos nos cerca de \SI{5000}{\second} de sinal
+      do treinamento mínimo (cinco sinais, uma amostra por segundo). O que essa
+      comparação diz sobre o risco de memorização, e que papel cumpre o gargalo de quatro
+      dimensões?
+
+\item A \cref{tab:dual-literatura} mostra $\text{ACC} = 0{,}9922$ com $F_1 = 0{,}9360$
+      para um dos trabalhos. Construa uma matriz de confusão com \num{10000} amostras,
+      compatível com esse par, em que a precisão seja \emph{igual} à revocação. Qual é a
+      prevalência da classe positiva na sua matriz? O que a distância entre acurácia e
+      $F_1$ revela, e o que ela não revela?
 
 \item Proponha e justifique uma alternativa ao reinício completo após manobra de
       válvula. Considere: um modelo por estado de válvula; um modelo condicionado ao
       estado como entrada adicional; adaptação incremental. Discuta prós e contras.
 
-\item O sistema usa um limiar único sobre o erro agregado. Proponha um esquema de
-      limiares por sensor e discuta como combinar as decisões individuais. Que ganho
-      você esperaria para um evento que afeta apenas a temperatura de fundo?
-
-\item A \cref{tab:dual-literatura} mostra $\text{ACC} = 0{,}9922$ com $F_1 = 0{,}9360$
-      para um dos trabalhos. Construa uma matriz de confusão compatível com esse par de
-      valores e explique qual desequilíbrio ele revela.
-
 \item Discuta criticamente a evidência dos estudos de caso. Quatro eventos em três poços
       sustentam qual afirmação? Formule três afirmações de força decrescente e indique
       qual delas os dados suportam.
+
+\item \textbf{Projeto de extensão.} Com acesso ao 3W e a um ambiente de aprendizado
+      profundo, implemente o autoencoder descrito neste capítulo, com janelas de
+      \SI{500}{\second} e os sinais disponíveis, e treine-o sobre instâncias normais.
+      Compare o histograma do SMAPE de reconstrução em dados normais e anômalos e verifique
+      empiricamente se $\mu + 3\sigma$ é uma escolha adequada de limiar. Teste também
+      $\mu + 2\sigma$ e $\mu + 4\sigma$, reportando a curva ROC, o gráfico da taxa de
+      verdadeiros positivos contra a de falsos positivos quando o limiar varia.
 \end{exercicios}
 
 \begin{leituras}

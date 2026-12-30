@@ -659,41 +659,62 @@ $R = \mu/\sigma$. A acurácia do agrupamento com refinamento é de $80{,}8\,\%$ 
 amostra. Os grupos validados tornam-se classes virtuais --- que ainda não têm nome.}
 
 \begin{exercicios}
-\item O peso ótimo da OCSVM na decisão de rejeição é $0{,}74$, contra valores entre
-      $0{,}23$ e $0{,}48$ nas decisões de reconhecimento. Explique essa assimetria em
-      termos da natureza discriminativa dos classificadores binários e do fato de a
-      OCSVM descrever o suporte dos dados normais, sem modelar as outras classes.
+\item Com os pesos da \cref{tab:aberto-pesos} e $\tau = 0{,}65$, considere uma janela
+      com $s_5^{(b)} = 0{,}90$, $s_5^{(o)} = 0{,}20$, $s_7^{(b)} = 0{,}55$ e
+      $s_7^{(o)} = 0{,}60$, e escores desprezíveis nas demais classes. (a) Calcule $S_5$ e
+      $S_7$ e aplique a regra de rejeição. (b) Repita com $s_5^{(o)} = 0{,}50$. (c) O que o
+      classificador binário da classe 5, sozinho e com limiar $0{,}5$, teria decidido nos dois
+      casos? (d) Com $s_5^{(o)} = 0{,}50$, qual o menor $s_5^{(b)}$ que evita a rejeição?
 
-\item Implemente o limiar adaptativo da \cref{eq:aberto-kadaptativo}. Gere conjuntos
-      sintéticos com diferentes graus de dispersão e verifique se o comportamento de $k$
-      corresponde à intenção declarada. Proponha e avalie uma alternativa contínua e
-      diferenciável.
+\item Na \cref{tab:aberto-binarios}, a acurácia por instância da classe 6 é
+      $0{,}34 \pm 0{,}42$. (a) Mostre que, para uma grandeza entre zero e um com média
+      $p$, o maior desvio padrão possível é $\sqrt{p(1-p)}$, atingido quando ela só
+      assume os valores zero e um. (b) Calcule esse máximo para $p = 0{,}34$ e compare
+      com $0{,}42$. (c) O que isso diz sobre o que acontece em cada execução, e por que a
+      acurácia por amostra da mesma classe, $0{,}75 \pm 0{,}13$, não o revela?
 
 \item Mostre que, se a acurácia de acerto exato de $K$ é $a$ e o erro médio absoluto é
       $m$, então o erro absoluto médio condicionado aos casos incorretos é
       $m/(1-a)$. Use essa identidade para propor verificações de consistência para um
       relatório que apresente as duas métricas.
 
-\item \textbf{Projeto de extensão.} Com acesso aos dados e a um protocolo explicitamente
-      versionado, substitua o autoencoder por um \ing{transformer} de séries temporais e
-      compare-o com a \cref{tab:aberto-arquiteturas}. As diferenças entre representações
-      permanecem pequenas? Documente por que seus valores podem divergir dos publicados e
-      o que o resultado implica sobre onde concentrar esforço de engenharia.
+\item Na \cref{tab:aberto-pesos}, o peso da OCSVM fica entre $0{,}23$ e $0{,}48$ nas
+      decisões de reconhecimento. Explique por que um classificador binário, que só
+      aprendeu a separar a classe $k$ das outras classes vistas, não tem opinião
+      confiável sobre uma janela distante de todas elas, e por que uma OCSVM ajustada
+      apenas aos exemplos da classe $k$ tem. Em que tipo de janela você esperaria que
+      os dois escores discordassem?
 
-\item A interseção entre K-means e MeanShift descarta amostras em que os dois algoritmos
-      discordam. Quantifique, sobre o 3W, a fração descartada. Discuta o compromisso
-      entre pureza dos grupos e cobertura, e proponha um critério para decidir quando a
-      interseção é preferível à união.
+\item (a) Para grupos com distância média ao centroide $\mu = 10$ e desvios
+      $\sigma = 2$, $4$ e $6$, calcule $R$, $k$ e o limiar $T$ com a
+      \cref{eq:aberto-kadaptativo}. (b) Esboce $k$ em função de $R$ e localize o ponto em que
+      a função salta. (c) Se as distâncias forem aproximadamente simétricas em torno da média,
+      que fração do grupo o caso $k = 0$ elimina, e o que a salvaguarda de um terço faz então?
+      (d) Proponha uma alternativa contínua e compare as duas em conjuntos sintéticos com
+      diferentes graus de dispersão.
 
-\item Argumenta-se que $48\,\%$ das janelas de ICV foram absorvidas pelas classes 5 e 7
-      por compartilharem assinatura sintomática. Projete um experimento que teste essa
-      hipótese contra a alternativa de que se trata de simples limitação do
+\item Argumenta-se que a maior parte dos $48\,\%$ de janelas de ICV absorvidas foi para as
+      classes 5 e 7 por compartilharem assinatura com elas. Projete um experimento que teste
+      essa hipótese contra a alternativa de que se trata de simples limitação do
       classificador.
 
 \item Uma classe virtual é promovida sem nome nem confirmação humana. Discuta os riscos
       operacionais de acumular classes virtuais indefinidamente e proponha uma política
       de governança: quando promover, quando fundir, quando descartar, e com que
       frequência solicitar revisão humana.
+
+\item \textbf{Projeto de extensão.} A interseção entre K-means e MeanShift descarta as
+      amostras em que os dois algoritmos discordam. Com acesso ao 3W, oculte três
+      classes, defina uma regra de correspondência entre os grupos dos dois algoritmos
+      e meça a fração descartada. Discuta o compromisso entre pureza dos grupos e
+      cobertura, e proponha um critério para decidir quando a interseção é preferível à
+      união.
+
+\item \textbf{Projeto de extensão.} Com acesso aos dados e a um protocolo explicitamente
+      versionado, substitua o autoencoder por um \ing{transformer} de séries temporais e
+      compare-o com a \cref{tab:aberto-arquiteturas}. As diferenças entre representações
+      permanecem pequenas? Documente por que seus valores podem divergir dos publicados e
+      o que o resultado implica sobre onde concentrar esforço de engenharia.
 \end{exercicios}
 
 \begin{leituras}

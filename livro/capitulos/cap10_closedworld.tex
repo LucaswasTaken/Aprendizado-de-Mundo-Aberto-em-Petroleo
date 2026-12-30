@@ -518,41 +518,65 @@ assinatura nos sinais. O ensemble ocupa \SI{21}{\mega\byte} e responde em
 \SI{900}{\second}, e não foi limitante no ambiente avaliado.}
 
 \begin{exercicios}
-\item Repita o experimento da classe escondida para cada uma das nove classes,
-      reportando a taxa de rejeição em cada caso. Correlacione os resultados com alguma
-      medida de distinção da assinatura --- por exemplo, a distância entre centroides no
-      espaço latente. A hipótese de que ``a rejeição depende de quão estranha é a
-      novidade'' se sustenta?
-
-\item A \cref{tab:closed-janelas} mostra queda de acurácia em \SI{6000}{\second}.
-      Projete dois experimentos que discriminem entre as duas explicações oferecidas
-      (menos exemplos de treinamento \emph{versus} rótulo agregado ambíguo).
-
-\item Para $T = \SI{4500}{\second}$, FP $= 0{,}236$ e FN $= 0{,}003$; para
-      $T = \SI{5250}{\second}$, FP $= 0{,}047$ e FN $= 0{,}034$. Formule o problema de
-      escolha como minimização de custo esperado, atribua custos plausíveis a um hidrato
-      não detectado e a um alarme falso, e determine para que razão de custos cada
-      configuração é preferível.
-
-\item \textbf{Projeto de reprodução.} Com acesso às instâncias e às variáveis físicas
-      necessárias, implemente a \cref{eq:motiee} e a \cref{eq:chid} para as classes 8 e
-      9 do 3W e busque reproduzir a \cref{tab:closed-analitico}. Registre protocolo e
-      divergências, e confira se a acurácia obtida fica entre $1-\text{FP}$ e
-      $1-\text{FN}$. Em seguida, examine os casos em que o critério analítico erra e o
-      classificador acerta: há padrão?
-
-\item O modelo analítico e o classificador têm taxas de falso positivo semelhantes mas
-      taxas de falso negativo muito distintas. Proponha três formas de combiná-los ---
-      conjunção, disjunção e voto ponderado --- e avalie cada uma quanto a FP, FN e
-      interpretabilidade.
+\item Um trecho hipotético opera a $P = \SI{10}{\mega\pascal}$ (cerca de $1450$\,psia), com
+      gás de densidade relativa $q = 0{,}70$ e temperatura medida de \SI{22}{\celsius}.
+      (a) Calcule $T_{\text{hid}}$ pela \cref{eq:motiee} e $C_{\text{hid}}$ pela
+      \cref{eq:chid}. (b) Refaça $C_{\text{hid}}$ com as duas temperaturas em kelvin. A
+      margem em graus mudou? E o índice? O que isso diz sobre usar um limiar fixo de
+      $C_{\text{hid}}$ em poços com temperaturas diferentes?
 
 \item Estime o custo computacional do ensemble para os duzentos e cinquenta poços
       mencionados no \cref{cap:dual}, supondo inferência a cada \SI{60}{\second}. Discuta
       arquiteturas de implantação: inferência na plataforma, em terra, ou híbrida.
 
+\item Refaça a conta do destaque ``De onde vem o $27{,}0\,\%$'' usando, para o classificador,
+      a linha de \SI{900}{\second} da \cref{tab:closed-janelas} em vez da coluna da
+      \cref{tab:closed-analitico}. Quanto mudam $\pi$ e a taxa de falsos negativos do
+      critério analítico? A conclusão do capítulo depende de qual das duas se usa?
+
+\item Para $T = \SI{4500}{\second}$, FP $= 0{,}236$ e FN $= 0{,}003$; para
+      $T = \SI{5250}{\second}$, FP $= 0{,}047$ e FN $= 0{,}034$. Seja $\pi$ a fração de
+      janelas com hidrato, $c_{\text{FN}}$ o custo de um hidrato não detectado e
+      $c_{\text{FP}}$ o de um alarme falso. (a) Escreva o custo esperado por janela de cada
+      configuração. (b) Mostre que a de \SI{4500}{\second} é preferível quando
+      $c_{\text{FN}}/c_{\text{FP}}$ passa de certo valor, e calcule esse valor para
+      $\pi = 0{,}67$, próximo ao do conjunto de teste nessas linhas, e para $\pi = 0{,}01$.
+      (c) O que a diferença entre as duas respostas diz sobre escolher o ponto de operação em
+      um conjunto de teste em que o evento é muito mais frequente do que em campo?
+
+\item O modelo analítico e o classificador têm taxas de falso positivo semelhantes mas
+      taxas de falso negativo muito distintas. Proponha três formas de combiná-los ---
+      conjunção, disjunção e voto ponderado --- e avalie cada uma quanto a FP, FN e
+      interpretabilidade. Para a
+      conjunção e a disjunção, calcule, a partir da \cref{tab:closed-analitico}, os limites
+      possíveis de FP e FN e o valor que teriam se os erros dos dois métodos fossem
+      independentes.
+
+\item A \cref{tab:closed-janelas} mostra queda de acurácia em \SI{6000}{\second}.
+      Projete dois experimentos que discriminem entre as duas explicações oferecidas
+      (menos exemplos de treinamento \emph{versus} rótulo agregado ambíguo).
+
 \item Argumente a favor e contra a seguinte afirmação: ``o resultado de $89\,\%$ é
       superestimado porque a classe 8 tem assinatura particularmente distintiva''. Que
       evidência adicional resolveria a disputa?
+
+\item \textbf{Projeto de reprodução.} Com acesso às instâncias e às variáveis físicas
+      necessárias, implemente a \cref{eq:motiee} e a \cref{eq:chid} para as classes 8 e
+      9 do 3W e busque reproduzir a \cref{tab:closed-analitico}. O 3W não traz a densidade
+      relativa do gás: declare o valor de $q$ adotado e a regra que transforma
+      $C_{\text{hid}}$ em alarme, e mostre como o resultado muda com os dois. Registre protocolo e
+      divergências, e confira se a acurácia obtida fica entre $1-\text{FP}$ e
+      $1-\text{FN}$. Em seguida, examine os casos em que o critério analítico erra e o
+      classificador acerta: há padrão?
+
+\item \textbf{Projeto.} Com acesso aos dados, repita o experimento da classe escondida
+      omitindo, uma por vez, cada classe usada no treinamento, e reporte a taxa de rejeição
+      com a unidade (janela ou instância), o limiar e a taxa de rejeição das classes
+      conhecidas. Compare com a coluna dos classificadores binários da
+      \cref{tab:mahal-deteccao}. Depois, relacione as taxas com uma medida de distinção da
+      assinatura que você definir antes de ver os resultados, por exemplo a distância entre
+      a média das janelas da classe omitida e a das demais. A hipótese de que ``a rejeição
+      depende de quão estranha é a novidade'' se sustenta?
 \end{exercicios}
 
 \begin{leituras}
