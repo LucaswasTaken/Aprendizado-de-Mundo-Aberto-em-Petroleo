@@ -553,33 +553,53 @@ nome descreve perda de telemetria, provavelmente um artefato do 3W forte o basta
 dominar a descrição e exigir ressalva sobre os resultados que usam esse conjunto.}
 
 \begin{exercicios}
+\item O agente acerta $35{,}1\,\%$ na primeira candidata, $53{,}4\,\%$ entre as duas
+      primeiras e $63{,}9\,\%$ entre as três. (a) Em que fração dos casos a classe correta está
+      exatamente na segunda posição? E na terceira? E fora da lista? (b) Dado que a primeira
+      candidata está errada, qual é a probabilidade de a segunda estar certa? Compare com o
+      sorteio entre as oito classes restantes. Faça o mesmo para a terceira, dado que as duas
+      primeiras estão erradas. (c) O que esses números dizem sobre a frase ``o agente
+      identifica o conjunto plausível e falha em ordená-lo''? (d) O agente devolve só três
+      candidatas: que experimento mediria onde está a classe correta nos $36\,\%$ restantes?
+
+\item A \cref{tab:ag-validacao} resume $187$ propostas. (a) Monte a matriz $2 \times 2$
+      (proposta correta ou incorreta, veredito VÁLIDA ou INVÁLIDA) e recalcule precisão,
+      revocação, $F_1$ e a fração de vereditos certos. (b) Calcule as mesmas quatro quantidades
+      para um validador que responde sempre VÁLIDA. Em quais ele ganha do agente, e por que
+      isso não o torna útil? (c) Supondo que as taxas de $67{,}1\,\%$ e $73{,}7\,\%$ não mudem,
+      calcule a precisão do selo e a fração de casos que vão para revisão quando $95\,\%$ das
+      propostas estão corretas e quando só $50\,\%$ estão. (d) Com $N$ segmentos por dia,
+      escreva o número esperado de propostas erradas que recebem o selo em cada cenário.
+
 \item Calcule os intervalos de confiança de Wilson para todas as taxas da
-      \cref{tab:ag-novidade}. Para quais classes o intervalo é largo o bastante para
-      tornar a comparação entre elas inconclusiva?
+      \cref{tab:ag-novidade}, supondo avaliações independentes. Entre quais classes a
+      comparação é inconclusiva? Lembre que a sobreposição de dois intervalos não é um teste
+      (\cref{cap:aprendizado}). O que muda se cada segmento tiver sido avaliado várias vezes?
 
-\item O agente acerta $35{,}1\,\%$ em top-1 e $63{,}9\,\%$ em top-3. Modele o processo
-      como ordenação de nove candidatas e estime a distribuição da posição da resposta
-      correta. Que fração da massa está além da terceira posição?
+\item O capítulo propõe a convergência de nomes como medida de confiança. (a) Proponha uma
+      definição que dê um número entre $0$ e $1$ --- por exemplo, a fração das saídas que cai
+      no maior grupo de nomes equivalentes --- e diga como decidiria que dois nomes são
+      equivalentes. (b) Com igualdade exata de texto, quanto vale sua medida para a classe 1
+      ($51$ nomes distintos em $51$) e para a classe 9 ($6$ em $6$)? (c) Na classe 1, o termo
+      \emph{thermal} aparece $16$ vezes nos $51$ nomes. O que isso sugere sobre usar igualdade
+      exata? (d) Por que uma medida alta não basta para concluir que o nome descreve um
+      fenômeno físico? Use as classes 6, 7 e 8.
 
-\item A precisão de $0{,}909$ com revocação de $0{,}671$ sustenta uma política de
-      triagem. Formalize essa política, estime a redução de carga de revisão em função do
-      volume diário de segmentos e calcule o risco residual.
-
-\item Implemente a métrica de convergência de nomes proposta no capítulo: agrupe
-      descrições geradas por similaridade semântica e meça a concentração. Valide-a
-      verificando se ela distingue as classes 2 e 9.
-
-\item A confusão entre as classes 8 e 9 é atribuída à ausência de informação de
-      localização nas métricas. Proponha duas métricas adicionais que a codifiquem e
-      preveja o efeito sobre a acurácia top-1 da classe 9.
-
-\item Projete um experimento que quantifique o efeito do confundimento de telemetria:
-      por exemplo, remover instâncias em que a anomalia coincide com valores ausentes e
-      repetir a avaliação. Quanta acurácia você espera perder, e por quê?
+\item O hidrato na linha de serviço (classe 9) é observado pelos quatro sensores usados apenas
+      por reflexo sobre a linha de produção. (a) Que informação falta à linguagem intermediária
+      para separar a classe 9 da classe 8? (b) Proponha duas métricas adicionais, dizendo de
+      que grandeza medida cada uma depende. (c) Em uma matriz de confusão do Estudo 0, que
+      resultado mostraria que o problema da classe 9 é a confusão com a 8, e que resultado
+      mostraria que não é?
 
 \item Argumente a favor e contra a afirmação: ``a contaminação do conjunto de dados de
       treinamento invalida estes resultados''. Proponha um conjunto de avaliação que
-      resolveria definitivamente a questão e discuta a viabilidade de construí-lo.
+      resolveria a questão e discuta a viabilidade de construí-lo.
+
+\item \textbf{Projeto (exige o 3W).} Projete um experimento que quantifique o efeito do
+      confundimento de telemetria: por exemplo, remover instâncias em que a anomalia coincide
+      com valores ausentes e repetir a avaliação. Em que classes você espera perder mais
+      acurácia, e por quê?
 \end{exercicios}
 
 \begin{leituras}

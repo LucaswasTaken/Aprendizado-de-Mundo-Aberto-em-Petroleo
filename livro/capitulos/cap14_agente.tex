@@ -422,37 +422,57 @@ nem agregação de múltiplas passagens: os resultados do próximo capítulo sã
 configuração de base.}
 
 \begin{exercicios}
-\item \textbf{Projeto de extensão.} Implemente as treze métricas e aplique-as a
-      instâncias de cada classe do 3W.
-      Construa uma matriz de correlação entre elas: quais são redundantes? Proponha um
-      subconjunto mínimo que preserve a capacidade discriminativa.
+\item Em um segmento hipotético, em escala normalizada, P-PDG tem $\bar{b} = 0{,}30$,
+      $\sigma_b = 0{,}01$, $\bar{e} = 0{,}36$ e inclinação de $0{,}012$ por amostra; T-TPT tem
+      $\bar{b} = 0{,}55$, $\sigma_b = 0{,}04$, $\bar{e} = 0{,}54$ e inclinação de $-0{,}001$.
+      (a) Calcule $\delta$, variação percentual e $z$ de cada sensor. (b) Atribua
+      \texttt{direction}, \texttt{magnitude} e \texttt{rate}. (c) Qual é o sensor dominante?
+      (d) Refaça (a) para P-PDG com $\bar{b} = 0{,}03$ e $\bar{e} = 0{,}09$, e o mesmo
+      $\sigma_b$. O que acontece com a variação percentual, e o que isso diz sobre usá-la em
+      sinais normalizados?
 
 \item O escore-$z$ usa $\max(\sigma_b, 10^{-6})$. Analise o comportamento da métrica
-      quando o sensor de base está congelado ($\sigma_b = 0$) mas o evento apresenta
-      variação. O valor resultante é informativo ou é um artefato? Proponha um
-      tratamento alternativo.
+      quando o sensor de base está congelado ($\sigma_b = 0$) e $\delta \neq 0$. O valor
+      resultante é informativo ou é um artefato? Proponha um tratamento alternativo.
 
-\item As categorias de \texttt{magnitude} usam fronteiras em $z = 1$ e $z = 3$.
-      Justifique essas escolhas sob a hipótese de normalidade e discuta o que acontece
-      quando ela é violada. Proponha fronteiras baseadas em quantis empíricos e compare.
+\item As categorias de \texttt{magnitude} usam fronteiras em $z = 1$ e $z = 3$, que lembram a
+      regra dos $68\,\%$ e $99{,}7\,\%$ da distribuição normal. (a) Essa regra vale para uma
+      amostra isolada. O $z$ da \cref{eq:ag-z} compara a \emph{média} de $n_e$ amostras do
+      evento com o desvio padrão das amostras da base. Sob normalidade e independência, qual é
+      o desvio padrão dessa média, e que valor de $z$ corresponde a ``três desvios'' quando
+      $n_e = 100$? (Suponha a média da base conhecida sem erro.) (b) O que muda se as amostras
+      forem fortemente autocorrelacionadas, como em sinais de poço? (c) Proponha fronteiras
+      baseadas em quantis empíricos de $z$ medidos em trechos normais e discuta a vantagem.
 
-\item Implemente a remoção de extremos em duas passagens e compare com uma única passagem
-      com $k = 1{,}5$. Construa um conjunto sintético em que o mascaramento ocorra e
-      quantifique a diferença nos perfis resultantes.
-
-\item Projete uma métrica adicional entre sensores que capture a defasagem temporal
-      entre a resposta de P-PDG e a de P-TPT. Que classes ela ajudaria a discriminar?
-      Implemente-a e verifique empiricamente.
-
-\item \textbf{Atividade com serviço externo.} Escreva o prompt completo descrito neste
-      capítulo, registre modelo, revisão, data e parâmetros, e submeta o mesmo segmento
-      vinte vezes com temperatura $0{,}2$. Meça a variabilidade da saída. Repita com
-      temperatura $0{,}0$ e $0{,}7$ e discuta o compromisso entre consistência e
-      diversidade de hipóteses.
+\item (a) Mostre que, calculados os quartis uma única vez, todo valor removido com
+      $k = 3{,}0$ também é removido com $k = 1{,}5$. (b) Para o conjunto de valores
+      8, 9, 9, 9, 10, 10, 10, 10, 10, 10, 11, 11, 11, 12, 60 e 65, aplique a regra
+      ``média $\pm$ três desvios padrão'' e o critério interquartil com $k = 1{,}5$. Qual
+      deles sofre mascaramento? (c) Implemente as duas passagens do capítulo e compare, em
+      dados sintéticos com $5\,\%$ de extremos, quantos valores cada esquema remove e como
+      mudam a média e o desvio padrão do perfil.
 
 \item Argumenta-se que instâncias desenhadas à mão devem ser excluídas porque medem
       concordância com a intuição do anotador. Construa o argumento contrário: em que
-      circunstâncias avaliar sobre instâncias sintéticas seria legítimo e informativo?
+      circunstâncias avaliar sobre instâncias desenhadas à mão ou simuladas seria legítimo e
+      informativo?
+
+\item \textbf{Atividade com serviço externo.} Escreva um prompt com a estrutura descrita
+      neste capítulo, reduzido a dois perfis de classe redigidos por você a partir das
+      assinaturas do \cref{cap:dominio} (por exemplo, classes 2 e 6). Registre modelo,
+      revisão, data e parâmetros, e submeta o mesmo conjunto de métricas vinte vezes com
+      temperatura $0{,}2$. Em quantas respostas muda a primeira candidata? E o nível de
+      confiança? Repita com $0{,}0$ e $0{,}7$ e discuta o compromisso entre consistência e
+      diversidade de hipóteses.
+
+\item \textbf{Projeto (exige o 3W).} Projete uma métrica adicional entre sensores que capture
+      a defasagem temporal entre a resposta de P-PDG e a de P-TPT. Que classes ela ajudaria a
+      discriminar? Implemente-a e verifique empiricamente.
+
+\item \textbf{Projeto (exige o 3W).} Implemente as métricas numéricas deste capítulo e
+      aplique-as a instâncias de cada classe. Construa a matriz de correlação de postos entre
+      elas. Quais são redundantes por construção e quais só nos dados? Proponha um subconjunto
+      mínimo e diga como verificaria que ele preserva a capacidade discriminativa.
 \end{exercicios}
 
 \begin{leituras}

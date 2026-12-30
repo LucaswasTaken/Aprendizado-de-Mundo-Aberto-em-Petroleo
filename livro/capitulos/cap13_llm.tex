@@ -317,20 +317,35 @@ salvaguarda explícita. A regra que organiza esta parte: o modelo de linguagem p
 justifica, nunca decide.}
 
 \begin{exercicios}
-\item Calcule a complexidade computacional da atenção em função do comprimento da
-      sequência $n$ e da dimensão $d$. Compare com a de uma LSTM. Para que valores de $n$
-      a atenção deixa de ser vantajosa?
+\item Uma consulta $\vect{q} = (1, 0)$ é comparada com três chaves, $\vect{k}_1 = (1, 0)$,
+      $\vect{k}_2 = (0, 1)$ e $\vect{k}_3 = (-1, 0)$, associadas aos valores $10$, $20$ e
+      $30$. (a) Com $d_k = 2$, calcule os pesos de atenção e a saída pela
+      \cref{eq:atencao}. (b) Repita sem dividir por $\sqrt{d_k}$. (c) Se os produtos
+      escalares fossem oito vezes maiores, como tende a acontecer em dimensão alta, e não
+      houvesse a divisão, que peso receberia a primeira chave? Explique com isso o papel do
+      fator $\sqrt{d_k}$.
+
+\item A atenção compara cada posição com todas; uma LSTM atualiza, a cada passo, um estado
+      de dimensão $d$ por meio de matrizes $d \times d$. (a) Mostre que o custo por camada é
+      $O(n^2 d)$ para a atenção e $O(n\,d^2)$ para a LSTM, em que $n$ é o comprimento da
+      sequência. (b) Para $d = 1024$ e ignorando constantes, a partir de que $n$ a atenção
+      passa a custar mais? (c) Um segmento de uma hora amostrado a cada segundo, com quatro
+      sensores, entregue com um valor por posição, teria que comprimento? Relacione com a
+      decisão do \cref{cap:agente} de resumir o segmento em métricas.
 
 \item Um modelo com $397$ bilhões de parâmetros ativa $17$ bilhões por \ing{token}.
-      Estime a memória necessária para armazenar os pesos em precisão de 16 bits e a
-      necessária para uma inferência. Discuta as implicações para implantação local em
-      uma unidade de produção.
+      (a) Estime a memória para armazenar todos os pesos em precisão de 16 bits. (b) Estime
+      a memória ocupada pelos pesos ativos em um \ing{token}. (c) Explique por que o valor de
+      (b) \emph{não} é a memória necessária para executar o modelo. O que a mistura de
+      especialistas economiza? (d) Discuta as implicações para implantação local em uma
+      unidade de produção.
 
-\item \textbf{Atividade com serviço externo.} Escreva um prompt que instrua um modelo a
-      classificar um segmento anômalo de poço a partir de estatísticas fornecidas, com
-      saída em JSON validável. Registre modelo, revisão, data e parâmetros; aplique-o a
-      três segmentos e avalie a estabilidade das respostas ao reformular o prompt sem
-      alterar seu conteúdo semântico.
+\item Em uma avaliação hipotética, um agente declarou confiança \ing{High} em 40 respostas,
+      das quais 22 estavam corretas; \ing{Medium} em 90, com 30 corretas; e \ing{Low} em 61,
+      com 15 corretas. (a) Calcule a acurácia de cada nível, com intervalo de Wilson
+      (\cref{eq:wilson}). (b) A confiança é informativa como escala ordinal?
+      (c) ``\ing{High}'' pode ser lido como $90\,\%$? Que uso operacional esses números
+      autorizam?
 
 \item Discuta a afirmação: ``a cadeia de raciocínio gerada pelo modelo é uma explicação
       de sua decisão''. Apresente um argumento contra e proponha um experimento que
@@ -339,16 +354,26 @@ justifica, nunca decide.}
 \item Projete um procedimento automático de validação da saída do agente contra as
       estatísticas fornecidas no prompt --- por exemplo, verificar se cada afirmação
       numérica na justificativa corresponde a um valor efetivamente presente na entrada.
-      Que fração das alucinações esse procedimento capturaria?
+      Dê um exemplo de alucinação que o procedimento captura e dois tipos que ele deixa
+      passar.
 
 \item O 3W é público desde 2019 e pode ter sido visto durante o pré-treinamento. Proponha
       três estratégias para estimar o grau de contaminação e discuta os limites de cada
       uma.
 
-\item Compare o custo total de propriedade de três arquiteturas: modelo servido por API,
-      modelo aberto executado localmente, e modelo aberto ajustado ao domínio. Considere
-      custo por inferência, latência, reprodutibilidade, privacidade dos dados e esforço
-      de manutenção.
+\item Compare \emph{qualitativamente}, em uma tabela, três arquiteturas: modelo servido por
+      API, modelo aberto executado localmente, e modelo aberto ajustado ao domínio.
+      Considere custo por inferência, latência, reprodutibilidade, privacidade dos dados e
+      esforço de manutenção. Qual você escolheria para uma unidade de produção sem conexão
+      estável, e por quê?
+
+\item \textbf{Atividade com serviço externo.} Escreva um prompt que instrua um modelo a
+      classificar um segmento anômalo de poço a partir de estatísticas fornecidas, com
+      saída em JSON validável. Use como entrada três segmentos hipotéticos criados por você:
+      para P-PDG e P-TPT, dê o nível antes do evento, o desvio padrão antes do evento e o
+      nível durante o evento. Registre modelo, revisão, data e parâmetros; reformule o prompt
+      duas vezes sem alterar seu conteúdo e conte em quantos dos três segmentos a primeira
+      candidata muda com a formulação.
 \end{exercicios}
 
 \begin{leituras}
