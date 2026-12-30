@@ -92,7 +92,7 @@ interpretadas pelas métricas de \texttt{slope} e \texttt{rate} como eventos rea
 Uma decisão metodológica com consequência direta sobre a interpretação dos resultados:
 
 \begin{itemize}[leftmargin=*,itemsep=0.3em]
-  \item usam-se \textbf{apenas instâncias de poços reais} (\texttt{WELL});
+  \item usam-se, por padrão, \textbf{instâncias de poços reais} (\texttt{WELL});
   \item instâncias simuladas são acrescentadas somente quando uma classe tem menos de
         trinta instâncias reais;
   \item instâncias desenhadas à mão (\texttt{DRAWN}) são \textbf{sempre excluídas}.
@@ -342,8 +342,8 @@ métricas entre sensores, entre as quais a relação entre P-PDG e P-TPT. Métri
 contínuas e categóricas são fornecidas simultaneamente, para que o modelo reconheça casos
 de fronteira. O pré-processamento aplica padronização e normalização Min-Max com
 referências de ajuste que precisam ser registradas, além de remoção de
-ruído por \ing{wavelet} db4 nível 3 com limiarização suave, e usa apenas instâncias de
-poços reais. Os perfis de classe, depurados por remoção de extremos em duas passagens com
+ruído por \ing{wavelet} db4 nível 3 com limiarização suave, e usa instâncias de poços reais,
+completadas por simuladas nas classes com menos de trinta. Os perfis de classe, depurados por remoção de extremos em duas passagens com
 $k = 3{,}0$ e depois $k = 1{,}5$, contêm comportamento macro, comportamento local,
 conhecimento de domínio explícito e --- o elemento decisivo --- as características que
 distinguem a classe de suas vizinhas. O agente recebe perfis e evidência, e produz três

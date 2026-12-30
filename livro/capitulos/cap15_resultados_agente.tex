@@ -39,7 +39,11 @@ um resultado decepcionante, é o que define seu papel correto no sistema.
 \subsection{Protocolo}
 
 O agente recebe as métricas de um segmento e os perfis das nove classes, e produz três
-candidatas ordenadas. Avaliam-se 191 segmentos de poços reais.
+candidatas ordenadas. Avaliam-se 191 segmentos do 3W, escolhidos pela regra do
+\cref{cap:agente}: instâncias reais, completadas por simuladas nas classes com menos de
+trinta reais. Esta edição não registra quantos dos 191 são simulados. A dúvida pesa mais nas
+classes 1, 5, 6 e 8, que têm 15 segmentos cada (\cref{tab:ag-porclasse}) e, no 3W~2.0, apenas
+4, 11, 6 e 14 instâncias reais.
 
 Reportam-se três níveis de acurácia: \emph{top-1} (a primeira candidata está correta),
 \emph{top-2} (a correta está entre as duas primeiras) e \emph{top-3}. Intervalos de
