@@ -12,6 +12,8 @@ o original em inglês. A lista de siglas encontra-se nas páginas pré-textuais.
 é sinônimo de falha: uma anomalia pode ser benigna, e uma falha pode ocorrer sem
 anomalia detectável nos sensores disponíveis.
 
+\item[Anular] Espaço entre a coluna de produção e o revestimento do poço.
+
 \item[Árvore de natal molhada (\ing{wet christmas tree})] Conjunto de válvulas instalado
 na cabeça do poço submarino, que controla o fluxo entre o poço e as linhas de produção.
 
@@ -21,6 +23,9 @@ contribuição de cada zona produtora sem intervenção física.
 
 \item[Curva de formação de hidrato] Fronteira no plano pressão--temperatura que separa a
 região onde hidratos de gás são termodinamicamente estáveis da região onde não são.
+
+\item[Deriva de sensor] Deslocamento lento do nível absoluto de uma medida, sem mudança
+do processo. Não confundir com a deriva de dados, definida na próxima seção.
 
 \item[Elevação por gás (\ing{gas lift})] Técnica de elevação artificial em que gás é
 injetado na coluna de produção para reduzir a densidade da mistura e restabelecer o
@@ -33,7 +38,7 @@ e de líquido alternam-se, produzindo oscilações de pressão e vazão.
 estrutura de água, estável a alta pressão e baixa temperatura. Pode obstruir linhas de
 produção.
 
-\item[Incrustação (\ing{scaling})] Deposição progressiva de sais ou parafinas nas
+\item[Incrustação (\ing{scaling})] Deposição progressiva de sais inorgânicos nas
 paredes da tubulação ou na válvula reguladora, que restringe o fluxo ao longo de semanas
 ou meses.
 
@@ -46,6 +51,9 @@ injeção de químicos, gás de elevação ou operações auxiliares.
 \item[Perda de produtividade] Redução sustentada da vazão produzida sob condições
 operacionais equivalentes.
 
+\item[Perda de telemetria] Intervalo em que a leitura de um sensor chega ausente ou
+substituída por zero.
+
 \item[Poço injetor] Poço destinado a injetar fluido no reservatório, para manutenção de
 pressão ou varrido, em oposição ao poço produtor.
 
@@ -55,10 +63,16 @@ lâminas d'água tipicamente superiores a dois mil metros.
 \item[Regime permanente (\ing{steady state})] Condição em que as variáveis do processo
 permanecem aproximadamente constantes, em oposição ao transiente.
 
-\item[Tempo não produtivo] Período em que o poço não produz por razão não programada.
+\item[Riser] Tubo que leva o fluido do leito marinho à unidade de produção.
+
+\item[Sensor congelado] Sensor que repete indefinidamente a última leitura válida.
+
+\item[Tempo não produtivo (\ing{non-productive time})] Período em que poço, sonda ou
+instalação fica indisponível por causa não planejada.
 
 \item[Transiente] Período de variação rápida das variáveis do processo, tipicamente após
-uma manobra deliberada, durante o qual os modelos de regime permanente não se aplicam.
+uma manobra deliberada, durante o qual os modelos de regime permanente não se aplicam. No
+3W, é o estado de código $100+k$, entre o normal e o regime anômalo da classe $k$.
 
 \item[Válvula de controle de intervalo] Válvula de fundo que regula a contribuição de
 uma zona produtora específica.
@@ -75,18 +89,18 @@ vazão do poço para a linha de produção.
 
 \begin{description}[leftmargin=0pt,style=nextline,itemsep=0.35em]
 
-\item[Acurácia balanceada] Média das revocações por classe. Usada quando as classes são
+\item[Acurácia balanceada (\ing{balanced accuracy})] Média das revocações por classe. Usada quando as classes são
 desbalanceadas, situação em que a acurácia simples é enganosa.
 
 \item[Agrupamento (\ing{clustering})] Tarefa não supervisionada de particionar um
 conjunto de dados em grupos de elementos semelhantes.
 
-\item[Aprendizado de mundo aberto (\ing{open-world learning})] Paradigma em que o modelo
-deve reconhecer que uma amostra não pertence a nenhuma classe conhecida, organizar as
-amostras rejeitadas e incorporá-las como novas classes.
+\item[Amostra] Leitura de todos os sensores em um instante. Ao tratar de
+novidade e agrupamento, o livro usa o termo também para a janela inteira.
 
-\item[Aprendizado de mundo fechado (\ing{closed-world learning})] Paradigma que pressupõe
-que todas as classes que ocorrerão em operação estavam presentes no treinamento.
+\item[Aprendizado de mundo aberto (\ing{open-world learning})] Paradigma em que o modelo
+deve reconhecer que uma entrada não pertence a nenhuma classe conhecida, organizar as
+entradas rejeitadas e incorporá-las como novas classes.
 
 \item[Atenção (\ing{attention})] Mecanismo que pondera dinamicamente a contribuição de
 cada posição de uma sequência, permitindo caminho de comprimento constante entre
@@ -95,12 +109,12 @@ posições distantes.
 \item[Autoencoder] Rede treinada para reconstruir a própria entrada através de um
 gargalo, aprendendo uma representação comprimida sem supervisão.
 
-\item[Classe virtual] Agrupamento de amostras rejeitadas que satisfaz critérios de
-coesão e é tratado provisoriamente como classe, até validação por especialista.
-
 \item[Classe sintomática] Classe definida pelo sintoma observável e não pelo mecanismo
 físico subjacente. Instâncias de uma mesma classe sintomática podem ter causas distintas,
 o que compromete a coerência interna do rótulo.
+
+\item[Classe virtual] Agrupamento de amostras rejeitadas que satisfaz critérios de
+coesão e é tratado provisoriamente como classe, até validação por especialista.
 
 \item[Deriva (\ing{drift})] Mudança, ao longo do tempo, da distribuição dos dados
 (deriva de dados) ou da relação entre entrada e rótulo (deriva de conceito).
@@ -119,8 +133,14 @@ sobretudo o conjunto de classificadores binários um-contra-todos.
 \item[Escore-$z$ (\ing{z-score})] Padronização que subtrai a média e divide pelo desvio
 padrão.
 
-\item[Espaço latente] Espaço de representação intermediária aprendido por um modelo. Sua
+\item[Espaço latente (\ing{latent space})] Espaço de representação intermediária aprendido por um modelo. Sua
 geometria determina o que métodos baseados em distância conseguem detectar.
+
+\item[Fadiga de alarmes (\ing{alarm fatigue})] Perda de atenção do operador a um sistema
+que alarma em excesso.
+
+\item[Hipótese de mundo fechado (\ing{closed-world assumption})] Pressuposto de que toda
+entrada pertence a uma das classes vistas no treinamento.
 
 \item[Índice de Calinski-Harabasz] Razão entre dispersão entre grupos e dispersão dentro
 dos grupos. Valores maiores indicam melhor separação.
@@ -128,11 +148,17 @@ dos grupos. Valores maiores indicam melhor separação.
 \item[Índice de Davies-Bouldin] Média da similaridade de cada grupo com seu vizinho mais
 próximo. Valores menores indicam melhor separação.
 
-\item[Interseção sobre união] Razão entre a interseção e a união de duas regiões. Usada
+\item[Instância] No 3W, um registro contínuo de um poço, com no máximo um evento,
+distribuído em um arquivo.
+
+\item[Interseção sobre união (\ing{intersection over union})] Razão entre a interseção e a união de duas regiões. Usada
 para avaliar a qualidade de segmentações.
 
 \item[Janela deslizante (\ing{sliding window})] Recorte de comprimento fixo que avança
-sobre a série temporal com passo definido.
+sobre a série temporal com avanço definido.
+
+\item[Linha de base (\ing{baseline})] Trecho de operação estável anterior ao evento, usado
+como referência para medir variações.
 
 \item[Mistura de especialistas] Arquitetura em que apenas um subconjunto dos parâmetros
 é ativado por entrada, permitindo modelos de grande capacidade com custo de inferência
@@ -144,33 +170,41 @@ métrica de validação deixa de melhorar por um número definido de épocas.
 \item[Perceptron de múltiplas camadas] Rede neural composta por camadas densas
 sucessivas com não linearidades.
 
+\item[Procedência] Origem de uma instância do 3W: real, simulada ou desenhada à mão.
+
+\item[Reconhecimento em conjunto aberto (\ing{open-set recognition})] Formulação em que o
+modelo pode recusar-se a atribuir uma classe, mas não organiza nem incorpora as amostras
+recusadas.
+
 \item[Rede recorrente] Rede que processa sequências mantendo um estado interno atualizado
 a cada passo.
 
 \item[Regularização por abandono (\ing{dropout})] Técnica que desativa aleatoriamente
 unidades durante o treinamento, reduzindo sobreajuste.
 
-\item[Reconhecimento em conjunto aberto (\ing{open-set recognition})] Formulação em que o
-modelo pode recusar-se a atribuir uma classe, mas não organiza nem incorpora as amostras
-recusadas.
-
-\item[Risco de espaço aberto] Formalização do risco de classificar como conhecida uma
-região do espaço de características arbitrariamente distante dos dados de treinamento.
+\item[Risco de espaço aberto] Fração do volume que um classificador declara como de uma
+classe e que fica longe de todos os exemplos de treinamento (\cref{cap:novidades}).
 
 \item[Segmentação de séries temporais] Tarefa de atribuir um rótulo a cada instante da
 série, em oposição a atribuir um rótulo a uma janela inteira.
 
-\item[Silhueta] Medida, por amostra, de quão bem ela se ajusta ao próprio grupo em
+\item[Silhueta (\ing{silhouette})] Medida, por amostra, de quão bem ela se ajusta ao próprio grupo em
 comparação ao grupo mais próximo. Varia em $[-1,1]$.
 
 \item[Sobreajuste (\ing{overfitting})] Ajuste excessivo aos dados de treinamento, com
 perda de desempenho em dados novos.
+
+\item[Softmax] Função que transforma os escores de saída de uma rede em números positivos
+que somam um.
 
 \item[Um-contra-todos (\ing{one-vs-all})] Estratégia que decompõe um problema
 multiclasse em vários problemas binários independentes.
 
 \item[Validação cruzada estratificada] Partição em dobras que preserva a proporção das
 classes em cada dobra.
+
+\item[Vazamento de dados (\ing{data leakage})] Presença, no treinamento, de informação do
+conjunto de teste, por janelas sobrepostas ou pelo mesmo poço nos dois lados.
 
 \end{description}
 
@@ -217,18 +251,18 @@ especialista. É medida à parte do SoftED, cuja tolerância é simétrica e nã
 antecipação.
 
 \item[Erro percentual absoluto médio simétrico] Métrica de erro de reconstrução limitada
-e simétrica em relação a sobre e subestimação.
+e simétrica na troca entre o valor real e o reconstruído.
 
-\item[Especificidade] Fração de negativos corretamente identificados.
+\item[Especificidade (\ing{specificity})] Fração de negativos corretamente identificados.
 
 \item[Intervalo de Wilson] Intervalo de confiança para proporção binomial, adequado a
 amostras pequenas e a proporções próximas de zero ou um.
 
 \item[Medida $F_1$] Média harmônica entre precisão e revocação.
 
-\item[Precisão] Fração de predições positivas que estão corretas.
+\item[Precisão (\ing{precision})] Fração de predições positivas que estão corretas.
 
-\item[Revocação] Fração de positivos reais que foram detectados. Também chamada de
+\item[Revocação (\ing{recall})] Fração de positivos reais que foram detectados. Também chamada de
 sensibilidade.
 
 \item[SoftED] Família de métricas de detecção de eventos com tolerância temporal, que

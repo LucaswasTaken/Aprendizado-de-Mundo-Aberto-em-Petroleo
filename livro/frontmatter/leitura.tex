@@ -8,8 +8,9 @@ O livro está organizado em cinco partes que correspondem a cinco momentos de um
 mesma investigação, e a estrutura cabe em um parágrafo.
 A Parte~I ensina o necessário. A Parte~II apresenta a base --- três
 estratégias que, juntas, constituem o primeiro sistema completo de aprendizado de
-mundo aberto para poços de petróleo. A Parte~III mostra como essa base foi revista
-quando suas limitações ficaram claras. A Parte~IV acrescenta a camada que faltava:
+mundo aberto para poços de petróleo. A Parte~III começa pondo à prova o ensemble da
+Parte~II com uma classe que ele nunca viu (\cref{cap:closedworld}) e depois mostra como
+a base foi revista quando suas limitações ficaram claras. A Parte~IV acrescenta a camada que faltava:
 explicação. A Parte~V amarra tudo e discute o que falta.
 
 \section*{Trilhas de leitura}
@@ -19,13 +20,16 @@ explicação. A Parte~V amarra tudo e discute o que falta.
 \item[Leitura completa (curso de um semestre).]
 Capítulos 1 a 18 na ordem. Os \cref{cap:introducao,cap:dominio,cap:dados} cobrem
 domínio e dados; \cref{cap:aprendizado,cap:profundo,cap:novidades} cobrem método;
-os demais são aplicação. Uma disciplina de quinze semanas comporta um capítulo por
-semana com três semanas de folga para os projetos.
+os demais são aplicação. Uma disciplina de quinze semanas comporta os dezoito
+capítulos em doze semanas, com dois capítulos em seis delas, e deixa três semanas para os
+projetos. Quem preferir ver a evidência da rejeição logo depois do ensemble pode ler o
+\cref{cap:closedworld} entre o \cref{cap:binarios} e o \cref{cap:mundoaberto}.
 
 \item[Leitura para quem já sabe aprendizado de máquina.]
 Comece pelo \cref{cap:dominio} (o vocabulário de poços é indispensável e não é óbvio),
 leia o \cref{cap:dados} (o conjunto 3W tem particularidades que confundem quem chega
-de outros domínios), passe rapidamente pelo \cref{cap:novidades} e vá para a
+de outros domínios), veja no \cref{cap:aprendizado} o SoftED, os níveis de avaliação e
+o intervalo de Wilson, passe rapidamente pelo \cref{cap:novidades} e vá para a
 \cref{parte:base}.
 
 \item[Leitura para quem quer implantar.]
@@ -34,15 +38,15 @@ de outros domínios), passe rapidamente pelo \cref{cap:novidades} e vá para a
 deriva, governança). Volte aos demais conforme a necessidade.
 
 \item[Leitura para quem só quer os resultados.]
-\cref{cap:dual}, \cref{cap:binarios}, \cref{cap:mundoaberto},
+\cref{cap:dual}, \cref{cap:binarios}, \cref{cap:mundoaberto}, \cref{cap:closedworld},
 \cref{cap:segmentacao}, \cref{cap:mahalanobis} e \cref{cap:resultados-agente}
-contêm todas as tabelas. O \cref{cap:sintese} consolida.
+contêm as tabelas de resultado. O \cref{cap:sintese} consolida.
 
 \end{description}
 
 \section*{Convenções tipográficas}
 
-Ao longo do texto você encontrará seis elementos recorrentes.
+Ao longo do texto você encontrará os elementos recorrentes a seguir.
 
 \begin{objetivos}
 Abre cada capítulo. Lista, em forma de verbos de ação, o que se espera que o leitor
@@ -102,7 +106,7 @@ detalhe no \cref{cap:dados}. Por conveniência, ela é reproduzida aqui:
 9 & Hidrato na linha de serviço \\
 \midrule
 --- & Falha de ICV \emph{(dado proprietário; não pertence ao 3W)} \\
---- & Operação de válvula \emph{(dado proprietário; não pertence ao 3W)} \\
+--- & Operação de válvula \emph{(manobra programada; não é anomalia)} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -118,13 +122,13 @@ experimentos discutidos.
 
 O leitor que quiser executar código, e não apenas lê-lo, deve começar pelo
 \cref{cap:pratica}. Ele descreve um recurso didático público, hospedado no próprio
-repositório do 3W \citep{Petrobras3W,Lopes2026Intro3W}, construído sobre o 3W Toolkit e apresentado no 5th Workshop on the 3W Project, em
-novembro de 2026, que percorre em cinco cadernos Jupyter todo o caminho da \cref{parte:fundamentos}: tratamento de dados, visualização,
+repositório do 3W \citep{Petrobras3W,Lopes2026Intro3W}, construído sobre o 3W Toolkit e apresentado no
+5th Workshop on the 3W Project, em novembro de 2026, que percorre em cinco cadernos
+Jupyter o caminho da \cref{parte:fundamentos}: tratamento de dados, visualização,
 autoencoders, classificadores supervisionados e agrupamento. As caixas de
-\textbf{prática} espalhadas pela \cref{parte:fundamentos} apontam, capítulo a capítulo,
-qual caderno exercita qual conceito.
+\textbf{prática}, ao fim dos capítulos, do \cref{cap:dados} ao \cref{cap:novidades}, apontam qual
+caderno exercita qual conceito.
 
-Para as técnicas das Partes II e III, o repositório do livro traz, na pasta
-\texttt{implementacoes/}, uma implementação em Python de cada técnica, dos
-\cref{cap:aprendizado} ao \cref{cap:agente}, construída sobre o 3W Toolkit e
+Para as técnicas do \cref{cap:aprendizado} ao \cref{cap:agente}, o repositório do livro
+traz, na pasta \texttt{implementacoes/}, uma implementação em Python de cada uma, construída sobre o 3W Toolkit e
 executável no 3W~2.0. O \cref{cap:reproducao} descreve essa pasta.
