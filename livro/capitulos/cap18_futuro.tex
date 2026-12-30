@@ -84,7 +84,8 @@ entre trabalhos mais fáceis de reproduzir.
 \subsection{Segmentação}
 
 A U-Net exige anotação por amostra, muito mais cara que anotação por janela. O
-\cref{cap:segmentacao} obteve $0{,}939$ de acurácia com esse custo. Não se sabe qual
+\cref{cap:segmentacao} obteve IoU global de $85\,\%$ com esse custo, pago uma vez, no
+treinamento: em operação, a rede não é retreinada. Não se sabe qual
 seria o desempenho de abordagens fracamente supervisionadas, que aprendem a segmentar a
 partir de rótulos de janela.
 

@@ -52,17 +52,18 @@ Diagrama de decisão determinístico, que não requer treinamento
 (\cref{cap:dual}) \\
 \addlinespace
 Ausência de rotulação contínua &
-Autoencoder e ciclo de mundo aberto operam sem rótulos \\
+Autoencoder e ciclo de mundo aberto operam sem rótulos; a U-Net usa rótulos só no
+treinamento \\
 \addlinespace
 Heterogeneidade entre poços &
-Modelo por poço; normalização por escore-$z$; avaliação com desvio padrão entre poços
-reportado \\
+Autoencoder ajustado a cada poço; U-Net sem retreinamento, com o mesmo limiar em todos;
+normalização por escore-$z$; avaliação com desvio padrão entre poços reportado \\
 \addlinespace
 Robustez a falha de sensor &
 Camada de validação de dado; imputação; detecção de sensor congelado \\
 \addlinespace
 Robustez a manobra deliberada &
-Reinício do ciclo de treinamento na mudança de válvula \\
+Reinício do ciclo de treinamento do autoencoder na mudança de válvula \\
 \addlinespace
 Latência compatível &
 \SI{405}{\milli\second} do ensemble para uma janela de \SI{900}{\second}; o intervalo disponível para agir deve ser confirmado em cada implantação \\

@@ -596,7 +596,8 @@ multiclasse supera o do autoencoder por uma margem que torna o resultado da
 \cref{tab:aberto-arquiteturas} compreensível em retrospecto.
 
 A detecção grosseira, no nível de janela inteira, leva ao \cref{cap:segmentacao}: uma
-U-Net que segmenta ponto a ponto, com acurácia média de $0{,}939$ entre os poços avaliados.
+U-Net que marca cada amostra, delimita o evento com IoU global de $85\,\%$ e não precisa de
+retreinamento para operar.
 
 E a ausência de nomes leva à \cref{parte:explicabilidade}, onde um modelo de linguagem
 recebe as estatísticas do segmento anômalo e produz uma descrição em linguagem natural

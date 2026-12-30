@@ -206,6 +206,8 @@ Janela & 200 passos $\times$ 4 variáveis; deslizamento de 100 passos, passo
 Pré-processamento & Imputação; padronização; remoção de ruído por ondaletas \\
 Validação & Cruzada estratificada, cinco dobras \\
 Otimizador & Adam; 30 a 50 épocas \\
+Dados de treinamento & Intervalos de eventos importantes, escolhidos com variação; não incluem
+os dados avaliados nas tabelas por poço \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -309,6 +311,9 @@ global \\
 \cref{cap:segmentacao} & O autoencoder foi avaliado sobre outras amostras e quase não
 reconheceu normais em sete poços & Avaliar os dois métodos nas mesmas amostras, com o limiar
 do autoencoder calibrado; pode ser feito no 3W, como resultado novo \\
+\addlinespace
+\cref{cap:segmentacao} & A U-Net foi treinada uma vez, sem os dados avaliados nas tabelas & O
+desempenho em separado para poços sem nenhum trecho no treinamento \\
 \addlinespace
 \cref{cap:segmentacao} & Revocação SoftED do poço A3: zero, por coerência com a precisão e
 com a média & Os dados originais do A3, para contar os eventos anotados que chegam à
