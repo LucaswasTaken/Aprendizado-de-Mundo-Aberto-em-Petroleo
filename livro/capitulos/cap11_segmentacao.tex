@@ -9,6 +9,8 @@ Ao final deste capítulo, você será capaz de:
   \item descrever o projeto de uma U-Net unidimensional para segmentação de séries
         temporais;
   \item explicar o papel das conexões de atalho na preservação da resolução temporal;
+  \item justificar a escolha da U-Net em vez do erro de reconstrução, pelo que cada método
+        exige e entrega;
   \item avaliar segmentação com IoU e com SoftED, e interpretar a diferença entre
         as duas famílias de métrica;
   \item conferir uma tabela de métricas pelas próprias definições e reconhecer valores
@@ -113,7 +115,9 @@ que vale a pena verificar empiricamente em qualquer aplicação nova.
         válido, média), padronização e remoção de ruído por transformada
         \ing{wavelet}.
   \item \textbf{Validação}: cruzada estratificada em cinco dobras.
-  \item \textbf{Treinamento}: Adam, 30 a 50 épocas.
+  \item \textbf{Treinamento}: Adam, 30 a 50 épocas, sobre um conjunto de intervalos de eventos
+        importantes, escolhidos com variação entre eles. Os dados avaliados nas tabelas deste
+        capítulo não entraram no treinamento da U-Net.
   \item \textbf{Limiares}: $0{,}5$ na saída da U-Net; percentil 95 para a distância de
         Mahalanobis (\cref{cap:mahalanobis}); $0{,}3$ para os classificadores binários.
 \end{itemize}
@@ -173,53 +177,6 @@ $0{,}863$. Nela, os poços G1, C1 e D1 tinham acurácia menor que a IoU da tabel
 que é impossível em uma mesma avaliação. Esta versão usa uma só rodada, a da IoU, com a
 acurácia medida nela e já publicada na versão 1.0.
 
-\subsection{O que a coluna do autoencoder mede}
-
-Uma acurácia de $0{,}500$ em um problema binário é o desempenho de uma moeda. É tentador
-concluir que o autoencoder ``não funciona'', mas essa leitura é errada e vale
-desmontá-la: o autoencoder do \cref{cap:dual} obteve $0{,}9894$ em operação real.
-
-A diferença está na \emph{tarefa}. Lá ele decidia se uma janela era anômala; aqui, cada
-amostra. O erro de reconstrução é um escalar por janela e não carrega informação
-temporal fina; usá-lo para segmentar é usá-lo para o que ele não faz. A própria tabela
-mostra o resultado.
-
-\begin{destaque}[Em sete poços, quase nenhuma amostra normal foi reconhecida]
-Com $N$ amostras, $\text{ACC} = (\text{VP}+\text{VN})/N$ e
-$F_1 = 2\,\text{VP}/(2\,\text{VP}+\text{FP}+\text{FN})$. Se nenhuma amostra normal é
-acertada, $\text{VN}=0$, e as duas métricas ficam presas uma à outra:
-\[
-  F_1 = \frac{2\,\text{ACC}}{1+\text{ACC}}.
-\]
-Com $\text{VN}>0$ e algum erro, o $F_1$ fica abaixo desse valor. Nos poços A1, A2, A3, B1,
-D1, E1 e F1, a coluna do autoencoder satisfaz a igualdade dentro do arredondamento. Ali,
-menos de três amostras em mil eram normais e foram reconhecidas como tal.
-
-A explicação mais simples é que o limiar marcou o poço inteiro como evento. Nesse caso, a
-acurácia é apenas a proporção de amostras de evento, e o desvio de $0{,}187$ mede quanto
-essa proporção muda de um poço para outro. A tabela não prova essa segunda parte.
-\end{destaque}
-
-\subsection{O que a tabela não permite comparar}
-
-A tentação é ler a tabela como um ganho de $0{,}500$ para $0{,}939$ e uma queda do desvio
-padrão de $0{,}187$ para $0{,}051$. Dois motivos impedem essa leitura.
-
-O primeiro é a linha de base. Um detector que quase não reconhece amostras normais é um
-adversário fraco, e parte da diferença mede essa fraqueza.
-
-O segundo é a amostra. No poço E1, o autoencoder acerta $49{,}6\,\%$ das amostras quase só
-com amostras de evento, o que exige que o evento ocupe cerca de metade dos dados avaliados.
-Na rodada da U-Net, a acurácia de $94{,}22\,\%$ e a IoU de $83\,\%$ só são compatíveis com um
-evento que ocupe, no máximo, cerca de $35\,\%$ deles. O mesmo ocorre em A1, A3 e F1. As duas colunas,
-portanto, não foram medidas sobre as mesmas amostras.
-
-O que a tabela sustenta é o desempenho da U-Net por si: de $0{,}840$ no B1 a $0{,}995$ no
-C1, sem nenhum poço em que ela falhe por completo. Isso reduz um obstáculo à implantação;
-não demonstra, por si só, prontidão operacional. Medir o ganho sobre o autoencoder exige
-avaliar os dois nas mesmas amostras, com o limiar do autoencoder calibrado, e está na lista
-da Seção~\ref{sec:rep-pendencias}.
-
 \subsection{Qualidade da delimitação}
 
 Acurácia por amostra é uma métrica generosa em problemas desbalanceados. A
@@ -269,6 +226,102 @@ diagnóstica --- o modelo acerta a maior parte das amostras, mas a região marca
 anotada coincidem em pouco mais da metade de sua união. Em termos operacionais, o evento é
 mal delimitado. Como toda a cadeia de explicabilidade depende da delimitação, esse é
 um caso em que a saída deve ser marcada como de baixa confiança.
+
+\subsection{Em que a U-Net é melhor}
+
+A U-Net é melhor que o erro de reconstrução em três aspectos: delimita o intervalo, não precisa
+de retreinamento e usa a mesma regra em todos os poços. Nenhum deles depende da acurácia média
+do autoencoder.
+
+\begin{table}[htbp]
+\centering
+\caption{O autoencoder do \cref{cap:dual} e a U-Net deste capítulo, pelo que cada um exige e
+entrega.}
+\label{tab:seg-escolha}
+\small
+\begin{tabular}{p{2.9cm}p{5.0cm}p{5.0cm}}
+\toprule
+& \textbf{Autoencoder} & \textbf{U-Net} \\
+\midrule
+Resposta & Um escore por janela & Um rótulo por amostra \\
+\addlinespace
+Treinamento & Em cada poço, com retreinamentos e reinício a cada mudança de válvula &
+Uma vez, sem retreinamento para operar \\
+\addlinespace
+Limiar & $\mu + 3\sigma$ sobre os dados normais acumulados & $0{,}5$ para todos os poços \\
+\addlinespace
+Sensores & Um erro agregado para todos & Uma região por sensor \\
+\addlinespace
+Dados exigidos & Só operação normal & Eventos anotados por amostra \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Ela delimita o intervalo.} O erro de reconstrução resume a janela inteira em um
+número, e não diz em que amostra o evento começa nem em qual termina. A U-Net responde
+amostra a amostra, e o intervalo sai direto da resposta. A sobreposição com a anotação é de
+$85\,\%$ no global e passa de $80\,\%$ em sete dos dez poços. É desse intervalo que dependem o
+instante de início, a antecedência e as estatísticas que o \cref{cap:agente} entrega ao agente.
+
+\paragraph{Ela não precisa de retreinamento.} O autoencoder aprende a normalidade de cada
+poço. Precisa de cerca de uma hora e vinte e três minutos de operação normal antes de
+responder, é retreinado conforme novos dados chegam e recomeça do zero a cada mudança de
+válvula. O \cref{cap:dual} mostra o custo disso: no primeiro evento do poço 1, o fechamento da
+DHSV mudou o estado das válvulas, e a rede ficou fora de ação justamente durante a anomalia. A
+U-Net foi treinada uma vez, em um conjunto de intervalos de eventos importantes, escolhidos com
+variação entre eles. Os dados avaliados nas tabelas deste capítulo não entraram nesse conjunto, e
+o modelo foi aplicado a eles sem novo treinamento. Em operação não há período de reaprendizado.
+
+\paragraph{Ela usa a mesma regra em todos os poços.} O limiar do autoencoder é calculado sobre
+os dados normais acumulados, e um evento que afeta um só sensor pode se diluir no erro
+agregado. A U-Net usa $0{,}5$ em todos os poços e é aplicada por sensor, o que preserva a
+informação de qual deles evidencia o evento.
+
+\paragraph{Uma referência nas mesmas amostras.} Falta um número para dizer quanto a delimitação
+vale. Um detector que marca tudo tem IoU igual à parcela de amostras de evento.
+A \cref{tab:seg-iou} limita essa parcela: a união entre a região prevista e a anotada ocupa
+$(1-\text{ACC})/(1-\text{IoU})$ das amostras, e o evento cabe dentro dela. Na média dos dez
+poços, esse detector teria IoU de no máximo $38\,\%$, contra $83\,\%$ da U-Net. A U-Net vence nos
+dez, por ao menos dezoito pontos percentuais. A conta supõe que as métricas de cada poço foram
+calculadas sobre todas as suas amostras.
+
+\begin{resultadochave}
+A U-Net localiza o evento, dispensa o retreinamento e, nas mesmas amostras, tem mais que o dobro
+da IoU de um detector que marcasse tudo como evento.
+\end{resultadochave}
+
+O preço é a anotação por amostra, pago no treinamento. O autoencoder, que só exige dados
+normais, continua útil onde não há eventos anotados. E dispensar o retreinamento não dispensa
+vigiar a deriva (\cref{cap:operacao}).
+
+\subsection{Como ler a coluna do autoencoder}
+
+Uma acurácia de $0{,}500$ em um problema binário é o desempenho de uma moeda, mas o autoencoder
+funciona: no \cref{cap:dual}, ele obteve $0{,}9894$ em operação real, junto com o diagrama de
+decisão. A diferença está na \emph{tarefa}. Lá ele decidia se uma janela era anômala; aqui, cada
+amostra, e um escalar por janela não carrega essa informação.
+
+\begin{destaque}[Em sete poços, quase nenhuma amostra normal foi reconhecida]
+Com $N$ amostras, $\text{ACC} = (\text{VP}+\text{VN})/N$ e
+$F_1 = 2\,\text{VP}/(2\,\text{VP}+\text{FP}+\text{FN})$. Se nenhuma amostra normal é
+acertada, $\text{VN}=0$, e as duas métricas ficam presas uma à outra:
+\[
+  F_1 = \frac{2\,\text{ACC}}{1+\text{ACC}}.
+\]
+Com $\text{VN}>0$ e algum erro, o $F_1$ fica abaixo desse valor. Nos poços A1, A2, A3, B1,
+D1, E1 e F1, a coluna do autoencoder satisfaz a igualdade dentro do arredondamento. Ali,
+menos de três amostras em mil eram normais e foram reconhecidas como tal.
+
+A explicação mais simples é que o limiar marcou o poço inteiro como evento. Nesse caso, a
+acurácia é apenas a proporção de amostras de evento, e o desvio de $0{,}187$ mede quanto
+essa proporção muda de um poço para outro. A tabela não prova essa segunda parte.
+\end{destaque}
+
+Por isso a tabela não deve ser lida como um ganho medido de $0{,}500$ para $0{,}939$. Além da
+linha de base fraca, as amostras são outras: no poço E1, o evento ocupa cerca de metade dos dados
+do autoencoder e no máximo cerca de $35\,\%$ dos dados da U-Net, e o mesmo tipo de diferença
+aparece em A1, A3 e F1. O tamanho do ganho sobre um autoencoder com limiar calibrado ainda será
+medido (Seção~\ref{sec:rep-pendencias}); os aspectos da seção anterior não dependem dele.
 
 \section{Avaliação por SoftED}
 
@@ -435,10 +488,13 @@ importante para o restante do livro, qualidade das estatísticas que alimentarã
 camada de explicabilidade. A U-Net unidimensional, com codificador de dois níveis,
 gargalo de 128 filtros e conexões de atalho que preservam a resolução temporal, atinge
 acurácia média de $0{,}939$ entre os dez poços, com desvio padrão de $0{,}051$, e interseção
-sobre união global de $85\,\%$. O autoencoder, usado como referência, fica em $0{,}500$, mas
-em sete dos dez poços quase não reconheceu amostras normais e foi avaliado sobre outras
-amostras: o ganho de um método para o outro ainda precisa ser medido. Implantação requer
-validação prospectiva, latência e análise de falhas. A avaliação
+sobre união global de $85\,\%$, em dados que não entraram no treinamento. Ela é melhor que o erro de reconstrução em
+três aspectos: delimita o intervalo do evento, em vez de dar um escore por janela; não precisa de
+retreinamento, enquanto o autoencoder reaprende cada poço e recomeça a cada mudança de válvula; e
+usa o mesmo limiar em todos os poços, preservando a informação de cada sensor. Sua IoU é mais que
+o dobro da de um detector que marcasse tudo como evento nas mesmas amostras. A acurácia de $0{,}500$ do autoencoder vem de outras
+amostras e não serve para medir o ganho. Implantação requer validação prospectiva, latência e
+análise de falhas. A avaliação
 por SoftED, que atribui crédito parcial a detecções próximas do instante verdadeiro,
 dá precisão de $0{,}89$, revocação de $0{,}68$ e medida $F_1$ de $0{,}74$, com cinco dos
 nove poços avaliados resolvidos perfeitamente. No poço A3, precisão e revocação são zero
