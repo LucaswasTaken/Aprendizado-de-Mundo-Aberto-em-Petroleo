@@ -16,23 +16,27 @@ Ao final deste capítulo, você será capaz de:
 
 \section{Onde chegamos}
 
-Este livro contou uma história em quatro atos.
+Os resultados deste livro contam uma história em quatro atos.
 
 No primeiro, a avaliação publicada do sistema dual --- regras e autoencoder --- reportou
-operação em mais de duzentos e cinquenta poços e estudos de caso com eventos fora do
-catálogo. O sistema detectava desvios, mas não sabia dizer o que via.
+operação em mais de duzentos e cinquenta poços e estudos de caso que incluem um evento
+fora do catálogo. O sistema detectava desvios, mas não sabia dizer o que via.
 
 No segundo, o ensemble de classificadores binários trocou a pergunta ``qual das nove
 classes?'' pela pergunta ``é esta? sim ou não'', e com isso tornou expressável a resposta
-``nenhuma delas''. O experimento da classe escondida deu $89\,\%$.
+``nenhuma delas'' (\cref{cap:binarios}). O ciclo de mundo aberto organizou o que foi
+rejeitado em classes virtuais, ainda sem nome (\cref{cap:mundoaberto}), e o experimento da
+classe escondida mediu a rejeição da classe 8: $89\,\%$ (\cref{cap:closedworld}), taxa que
+depende do protocolo e fica em $50{,}5\,\%$ no do \cref{cap:mahalanobis}.
 
-No terceiro, duas mudanças conceituais --- segmentar em vez de detectar, e representar
-com um classificador em vez de um autoencoder --- levaram a detecção de novidade de
-$52\,\%$ a $98{,}2\,\%$.
+No terceiro, vieram duas mudanças conceituais: segmentar em vez de detectar, e representar
+com um classificador em vez de um autoencoder. Com o mesmo escore, medir a distância no
+latente do classificador, e não no espaço bruto, levou a detecção da falha de ICV de
+$67{,}5\,\%$ a $98{,}2\,\%$.
 
 No quarto, uma camada de linguagem recebeu as estatísticas do segmento e produziu
-hipóteses justificadas, reconstruindo descrições fisicamente corretas de eventos cujo
-nome nunca lhe foi apresentado.
+hipóteses justificadas e nomes para eventos cuja classe não estava entre as apresentadas. Os nomes
+convergem em cinco de sete classes, e em três delas descrevem perda de telemetria.
 
 Este capítulo consolida o percurso e propõe a arquitetura que ele sustenta.
 
@@ -40,7 +44,8 @@ Este capítulo consolida o percurso e propõe a arquitetura que ele sustenta.
 
 \begin{table}[htbp]
 \centering
-\caption{Marcos de desempenho e a mudança conceitual responsável por cada um.}
+\caption{Marcos de desempenho e a mudança conceitual associada a cada um. As linhas seguem a
+ordem do argumento, não a dos capítulos.}
 \label{tab:sint-marcos}
 \small
 \begin{tabular}{p{2.1cm}p{4.3cm}p{2.4cm}p{3.2cm}}
@@ -56,12 +61,12 @@ Duas bases de código \\
 \cref{cap:binarios} &
 Escores independentes em vez de \ing{softmax} acoplada &
 Rejeição torna-se expressável &
-$9\times$ o treinamento \\
+Um treinamento por classe \\
 \addlinespace
 \cref{cap:closedworld} &
 Validar a rejeição com classe escondida &
 $89\,\%$ de rejeição &
-Nenhum \\
+Um treinamento a mais, sem a classe \\
 \addlinespace
 \cref{cap:mundoaberto} &
 Organizar o rejeitado em classes virtuais &
@@ -74,34 +79,37 @@ IoU $85\,\%$ e ACC $0{,}939$ por amostra; sem retreinamento &
 Anotação por amostra \\
 \addlinespace
 \cref{cap:mahalanobis} &
-Representar com classificador, não com autoencoder &
-Novidade $52 \to 98{,}2\,\%$ &
+Medir a distância no latente de um classificador, não no espaço bruto &
+ICV: $67{,}5 \to 98{,}2\,\%$, com o mesmo escore &
 Reusar o latente treinado \\
 \addlinespace
 \cref{cap:resultados-agente} &
 Descrever em linguagem natural &
-$89{,}7\,\%$ de novidade; nomes fisicamente corretos &
+$89{,}7\,\%$ de novidade; nomes convergentes em cinco de sete classes &
 Serviço externo \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{destaque}[Ganhos grandes vieram de mudanças conceituais simples]
-Trocar o autoencoder pelo latente do classificador multiclasse elevou a detecção de
-novidade em quarenta e seis pontos percentuais neste protocolo. A alteração de inferência
-é pequena, mas depende do custo anterior de treinar e validar o classificador.
+Com o mesmo escore, trocar o espaço bruto pelo latente do classificador multiclasse elevou a
+detecção da falha de ICV de $67{,}5\,\%$ para $98{,}2\,\%$, ou $31$ pontos percentuais. Na média
+das dez classes, a passagem foi de $63{,}1\,\%$ para $90{,}6\,\%$. A alteração de inferência é
+pequena, mas depende do custo anterior de treinar e validar o classificador.
 
-Segmentar em vez de detectar passou a delimitar o evento, com IoU de $85\,\%$, mais que o dobro
-da de um detector que marcasse tudo como evento nas mesmas amostras. E dispensou o
-retreinamento: o autoencoder do \cref{cap:dual} reaprende cada poço e recomeça a cada mudança de
-válvula, e, treinado uma vez só, quase não reconheceu o normal em sete dos dez poços avaliados. A
-U-Net é treinada uma vez. Exigiu uma arquitetura nova, mas nenhuma novidade arquitetural
---- a U-Net é de 2015 --- e o custo de anotar eventos por amostra.
+Segmentar em vez de detectar passou a delimitar o evento, com IoU global de $85\,\%$. Na média
+dos dez poços, é mais que o dobro da IoU de um detector que marcasse tudo como evento nas mesmas
+amostras. E a U-Net dispensou o retreinamento: o autoencoder do \cref{cap:dual} reaprende cada
+poço e recomeça a cada mudança de válvula; ela é treinada uma vez. Um autoencoder também treinado
+uma vez só ficou em $0{,}498$ de acurácia nos dez poços, número cuja forma de contagem ainda será
+confirmada (\cref{cap:segmentacao}). A mudança exigiu uma arquitetura nova, mas nenhuma novidade
+arquitetural --- a U-Net é de 2015 ---, e o custo de anotar eventos por amostra.
 
 Em contraste, o ciclo de mundo aberto do \cref{cap:mundoaberto} --- estimação automática
 de $K$, interseção entre dois algoritmos de agrupamento, limiar adaptativo com três
-regimes, salvaguarda de dois terços --- exigiu esforço de engenharia desproporcional ao
-seu resultado, porque operava sobre um espaço sem estrutura de classe.
+regimes, salvaguarda de um terço --- exigiu esforço de engenharia desproporcional ao
+seu resultado. A explicação mais provável é que ele operava sobre um espaço com pouca
+estrutura de classe (\cref{cap:mahalanobis}).
 
 A lição é geral e vale ser lembrada: \textbf{antes de sofisticar o método, verifique o
 espaço em que ele opera}.
@@ -117,13 +125,14 @@ espaço em que ele opera}.
 que a combinação não foi avaliada. Na coluna do Mahalanobis latente, o valor global é a
 média das dez linhas; na do agente, é o valor global do \cref{cap:resultados-agente}. Na
 linha da ICV, os $52{,}0\,\%$ do ensemble vêm do experimento do \cref{cap:mundoaberto}; no
-protocolo do \cref{cap:mahalanobis}, o valor é $37{,}0\,\%$.}
+protocolo do \cref{cap:mahalanobis}, o valor é $37{,}0\,\%$. Class.\ bin.: ensemble de
+classificadores binários; MC: classificador multiclasse.}
 \label{tab:sint-novidade}
 \small
 \begin{tabular}{lcccc}
 \toprule
-& \textbf{Ens.\ bin.} & \textbf{Mahal.} & \textbf{Mahal.} & \textbf{Agente} \\
-\textbf{Classe} & \textbf{latente AE} & \textbf{bruto} & \textbf{latente MC} & \textbf{LLM} \\
+& \textbf{Class.} & \textbf{Mahal.} & \textbf{Mahal.} & \textbf{Agente} \\
+\textbf{Classe} & \textbf{bin.} & \textbf{bruto} & \textbf{latente MC} & \textbf{LLM} \\
 \midrule
 1 & $22{,}8$ & $41{,}5$ & $99{,}0$ & $70{,}8$ \\
 2 & $76{,}9$ & $77{,}1$ & $96{,}5$ & $100{,}0$ \\
@@ -141,28 +150,36 @@ ICV & $52{,}0$ & $67{,}5$ & $98{,}2$ & --- \\
 \end{tabular}
 \end{table}
 
+Uma taxa de novidade só diz metade: falta a frequência com que o método rejeita o que
+conhece. No Mahalanobis latente, ela é de $4{,}5\,\%$; no agente, não foi medida.
+
 \begin{destaque}[A linha mais interessante da tabela é a da classe 7]
 A incrustação no PCK é o pior caso do Mahalanobis latente ($52{,}3\,\%$) --- e um dos
 melhores do agente ($94{,}9\,\%$).
 
-A explicação está na natureza da evidência. O método geométrico enxerga uma janela de
-duzentos passos e não encontra desvio suficiente, porque a incrustação se desenvolve ao
+Uma explicação está na natureza da evidência. O método geométrico enxerga uma janela de
+duzentos passos e pode não encontrar desvio suficiente, porque a incrustação se desenvolve ao
 longo de semanas. O agente recebe a \emph{tendência} --- a inclinação, a razão de
-oscilação, a comparação com o regime de base --- que já é uma síntese temporal, e
-reconhece o padrão.
+oscilação, a comparação com o regime de base ---, que já é uma síntese temporal.
 
-Não é que um método seja melhor. É que eles falham em situações diferentes, e isso é
-precisamente o que torna a combinação valiosa.
+Outra explicação é a perda de telemetria: o nome que o agente propôs para a classe 7 a contém
+(\cref{cap:resultados-agente}). Nesse caso, ele estaria reconhecendo a falta do sensor de fundo,
+e não a incrustação. Só um teste sem esse sinal separa as duas.
+
+Em qualquer dos casos, os dois métodos falham em situações diferentes, e é isso que pode tornar a
+combinação valiosa.
 \end{destaque}
 
-Vale registrar a simetria: para a classe 9, a relação se inverte --- $99{,}0\,\%$ do
-Mahalanobis contra $54{,}5\,\%$ do agente. A complementaridade é bidirecional.
+Na classe 9, a relação se inverte: $99{,}0\,\%$ do Mahalanobis contra $54{,}5\,\%$ do agente. A
+complementaridade parece valer nos dois sentidos, mas o valor do agente vem de só onze segmentos,
+com seis acertos.
 
 \subsection{Classificação}
 
 \begin{table}[htbp]
 \centering
-\caption{Acurácia de classificação por abordagem.}
+\caption{Acurácia de classificação por abordagem. Os protocolos mudam de um capítulo para outro;
+só as linhas do mesmo capítulo se comparam diretamente.}
 \label{tab:sint-classificacao}
 \small
 \begin{tabular}{llc}
@@ -173,6 +190,7 @@ Mahalanobis contra $54{,}5\,\%$ do agente. A complementaridade é bidirecional.
 \cref{cap:binarios} & Multiclasse (espaço bruto)           & $0{,}87$ \\
 \cref{cap:mahalanobis} & Binários no latente do multiclasse & $0{,}755 \pm 0{,}171$ \\
 \cref{cap:mundoaberto} & Ciclo de mundo aberto, latente do autoencoder & $0{,}730$ \\
+\cref{cap:mahalanobis} & Binários no espaço bruto          & $0{,}691 \pm 0{,}162$ \\
 \cref{cap:binarios} & OCSVM (espaço bruto)                 & $0{,}65$ \\
 \cref{cap:resultados-agente} & Agente, top-3               & $0{,}639$ \\
 \cref{cap:resultados-agente} & Agente, top-1               & $0{,}351$ \\
@@ -180,12 +198,21 @@ Mahalanobis contra $54{,}5\,\%$ do agente. A complementaridade é bidirecional.
 \end{tabular}
 \end{table}
 
-A ordenação é inequívoca: para classificar o conhecido, os métodos supervisionados
-clássicos dominam. O agente fica em último lugar, e a distância não é pequena.
+A ordem é indicativa: para classificar o conhecido, os classificadores treinados com rótulos
+ficam à frente. O agente fica em último lugar, e a distância não é pequena.
+
+Os classificadores binários no espaço bruto aparecem duas vezes, com $0{,}87$ e com $0{,}691$,
+porque os dois capítulos usam protocolos diferentes. Dentro do protocolo do
+\cref{cap:mahalanobis}, o latente do multiclasse fica acima do espaço bruto, $0{,}755$ contra
+$0{,}691$.
 
 \subsection{As duas assimetrias}
 
-Duas comparações resumem o livro inteiro.
+Duas comparações resumem o livro. Os quatro números já apareceram: $87\,\%$ é a acurácia global
+do ensemble binário (\cref{cap:binarios}); $35{,}1\,\%$ é o acerto de primeira opção do agente
+(\cref{cap:resultados-agente}); $90{,}6\,\%$ é a média das dez linhas do Mahalanobis latente na
+\cref{tab:sint-novidade}; e $89{,}7\,\%$ é a taxa global do agente nas sete classes em que foi
+avaliado.
 
 \begin{center}
 \small
@@ -206,84 +233,106 @@ explicação plausível é que uma evidência contraditória basta para descarta
 enquanto afirmar identidade exige convergência; protocolos e amostras diferentes,
 contudo, impedem tratar a diferença bruta como comparação causal.
 
-\textbf{Por linha}: os métodos numéricos são melhores nas duas tarefas, mas a diferença é
-de cinquenta e dois pontos percentuais na primeira e de menos de um na segunda. É onde a
-distância é pequena que a contribuição do agente pode ser aproveitada --- somada ao fato
-de que ele, e apenas ele, produz uma descrição.
+\textbf{Por linha}: na classificação, os métodos numéricos ficam à frente por cinquenta e dois
+pontos percentuais. Na novidade a distância é bem menor, e a ordem depende da média escolhida.
+Os $90{,}6\,\%$ e os $89{,}7\,\%$ são médias de tipos e de classes diferentes. Nas sete classes
+avaliadas pelos dois, a média simples por classe é de $92{,}0\,\%$ contra $84{,}5\,\%$, sete
+pontos e meio a favor do numérico; com cada classe pesada pelo número de avaliações do agente, a
+ordem se inverte, como mostra o primeiro exercício. É onde a
+distância é menor que a contribuição do agente pode ser aproveitada --- somada ao fato de que
+ele, e apenas ele, produz uma descrição.
 \end{destaque}
 
 \section{Divisão de trabalho por classe}
 
-A \cref{tab:sint-papeis} atribui a cada classe o papel em que cada componente é
-efetivamente bom, com base na evidência acumulada.
+A \cref{tab:sint-papeis} propõe, para cada classe, o papel de cada componente, com base na
+evidência acumulada. Os papéis têm este sentido. \emph{Decisor}: a saída do componente é a que o
+sistema apresenta como decisão. \emph{Segunda opinião}: o componente confirma ou contesta a
+decisão de outro, sem substituí-la. \emph{Cético}: o componente só é consultado para contestar, e
+a confirmação dele não é usada. \emph{Sinalizador}: o componente avisa que há um sintoma, sem
+afirmar a classe.
 
 \begin{table}[htbp]
 \centering
-\caption{Divisão de trabalho derivada dos resultados. ``Numérico'' refere-se ao pipeline
-U-Net + latente do multiclasse + Mahalanobis.}
+\caption{Divisão de trabalho proposta a partir dos resultados, ainda por validar. ``Numérico''
+refere-se ao Mahalanobis no latente do multiclasse; os percentuais são a detecção da classe quando
+ela é escondida do treinamento (\cref{tab:sint-novidade}). As contagens do agente são do estudo de
+validação do \cref{cap:resultados-agente}.}
 \label{tab:sint-papeis}
 \small
 \begin{tabular}{clp{4.4cm}p{4.0cm}}
 \toprule
 \textbf{Cl.} & \textbf{Evento} & \textbf{Papel do numérico} & \textbf{Papel do agente} \\
 \midrule
-1 & BSW & Decisor ($99{,}0\,\%$) & Segunda opinião; nomear novidade \\
+1 & BSW & Decisor ($99{,}0\,\%$) & Segunda opinião; os nomes não convergem \\
 \addlinespace
-2 & DHSV & Decisor ($96{,}5\,\%$) & Confirmar, justificar e validar ($95\,\%$) \\
+2 & DHSV & Decisor ($96{,}5\,\%$) & Confirmar, justificar e validar (confirmou 21 de 22 propostas corretas) \\
 \addlinespace
 3 & Golfadas & Decisor ($99{,}0\,\%$) & Segunda opinião; nomear novidade \\
 \addlinespace
-4 & Instabilidade & \textbf{Sinalizador}, não classificador & Reordenar as três candidatas para o operador \\
+4 & Instabilidade & \textbf{Sinalizador}, não classificador & Entregar as três candidatas ao operador, sem veredito \\
 \addlinespace
-5 & Perda de produtiv. & \textbf{Sinalizador}, não classificador & Reordenar as três candidatas para o operador \\
+5 & Perda de produtiv. & \textbf{Sinalizador}, não classificador & Entregar as três candidatas ao operador, sem veredito \\
 \addlinespace
 6 & Restrição PCK & Decisor ($99{,}0\,\%$) & Segunda opinião; nomear novidade \\
 \addlinespace
-7 & Incrustação & Fraco ($52{,}3\,\%$) & \textbf{Segunda opinião priorizada}; rejeitou $100\,\%$ dos erros na amostra \\
+7 & Incrustação & Fraco ($52{,}3\,\%$) & \textbf{Segunda opinião priorizada} (rejeitou 5 de 5 propostas erradas) \\
 \addlinespace
 8 & Hidrato prod. & Decisor ($99{,}0\,\%$) & Segunda opinião; nomear novidade \\
 \addlinespace
-9 & Hidrato serv. & Decisor ($99{,}0\,\%$) & \textbf{Cético}: acionar apenas para rejeitar ($88\,\%$) \\
+9 & Hidrato serv. & Decisor ($99{,}0\,\%$) & \textbf{Cético}: consultar só para contestar (rejeitou 7 de 8 propostas erradas) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{destaque}[Esta tabela não foi decidida; foi medida]
-Nenhuma das atribuições acima foi postulada a priori. Cada uma decorre de um número
-reportado nos capítulos anteriores.
+\begin{destaque}[Uma proposta que veio dos números, e que falta validar]
+Cada atribuição da tabela parte de um número dos capítulos anteriores, e não de uma escolha feita
+antes dos resultados. Isso não a valida. As contagens do agente são pequenas: com 5 de 5, o
+intervalo de Wilson a $95\,\%$ vai de $57\,\%$ a $100\,\%$; com 7 de 8, de $53\,\%$ a
+$98\,\%$, e pelo veredito são 6 de 8. As propostas erradas foram sorteadas, e devem ser mais
+fáceis de rejeitar que os erros de um classificador. Os percentuais do numérico medem a detecção de uma classe escondida, não o acerto
+quando ela é conhecida.
 
-Isso é diferente da prática comum de propor uma arquitetura e depois avaliá-la. Aqui a
-avaliação por classe --- que exigiu resistir à tentação de reportar apenas médias
-globais --- produziu a arquitetura.
+Falta também testar a escolha do papel em operação, onde a classe verdadeira não é conhecida: só
+se dispõe da classe que o ensemble propõe.
 
-É o argumento mais forte deste livro a favor de reportar desempenho desagregado.
+Ainda assim, a tabela só existe porque a avaliação foi feita por classe, sem parar nas médias
+globais. É o argumento mais forte deste livro a favor de reportar desempenho desagregado.
 \end{destaque}
 
 \subsection{As classes sintomáticas}
 
 As classes 4 e 5 recebem, na \cref{tab:sint-papeis}, um tratamento distinto de todas as
-demais: elas deixam de ser classes.
+demais: o sistema deixa de apresentá-las como diagnóstico.
 
-A recomendação é que o sistema, ao identificar um segmento compatível com elas, emita
-\emph{``há instabilidade de fluxo; investigue a causa''} em vez de \emph{``esta é a classe
-4''}. A primeira saída é verdadeira e útil; a segunda é uma afirmação sobre uma categoria
-que não é internamente coerente.
+Os dois classificadores binários continuam na arquitetura. O que muda é o uso da resposta
+positiva deles: em vez de \emph{``esta é a classe 4''}, o sistema emite \emph{``há instabilidade
+de fluxo; investigue a causa''}. A primeira saída afirma uma categoria que reúne causas
+diferentes; a segunda é verdadeira e útil.
 
-O suporte empírico é a consistência com que essas classes falham: $0{,}69$ e $0{,}79$ nos
-ensembles binários; $67{,}5\,\%$ de detecção de novidade para a classe 5 contra mais de
-$96\,\%$ da maioria das demais; $18{,}5\,\%$ e $26{,}7\,\%$ de acerto do agente. Quatro métodos
-diferentes, o mesmo padrão.
+Em três avaliações, uma delas ou as duas ficam entre as mais fracas: $0{,}69$ e $0{,}79$ no ensemble
+binário, os dois piores valores entre as anomalias; $67{,}5\,\%$ de detecção de novidade para a
+classe 5, contra mais de $96\,\%$ da maioria das demais; $18{,}5\,\%$ e $26{,}7\,\%$ de acerto do
+agente. O padrão não é uniforme. O classificador multiclasse acerta $0{,}953$ na classe 5, o
+Mahalanobis latente detecta $96{,}0\,\%$ da classe 4, e o agente vai ainda pior na classe 9
+($7{,}1\,\%$). Que a taxonomia pese nesses resultados é plausível; separá-la de limitações de
+representação e de amostra pede outro teste.
 
 \begin{destaque}[Uma recomendação para o próprio conjunto de dados]
-A conclusão que este livro sustenta é que as classes 4 e 5 deveriam ser
-\emph{redefinidas} no 3W --- por mecanismo, e não por sintoma --- ou explicitamente
-marcadas como categorias sintomáticas, para as quais métricas de classificação não são
-apropriadas.
+A recomendação deste livro é que as classes 4 e 5 sejam \emph{redefinidas} no 3W --- por
+mecanismo, e não por sintoma --- ou explicitamente marcadas como categorias sintomáticas, para as
+quais métricas de classificação não são apropriadas. Ela se apoia primeiro na definição das duas
+classes, que descreve o que se observa e não a causa; os números acima são compatíveis com ela,
+mas não a provam.
 \end{destaque}
 
 \section{A arquitetura de referência}
 
 \subsection{Estrutura em camadas}
+
+A arquitetura a seguir é uma proposta: as camadas foram avaliadas em separado, e o conjunto
+ainda não foi executado de ponta a ponta. A \cref{fig:sint-arquitetura} mostra a ligação entre
+elas.
 
 \begin{enumerate}[leftmargin=*,itemsep=0.4em]
 
@@ -314,6 +363,48 @@ sobre um espaço latente com estrutura, e com nomes propostos pelo agente.
 
 \end{enumerate}
 
+Um ponto fica para quem implementar: a camada 2 entrega segmentos de comprimento variável, um por
+sensor, e a camada 3 recebe janelas de duzentos passos com todos os sensores. É preciso fixar a
+regra que leva de um ao outro.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  caixa/.style={draw,rounded corners=2pt,minimum width=6.8cm,minimum height=0.72cm,
+                font=\small,align=center},
+  nota/.style={font=\footnotesize,align=right,anchor=east},
+  seta/.style={->,>=latex}]
+\node[caixa] (c1) at (0,0)     {1. Aquisição e validação};
+\node[caixa] (c2) at (0,-1.25) {2. Segmentação (U-Net)};
+\node[caixa] (c3) at (0,-2.5)  {3. Representação (latente do multiclasse)};
+\node[caixa] (c4) at (0,-3.75) {4. Conhecido ou novidade (Mahalanobis)};
+\node[caixa,minimum width=4.7cm] (c5) at (-3.3,-5.25) {5. Classificação (ensemble)};
+\node[caixa] (c6) at (0,-6.75) {6. Interpretação (métricas e agente)};
+\node[caixa] (c7) at (0,-8.0)  {7. Decisão (operador)};
+\node[caixa] (c8) at (0,-9.25) {8. Incorporação (classes virtuais)};
+\node[nota] (n1) at (-3.8,0)     {dado inválido ou\\transiente: descarta};
+\node[nota] (n2) at (-3.8,-1.25) {normal: só registra};
+\draw[seta] (c1.west) -- (n1.east);
+\draw[seta] (c2.west) -- (n2.east);
+\draw[seta] (c1) -- (c2);
+\draw[seta] (c2) -- node[right,font=\footnotesize] {segmento} (c3);
+\draw[seta] (c3) -- (c4);
+\draw[seta] ([xshift=-1.9cm]c4.south) -- node[left,font=\footnotesize,xshift=-2pt] {conhecido}
+  ([xshift=1.4cm]c5.north);
+\draw[seta] ([xshift=1.4cm]c5.south) -- ([xshift=-1.9cm]c6.north);
+\draw[seta] ([xshift=1cm]c4.south) -- node[right,font=\footnotesize] {novidade}
+  ([xshift=1cm]c6.north);
+\draw[seta] (c6) -- (c7);
+\draw[seta] (c7) -- (c8);
+\draw[seta,dashed] (c8.east) -- ++(0.9,0) |- node[pos=0.25,right,font=\footnotesize,
+  align=left] {classe\\validada} (c3.east);
+\end{tikzpicture}
+\caption{Arquitetura de referência em oito camadas. A linha tracejada é o retorno do ciclo de
+mundo aberto: depois de validada, uma classe virtual passa a fazer parte do que as camadas 3 a 5
+conhecem.}
+\label{fig:sint-arquitetura}
+\end{figure}
+
 \subsection{Fluxo}
 
 \begin{center}
@@ -324,7 +415,7 @@ sobre um espaço latente com estrutura, e com nomes propostos pelo agente.
 \midrule
 Dado inválido & Descartado na camada 1; não gera alerta \\
 Transiente conhecido & Descartado na camada 1 \\
-Normal & Camada 4 não sinaliza; registro apenas \\
+Normal & Camada 2 não delimita evento; registro apenas \\
 Anomalia conhecida & Camadas 5 e 6; agente valida ou contesta \\
 Anomalia desconhecida & Camada 4 sinaliza; agente nomeia; camada 8 acumula \\
 Classes 4 ou 5 & Sinalizador; três candidatas do agente ao operador \\
@@ -336,11 +427,11 @@ Classes 4 ou 5 & Sinalizador; três candidatas do agente ao operador \\
 O \cref{cap:mundoaberto} terminou com classes virtuais anônimas --- ``grupo 11'' --- e
 apontou isso como sua principal limitação.
 
-Nesta arquitetura, a camada 8 recebe segmentos rejeitados por um método que acerta
-$90{,}6\,\%$ em média, agrupados em um espaço com silhueta positiva, e acompanhados de descrições
-geradas pelo agente com taxa de convergência mensurável. O especialista recebe: um grupo
-coeso, um nome proposto, uma justificativa ancorada em estatísticas verificáveis, e um
-indicador de quão consistente foi a descrição.
+Nesta arquitetura, a camada 8 recebe segmentos rejeitados por um método que detecta, em média,
+$90{,}6\,\%$ das novidades, agrupados em um espaço com silhueta positiva e acompanhados de
+descrições geradas pelo agente com taxa de convergência mensurável. O especialista recebe um
+grupo, um nome proposto, uma justificativa ancorada em estatísticas verificáveis e um indicador de
+quão consistente foi a descrição.
 
 A expectativa é que confirmar ou corrigir isso leve minutos, e não as horas de uma
 análise feita do zero; esse tempo ainda precisa ser medido em operação.
@@ -348,8 +439,8 @@ análise feita do zero; esse tempo ainda precisa ser medido em operação.
 
 \section{Sete princípios}
 
-O percurso deste livro sugere sete princípios para teste além do problema de poços
-submarinos. Alguns decorrem da formulação matemática; outros são generalizações
+O percurso deste livro sugere sete princípios, que ainda precisam ser testados fora do
+problema de poços submarinos. Alguns decorrem da formulação matemática; outros são generalizações
 empíricas que ainda exigem validação em novos domínios.
 
 \begin{enumerate}[leftmargin=*,itemsep=0.5em]
@@ -371,13 +462,12 @@ mecanismo a mais, como um limiar sobre a confiança, que depende de calibração
 divisão de trabalho da \cref{tab:sint-papeis} é invisível em qualquer média global.
 
 \item \textbf{Reduzir a variância pode ser tão importante quanto aumentar a média.}
-Entre dois sistemas de mesma acurácia média, aquele com desvio $0{,}05$ é mais
-previsível entre poços do que outro com desvio $0{,}19$. Isso favorece a avaliação
-operacional, mas não basta para declarar nenhum deles implantável.
+Entre dois sistemas de mesma acurácia média, o de menor desvio entre poços é o mais previsível.
+Isso favorece a avaliação operacional, mas não basta para declarar nenhum deles implantável.
 
 \item \textbf{Resultados negativos são informação.} O empate entre autoencoder, VAE e DCN
-no \cref{cap:mundoaberto} foi o que apontou o gargalo que o \cref{cap:mahalanobis}
-resolveu.
+no \cref{cap:mundoaberto} foi o que levou a procurar o gargalo na representação, como fez o
+\cref{cap:mahalanobis}.
 
 \item \textbf{Um sistema que descreve o que vê pode ajudar a auditar os dados.} Nesta
 análise, a hipótese de artefato de telemetria ganhou visibilidade quando três classes
@@ -387,23 +477,22 @@ a haviam evidenciado.
 \end{enumerate}
 
 \resumocapitulo{%
-A trajetória do livro produziu ganhos cuja magnitude foi inversamente proporcional ao seu
-custo de implementação: trocar o autoencoder pelo latente do classificador multiclasse
-elevou a detecção de novidade em quarenta e seis pontos percentuais e custa extrair a
-saída de outra camada, enquanto o elaborado ciclo de agrupamento do
-\cref{cap:mundoaberto} exigiu esforço desproporcional por operar sobre um espaço sem
-estrutura de classe. Consolidados, os resultados revelam duas assimetrias: reconhecer
-incompatibilidade é mais fácil que afirmar identidade, para ambas as famílias de método;
-e a vantagem dos métodos numéricos sobre o agente é de cinquenta e dois pontos na
-classificação e de menos de um na detecção de novidade. A avaliação desagregada por
-classe permitiu derivar --- e não postular --- uma divisão de trabalho: métodos numéricos
-decidem nas classes 1, 2, 3, 6, 8 e 9; o agente fornece segunda opinião priorizada na
-classe 7, onde o
-método geométrico atinge apenas $52{,}3\,\%$; é cético na classe 9; e as classes
-sintomáticas 4 e 5 devem ser tratadas como sinalizadores, não como classes. A arquitetura
-de referência resultante tem oito camadas, da validação determinística do dado ao ciclo
-de incorporação de classes virtuais --- que agora recebe grupos coesos, nomes propostos e
-justificativas verificáveis. Sete princípios generalizáveis encerram o capítulo.}
+Os maiores ganhos do livro vieram de mudanças conceituais simples. Com o mesmo escore, trocar o
+espaço bruto pelo latente do classificador multiclasse elevou a detecção da falha de ICV de
+$67{,}5\,\%$ para $98{,}2\,\%$, e a média das dez classes de $63{,}1\,\%$ para $90{,}6\,\%$. O
+elaborado ciclo de agrupamento do \cref{cap:mundoaberto} exigiu esforço desproporcional ao
+resultado, provavelmente por operar sobre um espaço com pouca estrutura de classe. Consolidados, os
+resultados mostram duas assimetrias, medidas em protocolos diferentes: as taxas de reconhecer
+incompatibilidade são maiores que as de afirmar identidade, para ambas as famílias de método; e a
+vantagem dos métodos numéricos sobre o agente é de cinquenta e dois pontos na classificação e de
+sete pontos e meio na detecção de novidade, na média simples das sete classes comuns. A avaliação por
+classe levou a uma proposta de divisão de trabalho, ainda por validar: os métodos numéricos decidem
+nas classes 1, 2, 3, 6, 8 e 9; o agente dá segunda opinião priorizada na classe 7, onde o método
+geométrico atinge apenas $52{,}3\,\%$, e é cético na classe 9; as classes sintomáticas 4 e 5 são
+tratadas como sinalizadores. A arquitetura de referência tem oito camadas, da validação
+determinística do dado à incorporação de classes virtuais com nomes propostos e justificativas
+verificáveis, e ainda não foi executada de ponta a ponta. Sete princípios, a testar em outros
+domínios, encerram o capítulo.}
 
 \begin{exercicios}
 \item A \cref{tab:sint-novidade} mostra que a classe 7 é o pior caso do método geométrico
