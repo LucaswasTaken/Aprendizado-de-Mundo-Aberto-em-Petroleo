@@ -113,7 +113,9 @@ espaço em que ele opera}.
 \centering
 \caption{Detecção de novidade ao longo do livro. Valores em porcentagem. Traços indicam
 que a combinação não foi avaliada. Na coluna do Mahalanobis latente, o valor global é a
-média das dez linhas; na do agente, é o valor global do \cref{cap:resultados-agente}.}
+média das dez linhas; na do agente, é o valor global do \cref{cap:resultados-agente}. Na
+linha da ICV, os $52{,}0\,\%$ do ensemble vêm do experimento do \cref{cap:mundoaberto}; no
+protocolo do \cref{cap:mahalanobis}, o valor é $37{,}0\,\%$.}
 \label{tab:sint-novidade}
 \small
 \begin{tabular}{lcccc}
@@ -203,7 +205,7 @@ enquanto afirmar identidade exige convergência; protocolos e amostras diferente
 contudo, impedem tratar a diferença bruta como comparação causal.
 
 \textbf{Por linha}: os métodos numéricos são melhores nas duas tarefas, mas a diferença é
-de cinquenta e dois pontos percentuais na primeira e de apenas seis na segunda. É onde a
+de cinquenta e dois pontos percentuais na primeira e de menos de um na segunda. É onde a
 distância é pequena que a contribuição do agente pode ser aproveitada --- somada ao fato
 de que ele, e apenas ele, produz uma descrição.
 \end{destaque}
@@ -391,7 +393,7 @@ saída de outra camada, enquanto o elaborado ciclo de agrupamento do
 estrutura de classe. Consolidados, os resultados revelam duas assimetrias: reconhecer
 incompatibilidade é mais fácil que afirmar identidade, para ambas as famílias de método;
 e a vantagem dos métodos numéricos sobre o agente é de cinquenta e dois pontos na
-classificação e de apenas seis na detecção de novidade. A avaliação desagregada por
+classificação e de menos de um na detecção de novidade. A avaliação desagregada por
 classe permitiu derivar --- e não postular --- uma divisão de trabalho: métodos numéricos
 decidem nas classes 1, 2, 3, 6, 8 e 9; o agente fornece segunda opinião priorizada na
 classe 7, onde o
