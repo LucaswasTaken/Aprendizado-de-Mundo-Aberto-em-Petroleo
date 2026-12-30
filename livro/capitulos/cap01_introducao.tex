@@ -36,8 +36,8 @@ aprendizado de máquina pode ser útil.
 \subsection{A escala do problema}
 
 Uma única unidade flutuante de produção, armazenamento e transferência (FPSO) pode
-estar conectada a algumas dezenas de poços produtores e injetores. Uma operadora de
-porte médio opera dezenas de FPSOs. O sistema descrito no \cref{cap:dual} deste livro
+estar conectada a algumas dezenas de poços produtores e injetores, e uma grande operadora
+pode operar dezenas de FPSOs. O sistema descrito no \cref{cap:dual} deste livro
 foi implantado, à época de sua avaliação, em mais de vinte unidades e mais de duzentos
 e cinquenta poços submarinos nas bacias de Santos e de Campos.
 
@@ -66,8 +66,8 @@ concretude ao problema:
         fecha sem que haja emergência --- por perda de pressão hidráulica na linha de
         controle, por exemplo --- a produção é interrompida. Não é um evento perigoso;
         é um evento caro, e sua reabertura exige diagnóstico correto.
-  \item \textbf{Golfadas severas.} O escoamento multifásico em um \ing{riser} vertical
-        pode entrar em regime oscilatório de grande amplitude, em que golfadas de
+  \item \textbf{Golfadas severas.} O escoamento multifásico no trecho que sobe do leito
+        marinho à plataforma (o \ing{riser}) pode entrar em regime oscilatório de grande amplitude, em que golfadas de
         líquido e bolhas de gás se alternam. O resultado são oscilações de pressão que
         castigam equipamentos de superfície e degradam a eficiência de separação.
   \item \textbf{Incrustação na válvula reguladora de produção (PCK).} Depósitos
@@ -98,7 +98,7 @@ feito da sala de controle.
 
 \begin{exemplo}{Estimativa de NPT em um cenário hipotético}
 Considere um poço que produziria $q=\num{10000}$ barris por dia, preço de referência
-$p=\num{70}$ dólares por barril, doze dias de NPT e quatro dias de intervenção com custo
+$p=\num{70}$ dólares por barril, $d=12$ dias de NPT e quatro dias de intervenção com custo
 diário $c=\num{500000}$ dólares. Desprezando impostos, descontos e custos variáveis, o
 custo de oportunidade é
 \[
@@ -114,25 +114,29 @@ tempo, a economia estimada seria $0{,}30\times 10{,}4 =
 resultado muda linearmente com $q$, $p$, $d$ e $c$.
 \end{exemplo}
 
-\begin{exemplo}{Da janela de detecção ao valor}
-Considere o caso do hidrato, discutido em profundidade no \cref{cap:closedworld}.
-O intervalo disponível para agir depende do processo e da implantação; as publicações do 3W
-não fornecem uma faixa temporal que permita fixá-lo. Ainda
-assim, o comprimento da janela determina quanto histórico o sistema precisa acumular
-antes de produzir uma decisão e deve ser comparado ao intervalo operacional disponível.
+\begin{exemplo}{Da janela de detecção ao tempo de reação}
+Um detector decide sobre uma \emph{janela}: um trecho de histórico de comprimento fixo
+(\cref{cap:dados}). Com uma janela de \SI{7500}{\second}, a primeira decisão só sai depois
+de duas horas e cinco minutos de sinal acumulado; com \SI{150}{\second}, depois de dois
+minutos e meio.
 
-Esse é o motivo pelo qual, no \cref{cap:closedworld}, dedicamos uma tabela inteira ao
-efeito do comprimento da janela sobre a acurácia. A escolha não é apenas ajuste de
-hiperparâmetro: ela combina desempenho observado e restrição operacional, que precisa
-ser definida para cada implantação.
+Suponha, como hipótese, que entre os primeiros sinais de um hidrato e o bloqueio da linha
+passem três horas. A janela longa deixaria cinquenta e cinco minutos para agir; a curta,
+quase as três horas inteiras. O intervalo real depende do processo e da implantação, e as
+publicações do 3W não o informam. O raciocínio não muda: o comprimento da janela deve ser
+comparado ao tempo que a operação tem para reagir.
+
+É por isso que o \cref{cap:closedworld} dedica uma tabela inteira ao efeito do comprimento
+da janela sobre a acurácia. A escolha não é só ajuste de hiperparâmetro: combina
+desempenho observado e restrição operacional.
 \end{exemplo}
 
 Há ainda um custo que não aparece em planilha: a \termo{fadiga de alarmes}{alarm
 fatigue}, que corrói a credibilidade do sistema. Um sistema que gera falsos alarmes em excesso é desligado --- não
 formalmente, mas na prática, quando o operador aprende a ignorá-lo. Esse é o motivo
 pelo qual, ao longo do livro, a taxa de falsos positivos recebe tanta atenção quanto a
-acurácia, e por que a acurácia balanceada (\cref{cap:aprendizado}) é preferida à
-acurácia simples.
+taxa de acerto. A acurácia simples esconde os dois lados em um número só; o
+\cref{cap:aprendizado} mostra métricas que os separam.
 
 \section{Três problemas, não um}
 \label{sec:introducao-tresproblemas}
@@ -143,10 +147,11 @@ São três problemas, com requisitos diferentes e, como veremos, soluções dife
 \begin{description}[leftmargin=0pt,style=nextline,itemsep=0.6em]
 
 \item[Detecção.] \emph{Alguma coisa mudou?} É uma decisão binária sobre uma janela ou
-sobre cada amostra de um sinal. Não requer conhecimento de classes; requer apenas um
-modelo de normalidade. É o problema atacado por autoencoders com limiar de erro de
-reconstrução (\cref{cap:dual}) e, mais tarde, por segmentação supervisionada
-(\cref{cap:segmentacao}).
+sobre cada amostra de um sinal. Na forma mais simples não requer conhecimento de
+classes, apenas um modelo de normalidade: é o caso dos autoencoders com limiar de erro de
+reconstrução (\cref{cap:dual}). A segmentação supervisionada (\cref{cap:segmentacao})
+ataca o mesmo problema por outro caminho, e precisa de exemplos rotulados do intervalo em
+que o evento ocorre.
 
 \item[Classificação.] \emph{O que mudou?} Requer um catálogo de classes e, se feita de
 forma ingênua, requer que o catálogo seja completo. É o problema atacado pelo ensemble
@@ -162,10 +167,17 @@ proposta. É o problema atacado pela camada de agente de linguagem
 \end{description}
 
 A tese central deste livro é que \textbf{esses três problemas exigem componentes
-distintos e que a tentativa de resolvê-los com um único modelo monolítico é a origem
-da maior parte das falhas observadas na prática}. Um classificador multiclasse bem
+distintos e que a tentativa de resolvê-los com um único modelo monolítico está na origem
+de boa parte das falhas discutidas adiante}. Um classificador multiclasse bem
 treinado é excelente no segundo problema, péssimo no primeiro quando a anomalia é
 inédita, e simplesmente incapaz do terceiro.
+
+Uma distinção de vocabulário evita confusão adiante. \emph{Anomalia} é o que foge da
+operação normal; \emph{novidade} é o que foge do catálogo de classes. Um fechamento
+espúrio de DHSV é uma anomalia, mas não é novidade para um sistema que já conhece essa
+classe. Uma falha que ninguém catalogou é as duas coisas. Detectar anomalia responde
+``isto é normal?''; detectar novidade responde ``isto é alguma coisa que eu conheço?'',
+e é essa segunda pergunta que a hipótese de mundo fechado impede de fazer.
 
 \section{A hipótese de mundo fechado}
 
@@ -179,12 +191,13 @@ $\sum_{k \in \mathcal{K}} \prob(y = k \mid \mat{X}) = 1$ para toda entrada $\mat
 \end{definicao}
 
 A definição parece inocente. A consequência não é. A restrição
-$\sum_k \prob(y=k \mid \mat{X}) = 1$ é imposta pela função \ing{softmax} na camada de
-saída de praticamente toda rede neural de classificação, e ela significa que \emph{não
+$\sum_k \prob(y=k \mid \mat{X}) = 1$ é imposta pela função \ing{softmax}, usual na camada
+de saída das redes neurais de classificação, que transforma os escores $a_k$ das classes em
+$p_k = e^{a_k} / \sum_{j \in \mathcal{K}} e^{a_j}$. Ela significa que \emph{não
 existe massa de probabilidade disponível para a hipótese ``nenhuma das anteriores''}.
 Quando uma instância de uma classe inédita é apresentada, o modelo é obrigado, por
 construção, a distribuir a probabilidade entre as classes que conhece. Pior: não há
-nada que force essa distribuição a ser uniforme. É rotineiro observar uma rede
+nada que force essa distribuição a ser uniforme. É comum observar uma rede
 atribuir noventa e cinco por cento de confiança a uma classe errada diante de uma
 entrada que ela nunca viu.
 
@@ -197,12 +210,12 @@ informal, e é exatamente onde mora o erro.
 
 O contraponto formal da hipótese de mundo fechado é o \termo{reconhecimento em conjunto
 aberto}{open-set recognition}, formulado por \citet{Scheirer2013}, e sua extensão
-dinâmica, o \termo{aprendizado de mundo aberto}{open-world learning}, que não apenas
-rejeita o desconhecido como o incorpora ao catálogo. Esses conceitos são desenvolvidos
+dinâmica, o \termo{aprendizado de mundo aberto}{open-world learning} \citep{Bendale2015,Chen2018},
+que não apenas rejeita o desconhecido como o incorpora ao catálogo. Esses conceitos são desenvolvidos
 no \cref{cap:novidades} e constituem o eixo da \cref{parte:base}.
 
 \begin{exemplo}{O experimento que dá nome ao livro}
-No \cref{cap:closedworld} reproduzimos um experimento simples e decisivo. Treina-se um
+O \cref{cap:closedworld} descreve um experimento simples e ilustrativo. Treina-se um
 sistema de classificação com seis das nove classes de anomalia do conjunto 3W. Entre as
 que ficam de fora está, de propósito, a classe 8 (hidrato na linha de produção). Em
 seguida, apresentam-se instâncias dessa classe oculta.
@@ -210,7 +223,9 @@ seguida, apresentam-se instâncias dessa classe oculta.
 Um classificador multiclasse convencional distribui essas instâncias entre as seis
 classes que conhece, com confiança alta e sem qualquer sinal de alerta. O ensemble de
 classificadores binários, ao contrário, sinaliza \textbf{89\%} das instâncias como
-``nenhuma das classes treinadas''.
+``nenhuma das classes treinadas''. As instâncias são reais, e a taxa depende do protocolo:
+no \cref{cap:mahalanobis}, em que classificadores binários são avaliados com cada classe
+omitida por vez, a mesma classe 8 é rejeitada em $50{,}5\,\%$ dos casos. O \cref{cap:closedworld} discute como ler o número.
 
 A diferença não está na capacidade de representação --- as arquiteturas são
 essencialmente as mesmas. Está na estrutura da decisão.
@@ -218,7 +233,8 @@ essencialmente as mesmas. Está na estrutura da decisão.
 
 \section{O percurso deste livro}
 
-A narrativa se desenvolve em cinco movimentos.
+A narrativa se desenvolve em cinco movimentos. Quem não pretende ler tudo na ordem encontra
+quatro trilhas em ``Como ler este livro'', nas páginas iniciais.
 
 \paragraph{Parte I --- Fundamentos (\cref{cap:introducao} a \cref{cap:novidades}).}
 Construímos o vocabulário. O \cref{cap:dominio} apresenta a arquitetura física de um
@@ -233,20 +249,19 @@ para atacá-lo.
 Apresentamos o sistema completo desenvolvido na tese de doutorado que originou esta
 linha de pesquisa \citep{LopesTese2025}. O \cref{cap:dual} descreve o sistema dual ---
 diagrama de decisão mais autoencoder recorrente --- efetivamente implantado em campo.
-O \cref{cap:binarios} introduz o ensemble de classificadores binários um-contra-todos e
-o valida analiticamente no caso do hidrato. O \cref{cap:mundoaberto} fecha o ciclo com
+O \cref{cap:binarios} introduz o ensemble de classificadores binários um-contra-todos. O \cref{cap:mundoaberto} fecha o ciclo com
 o pipeline de seis estágios de aprendizado de mundo aberto.
 
 \paragraph{Parte III --- A evolução (\cref{cap:closedworld} a \cref{cap:mahalanobis}).}
-Três limitações da base são atacadas. O \cref{cap:closedworld} aprofunda e valida o
-ensemble binário \citep{Lopes2026PST}, incluindo a comparação com um modelo
+A base é revista em três frentes. O \cref{cap:closedworld} põe à prova o ensemble
+binário com uma classe escondida \citep{Lopes2026PST} e inclui a comparação com um modelo
 termodinâmico analítico de formação de hidrato. O \cref{cap:segmentacao} substitui a
 detecção por erro de reconstrução pela segmentação temporal supervisionada com uma
 U-Net unidimensional. O \cref{cap:mahalanobis} substitui a detecção de novidade por
 ensemble pela distância de Mahalanobis calculada no espaço latente de um classificador
 multiclasse \citep{Lopes2026OTC}.
 
-\paragraph{Parte IV --- A explicação (\cref{cap:llm} a \cref{cap:resultados-agente}).}
+\paragraph{Parte IV --- A explicabilidade (\cref{cap:llm} a \cref{cap:resultados-agente}).}
 Acrescentamos a camada que nenhum dos sistemas anteriores possuía. O \cref{cap:llm}
 introduz modelos de linguagem de grande porte com o rigor necessário. O
 \cref{cap:agente} descreve a engenharia da camada de agente: extração de descritores
@@ -254,8 +269,8 @@ numéricos, construção de perfis de classe e formulação do \ing{prompt}. O
 \cref{cap:resultados-agente} apresenta os três estudos que delimitam, com números, o
 que o agente sabe e o que ele não sabe fazer.
 
-\paragraph{Parte V --- Síntese (\cref{cap:sintese} a \cref{cap:futuro}).}
-O \cref{cap:sintese} consolida todos os resultados em uma tabela única e propõe uma
+\paragraph{Parte V --- Síntese e prática (\cref{cap:sintese} a \cref{cap:futuro}).}
+O \cref{cap:sintese} consolida os resultados em tabelas comparativas e propõe uma
 arquitetura de referência integrada, com divisão de trabalho por classe. O
 \cref{cap:operacao} trata de implantação, interface com o operador, deriva de dados e
 governança. O \cref{cap:futuro} expõe as limitações remanescentes e as questões em
@@ -263,10 +278,12 @@ aberto.
 
 \begin{destaque}[Um livro que mostra as falhas]
 Uma advertência de método. Este livro reporta resultados ruins com o mesmo destaque
-que reporta resultados bons. A classe 4 (instabilidade de fluxo) atravessa todos os
-capítulos com desempenho medíocre; a classe 9 (hidrato na linha de serviço) idem; a
-detecção antecipada, medida ao lado do SoftED, fica em 0,22 no \cref{cap:segmentacao}; o agente de
-linguagem acerta apenas 35,1\% na primeira tentativa no \cref{cap:resultados-agente}.
+que reporta resultados bons. A classe 4 (instabilidade de fluxo) é a mais fraca entre as
+anomalias nos classificadores binários, com acurácia de $0{,}69$; a classe 9 (hidrato na
+linha de serviço), que vai bem nos classificadores, tem o pior resultado do agente de
+linguagem, $7{,}1\,\%$; a detecção antecipada, medida ao lado do SoftED, fica em $0{,}22$
+no \cref{cap:segmentacao}; e o agente acerta apenas $35{,}1\,\%$ na primeira tentativa no
+\cref{cap:resultados-agente}.
 Esses números estão aqui porque são informativos: eles delimitam a fronteira do que a
 metodologia atual alcança, e é nessa fronteira que o trabalho futuro tem valor.
 \end{destaque}
