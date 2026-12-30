@@ -35,7 +35,7 @@ aprofundamento do \cref{cap:binarios} --- mesmos classificadores, perguntas mais
 O experimento é conceitualmente simples e metodologicamente decisivo.
 
 \begin{enumerate}[leftmargin=*,itemsep=0.3em]
-  \item Treinam-se classificadores binários para \textbf{seis} classes apenas.
+  \item Treinam-se classificadores binários para \textbf{seis} classes apenas (1 a 6).
   \item A classe 8 --- hidrato na linha de produção --- é \textbf{completamente removida}
         do treinamento. Nenhuma janela dela é vista, em nenhum momento, por nenhum
         classificador.
@@ -70,69 +70,72 @@ livro ataca.
 \centering
 \includegraphics[width=0.9\textwidth]{Figure_7.png}
 \caption{Escores de um classificador multiclasse treinado em seis classes, quando
-apresentado às instâncias da classe 8 --- que ele nunca viu. Note a concentração de
-massa próxima de $1{,}0$ para as classes 3, 2 e 5: o modelo não hesita, ele afirma com
-convicção máxima que o hidrato é outra coisa. A restrição
-$\sum_k \hat{p}_k = 1$ não lhe permite outra resposta. Adaptado de
+apresentado aos dados da classe 8 --- que ele nunca viu. Note a concentração de massa
+acima de $0{,}8$ para as classes 3, 2 e 5: na maior parte dos casos, o modelo afirma com
+confiança alta que o hidrato é outra coisa. A restrição $\sum_k \hat{p}_k = 1$ não lhe
+permite responder ``nenhuma delas''. Adaptado de
 \citet{Lopes2026PST}.}
 \label{fig:closed-multiclasse}
 \end{figure}
 
 \begin{destaque}[O que a figura mostra e o que ela não mostra]
-Ela não mostra um modelo mal treinado. Os picos próximos de $1{,}0$ indicam alta
+Ela não mostra um modelo mal treinado. Os picos entre $0{,}9$ e $1{,}0$ indicam alta
 confiança, e a alta confiança é apropriada \emph{dentro} do mundo fechado em que o
 modelo foi treinado e avaliado.
 
-O que a figura mostra é que a confiança de um classificador multiclasse não carrega
-informação alguma sobre se a entrada pertence ao domínio para o qual ele foi treinado.
+O que a figura mostra é que a confiança de um classificador multiclasse, sozinha, não diz
+se a entrada pertence ao domínio para o qual ele foi treinado.
 É um alerta que vale muito além do monitoramento de poços.
 \end{destaque}
 
 \begin{destaque}[Por que este é o resultado central do livro]
-Um classificador multiclasse, no mesmo experimento, teria acertado $0\,\%$ --- não por
-ser mal treinado, mas por construção. A restrição $\sum_k \hat{p}_k = 1$ o obriga a
+Um classificador multiclasse sem limiar de rejeição, no mesmo experimento, acerta $0\,\%$
+--- não por ser mal treinado, mas por construção. A restrição $\sum_k \hat{p}_k = 1$ o obriga a
 distribuir toda a massa de probabilidade entre as seis classes que conhece. A resposta
 ``nenhuma delas'' não pertence ao seu espaço de saída. É possível acrescentar
 depois um limiar sobre a probabilidade máxima e rejeitar as entradas de baixa
 confiança; mas essa rejeição depende de calibração e, como mostra a
 \cref{fig:closed-multiclasse}, o classificador costuma atribuir confiança alta
-justamente às instâncias da classe que não conhece.
+justamente à classe que não conhece. Este experimento não inclui um multiclasse com esse
+limiar, que seria a comparação mais exigente.
 
 Os $89\,\%$ não medem, portanto, uma melhoria incremental sobre uma linha de base: eles
-medem a existência de uma capacidade que antes era literalmente inexpressável.
+medem uma resposta que o multiclasse, sozinho, não tem como dar.
 \end{destaque}
 
 \subsection{Os onze por cento restantes}
 
-Um resultado honesto exige olhar para o complemento. Onze por cento das instâncias de
-hidrato foram atribuídas com confiança a alguma das seis classes conhecidas --- ou seja,
-o sistema afirmou algo falso com convicção.
+Um resultado honesto exige olhar para o complemento. Em onze por cento das instâncias de
+hidrato, ao menos um dos seis escores passou do limiar, e elas foram atribuídas a uma
+classe conhecida --- ou seja, o sistema afirmou algo falso.
 
-Em termos operacionais, esse é o modo de falha mais perigoso do sistema. Um alarme
-ausente leva o operador a investigar por conta própria; um diagnóstico errado o leva a
+Em termos operacionais, esse é um modo de falha mais perigoso que a rejeição. Diante de um
+``desconhecido'', o operador investiga por conta própria; um diagnóstico errado o leva a
 investigar \emph{na direção errada}. O \cref{cap:operacao} retornará a essa distinção ao
 discutir o projeto da interface.
 
 \begin{destaque}[Uma comparação de escala]
-Vale registrar a ordem de grandeza. Os $89\,\%$ deste experimento contrastam com os
-$52\,\%$ obtidos sobre a anomalia de ICV no \cref{cap:mundoaberto} --- e a diferença é
-instrutiva.
+Os $89\,\%$ deste experimento contrastam com os $52\,\%$ obtidos sobre a anomalia de ICV no
+\cref{cap:mundoaberto}. Uma explicação possível é a natureza da novidade: o hidrato tem
+assinatura física própria, e a falha de ICV é sintomaticamente próxima de classes
+existentes. A diferença não pode, porém, ser atribuída só a isso, porque os classificadores,
+a representação e os dados também mudam de um experimento para o outro. No protocolo único
+do \cref{cap:mahalanobis}, os classificadores binários rejeitam $50{,}5\,\%$ da classe 8 e
+$37{,}0\,\%$ da ICV.
 
-O hidrato tem assinatura física própria e distintiva. A falha de ICV é sintomaticamente
-próxima de classes existentes. A capacidade de rejeição, portanto, não é uma propriedade
-fixa do método: ela depende de quão distinta é a novidade em relação ao que já se
-conhece. Sistemas de mundo aberto detectam melhor o que é mais estranho --- o que é
-tranquilizador e, ao mesmo tempo, é a razão pela qual o número reportado em qualquer
-trabalho da área deve vir acompanhado da identificação da classe escondida.
+A capacidade de rejeição, portanto, não é uma propriedade fixa do método: ela depende da
+novidade e do protocolo. Por isso, o número reportado em qualquer trabalho da área deve vir
+acompanhado da classe escondida e da forma de medir.
 \end{destaque}
 
 \section{O comprimento da janela}
 
-\subsection{Um compromisso que não é técnico}
+\subsection{A varredura}
 
-Quanto tempo de sinal é necessário para reconhecer um hidrato? Em uma janela causal,
-$T$ define o histórico mínimo necessário após o início da aquisição; o atraso adicional
-depende do passo entre janelas, do alinhamento do evento e da frequência de inferência.
+Quanto tempo de sinal é necessário para reconhecer um hidrato? O classificador usa uma
+janela com os últimos $T$ segundos, sem nada do futuro. Por isso, $T$ é o histórico mínimo
+antes da primeira resposta; o atraso depois disso depende do passo entre janelas, de onde o
+evento cai dentro da janela e da frequência de inferência.
 
 A \cref{tab:closed-janelas} apresenta a varredura completa, de \SI{150}{\second} a
 \SI{7500}{\second}, para o classificador binário de hidrato.
@@ -169,28 +172,32 @@ $\bm{T}$ \textbf{(s)} & \textbf{ACC} & \textbf{PR} & \textbf{REC} & $\bm{F_1}$ &
 \subsection{Três leituras da tabela}
 
 \paragraph{A tendência.} A acurácia cresce de $0{,}866$ para $0{,}966$ ao longo de uma
-faixa de cinquenta vezes em $T$. O ganho é real, mas modesto: dez pontos percentuais para um
+faixa de cinquenta vezes em $T$. O ganho é modesto: dez pontos percentuais para um
 aumento de cinquenta vezes no comprimento da janela. E ele não é monótono --- há uma
 queda pronunciada em \SI{6000}{\second} ($0{,}869$), com revocação despencando para
-$0{,}832$.
+$0{,}832$. Parte dele pode vir da composição do teste: a proporção de janelas com hidrato,
+que se obtém da acurácia e das taxas FP e FN de cada linha, passa de cerca de $0{,}56$ em
+\SI{150}{\second} para $0{,}67$ em \SI{7500}{\second}.
 
 \begin{destaque}[Sobre a não monotonicidade]
-A queda em \SI{6000}{\second} não deve ser explicada apressadamente. Duas causas
-concorrem. Primeira, janelas mais longas produzem \emph{menos} exemplos de treinamento a
+A queda em \SI{6000}{\second} não deve ser explicada apressadamente. Há duas causas
+possíveis. Primeira, janelas mais longas produzem \emph{menos} exemplos de treinamento a
 partir do mesmo conjunto de dados --- a variância da estimativa cresce. Segunda, com
 $T = \SI{6000}{\second}$ a janela passa a conter, frequentemente, tanto o regime normal
-quanto o evento inteiro, e o rótulo agregado torna-se ambíguo.
+quanto o evento inteiro, e o rótulo agregado torna-se ambíguo. Nenhuma das duas, sozinha,
+explica por que a acurácia volta a subir em \SI{6750}{\second} e \SI{7500}{\second}.
 
-A lição metodológica: uma varredura de hiperparâmetro que produz curva ruidosa está
+A lição metodológica: uma varredura de hiperparâmetro que produz curva ruidosa pode estar
 comunicando algo sobre a quantidade de dados, não apenas sobre o hiperparâmetro.
 \end{destaque}
 
 \paragraph{O compromisso entre FP e FN.} As duas últimas colunas revelam um padrão que a
 acurácia esconde. Em \SI{4500}{\second}, a taxa de falso negativo cai para $0{,}003$ ---
-praticamente nenhum hidrato escapa --- mas a de falso positivo sobe para $0{,}236$. Em
-\SI{5250}{\second}, quase o oposto: FP de $0{,}047$ e FN de $0{,}034$.
+praticamente nenhum hidrato escapa --- mas a de falso positivo sobe para $0{,}236$. Em \SI{5250}{\second}, a de falso positivo cai para $0{,}047$, a menor da tabela, e a de
+falso negativo sobe para $0{,}034$: aceitam-se três pontos a mais de hidratos perdidos para
+evitar dezenove de alarmes falsos.
 
-Qual configuração é melhor? \textbf{A pergunta não tem resposta técnica.} Um hidrato não
+Qual configuração é melhor? \textbf{A pergunta não tem resposta só técnica.} Um hidrato não
 detectado pode custar dias de produção e uma intervenção submarina; um alarme falso custa
 atenção do operador. A razão entre esses custos é uma decisão da operadora, e o papel do
 engenheiro é apresentar a curva, não escolher o ponto.
@@ -219,15 +226,16 @@ Reduzir a janela de \SI{900}{\second} para \SI{150}{\second} --- de quinze para 
 minutos e meio de histórico --- custa $3{,}6$ pontos percentuais de acurácia neste teste.
 \end{resultadochave}
 
-Esse número precisa ser confrontado, em cada implantação, com o intervalo disponível
-para agir. A faixa de trinta minutos a cinco horas antes atribuída a
-\citet{VARGAS2019} não foi confirmada no artigo original e, por isso, não
-é usada aqui como evidência.
+A diferença é da ordem da variação entre linhas vizinhas da \cref{tab:closed-janelas}, e a
+tabela mede acerto por janela, não o atraso desde o início do evento. O número precisa ser
+confrontado, em cada implantação, com o intervalo disponível para agir, que depende da
+velocidade com que o hidrato se desenvolve. Este livro não mede essa velocidade.
 
 \begin{destaque}[A conclusão que inverte a intuição]
-O gargalo do sistema não é o tempo de detecção. É a confiabilidade do diagnóstico.
+Se o hidrato se desenvolve em escala bem maior que quinze minutos, o gargalo do sistema não
+é o tempo de detecção. É a confiabilidade do diagnóstico.
 
-Otimizar por latência, neste problema, é otimizar a variável errada. É por isso que o
+Otimizar por latência, nesse caso, é otimizar a variável errada. É por isso que o
 restante deste livro investe em segmentação precisa (\cref{cap:segmentacao}), em
 detecção de novidade confiável (\cref{cap:mahalanobis}) e em explicabilidade
 (\cref{parte:explicabilidade}) --- e não em inferência mais rápida.
@@ -239,15 +247,15 @@ detecção de novidade confiável (\cref{cap:mahalanobis}) e em explicabilidade
 
 Comparar um classificador com outro classificador diz pouco: ambos podem estar
 compartilhando os mesmos vieses do conjunto de dados. Comparar um classificador com um
-\textbf{modelo termodinâmico independente} é outra coisa --- o modelo físico não foi
-treinado em dado nenhum e não conhece o 3W.
+\textbf{modelo termodinâmico independente} é outra coisa --- os coeficientes do
+modelo físico não foram ajustados ao 3W.
 
 \subsection{O modelo de Motiee}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{Figure_9.png}
-\caption{Arquitetura de validação cruzada entre modelo físico e modelo aprendido. Os
+\caption{Arquitetura de confronto entre modelo físico e modelo aprendido. Os
 mesmos valores de sensor alimentam dois caminhos independentes --- a análise
 pressão--temperatura contra a envoltória de formação de hidrato e o classificador
 binário --- cujos resultados são então confrontados antes de gerar o alerta. Adaptado de
@@ -277,7 +285,7 @@ A partir dela define-se um índice de proximidade da condição de hidrato,
   C_{\text{hid}} = 100 \, \frac{T - T_{\text{hid}}}{T},
   \label{eq:chid}
 \end{equation}
-onde $T$ é a temperatura medida, em graus Celsius. Como $T$ está no denominador, o
+onde $T$ é, nesta seção, a temperatura medida em graus Celsius, e não o comprimento da janela. Como $T$ está no denominador, o
 índice depende da escala de temperatura: muda de valor se calculado em kelvin ou em
 graus Fahrenheit e perde sentido perto de \SI{0}{\celsius}. Valores negativos ou próximos de zero indicam operação
 dentro ou junto da envoltória de formação. A curva pressão--temperatura de referência é a
@@ -294,7 +302,7 @@ esquerda da curva colocam o sistema em risco. Adaptado de \citet{Lopes2026PST}.}
 
 A \cref{fig:closed-envoltoria} apresenta essa envoltória. Note que a curva é monotônica e
 suave --- e é justamente essa simplicidade que a torna um instrumento de validação útil.
-Ela não tem parâmetros ajustados aos dados, não conhece o 3W e não pode ter aprendido
+Seus coeficientes não foram ajustados ao 3W, e por isso ela não pode ter aprendido
 nenhum atalho do conjunto. Se o classificador concorda com ela, a concordância significa
 alguma coisa.
 
@@ -333,8 +341,8 @@ Falsos negativos    & $\bm{4{,}80\,\%}$  & $27{,}0\,\%$ (*) \\
 
 \begin{resultadochave}
 O classificador supera o critério analítico em treze pontos percentuais de acurácia. A
-diferença concentra-se nos falsos negativos: $4{,}8\,\%$ contra $27{,}0\,\%$ --- mais de
-cinco vezes menos.
+diferença concentra-se nos falsos negativos: $4{,}8\,\%$ contra $27{,}0\,\%$ --- menos
+de um quinto.
 \end{resultadochave}
 
 \begin{destaque}[De onde vem o $27{,}0\,\%$]
@@ -357,20 +365,29 @@ $23{,}4\,\%$. É um valor calculado, a ser confirmado quando o experimento for r
 
 \subsection{Interpretando a diferença}
 
-Por que o modelo físico perde? Não por estar errado. A correlação de Motiee descreve
-corretamente a \emph{condição termodinâmica de formação} de hidrato. O que ela não
-descreve é a \emph{cinética}: a formação leva tempo, depende da presença de água livre,
-de nucleação, de histórico de escoamento e de eventual injeção de inibidor.
+Por que o modelo físico perde? A correlação de Motiee descreve a \emph{condição
+termodinâmica de formação} de hidrato: em que pressões e temperaturas ele é possível. O que
+ela não descreve é a \emph{cinética}. A formação leva tempo e depende da presença de água
+livre, de nucleação e do histórico de escoamento; a injeção de inibidor, que desloca a
+envoltória, também fica de fora. Por isso, um trecho pode estar dentro da envoltória por
+horas sem formar hidrato. Isso explica alarmes falsos do critério, e neles os dois métodos
+quase empatam.
 
-Um trecho pode estar dentro da envoltória por horas sem formar hidrato; outro pode formar
-com margem aparentemente confortável, se houver acúmulo de água. O modelo analítico
-responde ``é termodinamicamente possível?''; o classificador aprende a responder ``está
-acontecendo?''.
+A diferença está nos falsos negativos: casos rotulados como hidrato em que o critério não
+acusa a condição de formação. A cinética não explica esses casos, porque hidrato não se forma
+fora da zona de estabilidade, haja ou não acúmulo de água. As causas a investigar são outras.
+A pressão e a temperatura são medidas no sensor, que pode estar longe do ponto mais frio da
+linha, onde o hidrato se forma. A densidade relativa do gás usada na conta pode não ser a
+real. A própria correlação tem erro. E o rótulo pode cobrir o período de bloqueio, depois da
+formação.
+
+O modelo analítico responde ``a formação é possível nas condições medidas?''; o classificador
+aprende a responder ``os sinais se parecem com os de um hidrato?''.
 
 \begin{destaque}[Complementaridade, não substituição]
-As taxas de falso positivo são quase idênticas --- $16{,}8\,\%$ e $18{,}6\,\%$ --- o que
-sugere que ambos os métodos são igualmente conservadores ao alertar. A diferença está
-inteiramente na detecção.
+As taxas de falso positivo são quase idênticas, $16{,}8\,\%$ e $18{,}6\,\%$: os
+dois alertam em falso com frequência parecida, em cerca de um a cada cinco ou seis casos sem
+hidrato. A diferença está quase toda na detecção.
 
 A arquitetura sensata não escolhe entre os dois. O modelo analítico fornece contexto
 físico interpretável --- a margem de $C_{\text{hid}}$ --- que o classificador não produz;
@@ -379,10 +396,10 @@ o classificador fornece a sensibilidade que o modelo não tem. O
 linguagem com conhecimento de domínio explícito.
 \end{destaque}
 
-Vale ainda notar que esta validação é possível apenas para o hidrato, porque apenas ele
-dispõe de um modelo físico fechado e bem estabelecido. Para golfadas, incrustação ou
-falha de ICV não há equivalente --- e essa é uma limitação da estratégia de validação,
-não do classificador.
+Vale ainda notar que esta validação foi feita apenas para o hidrato, que dispõe de uma
+correlação simples, fechada em pressão e temperatura. Para golfadas, incrustação ou
+falha de ICV não se usou aqui um modelo equivalente --- e essa é uma limitação da estratégia
+de validação, não do classificador.
 
 \subsection{A complementaridade na tela do operador}
 
@@ -399,10 +416,16 @@ Adaptado de \citet{Lopes2026PST}.}
 
 A \cref{fig:closed-painel} materializa a recomendação da seção anterior. A decisão de
 projeto --- exibir os dois riscos separadamente, em vez de combiná-los em um índice
-único --- é deliberada. Um risco analítico de $19{,}71\,\%$ com risco aprendido nulo
-comunica ao operador algo específico e acionável: \emph{as condições termodinâmicas se
+único --- é deliberada. No instante da figura, os dois
+concordam: o ponto de operação, perto de \SI{125}{\celsius}, está cerca de cem graus à direita
+da curva, o medidor analítico está baixo e o risco aprendido é nulo. O valor de
+$19{,}71\,\%$ é compatível com o complemento do índice da \cref{eq:chid},
+$100 - C_{\text{hid}}$, que cresce à medida que a margem diminui.
+
+A separação ganha valor quando os dois discordam. Um medidor analítico alto com risco
+aprendido nulo comunicaria algo específico e acionável: \emph{as condições termodinâmicas se
 aproximam da envoltória, mas ainda não há assinatura de formação}. Um índice combinado
-de, digamos, $10\,\%$ destruiria essa informação.
+destruiria essa informação.
 
 \begin{destaque}[Fundir indicadores é perder informação]
 A tentação de reduzir múltiplos indicadores a um número único é forte, e quase sempre
@@ -417,7 +440,8 @@ O argumento recorrente contra ensembles é o custo. Convém quantificá-lo.
 
 \begin{table}[htbp]
 \centering
-\caption{Custo computacional por inferência, para janela de \SI{900}{\second}.}
+\caption{Custo computacional por inferência, para janela de \SI{900}{\second}. Os valores do
+ensemble correspondem a nove vezes os de um classificador, isto é, à execução em sequência.}
 \label{tab:closed-custo}
 \begin{tabular}{lcc}
 \toprule
@@ -434,7 +458,7 @@ O ensemble completo ocupa cerca de \SI{21}{\mega\byte} e responde em cerca de
 \SI{405}{\milli\second} para uma janela de \SI{900}{\second}.
 \end{resultadochave}
 
-A inferência é mais de três ordens de grandeza menor que a janela avaliada. Cabe em um computador industrial
+A inferência leva menos de um milésimo da duração da janela avaliada. Cabe em um computador industrial
 embarcado, e o custo de multiplicar por nove --- que parecia uma objeção séria no
 \cref{cap:binarios} --- não é limitante no hardware e na frequência avaliados.
 
@@ -452,8 +476,13 @@ ser medidos na implantação.
 
 \item \textbf{Uma única classe escondida, com poucas instâncias.} O experimento foi feito
 removendo a classe 8, que tem poucas instâncias reais no 3W.
-Não se sabe se $89\,\%$ se sustentaria com outra classe --- e a comparação com os
-$52\,\%$ da ICV no \cref{cap:mundoaberto} sugere fortemente que não.
+Não se sabe se $89\,\%$ se sustentaria com outra classe, e os números do
+\cref{cap:mahalanobis} mostram que a taxa varia muito com a classe e com o protocolo.
+
+\item \textbf{Rejeição errada não medida.} O experimento não traz a fração de casos das seis
+classes conhecidas, nem da operação normal, que também ficariam com todos os escores abaixo
+do limiar. Um limiar mais alto aumenta os $89\,\%$ e rejeita mais do que o sistema já
+conhece; o par das duas taxas é que descreve a capacidade de rejeição.
 
 \item \textbf{Detecção sem localização.} O sistema classifica a janela inteira. Não diz
 onde, dentro dela, o evento começa. É a lacuna que o \cref{cap:segmentacao} preenche.
@@ -465,16 +494,17 @@ mais frágil da cadeia.
 \item \textbf{Rejeição sem explicação.} O sistema diz ``desconhecido'' sem dizer por quê.
 É a \cref{parte:explicabilidade}.
 
-\item \textbf{Validação física restrita ao hidrato.} As demais classes não dispõem de
-modelo independente contra o qual comparar.
+\item \textbf{Validação física restrita ao hidrato.} As demais classes não foram
+comparadas com um modelo independente.
 
 \end{enumerate}
 
 \resumocapitulo{%
-O experimento decisivo do princípio de mundo aberto consiste em treinar o ensemble sobre
+O experimento central do princípio de mundo aberto consiste em treinar o ensemble sobre
 seis classes, esconder completamente a classe 8 --- hidrato na produção --- e verificar
 se suas instâncias são reconhecidas como desconhecidas: $89\,\%$ delas são, contra
-$0\,\%$ que um classificador multiclasse obteria por construção. A varredura do
+$0\,\%$ de um classificador multiclasse sem limiar de rejeição. O experimento não mede quantos
+casos das classes conhecidas seriam rejeitados junto. A varredura do
 comprimento de janela, de \SI{150}{\second} a \SI{7500}{\second}, mostra ganho modesto e
 não monótono ($0{,}866$ a $0{,}966$) e revela que reduzir a janela de quinze para dois
 minutos e meio de histórico custa $3{,}6$ pontos percentuais; o atraso operacional ainda
@@ -482,10 +512,10 @@ depende do passo e do alinhamento. No ambiente avaliado, a inferência não é o
 A validação contra a correlação
 termodinâmica de Motiee dá ao classificador $90{,}02\,\%$ de acurácia contra $76{,}60\,\%$
 do critério analítico, com falsos negativos de $4{,}8\,\%$ contra $27{,}0\,\%$: o modelo
-físico descreve a condição de formação, o classificador aprende a ocorrência. O custo do
-ensemble --- \SI{21}{\mega\byte} e \SI{405}{\milli\second} --- é três ordens de grandeza
-menor que a escala de tempo assumida para o processo e não foi limitante no ambiente
-avaliado.}
+físico diz se a formação é possível nas condições medidas, e o classificador aprende a
+assinatura nos sinais. O ensemble ocupa \SI{21}{\mega\byte} e responde em
+\SI{405}{\milli\second}, menos de um milésimo da janela de
+\SI{900}{\second}, e não foi limitante no ambiente avaliado.}
 
 \begin{exercicios}
 \item Repita o experimento da classe escondida para cada uma das nove classes,
