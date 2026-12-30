@@ -309,7 +309,8 @@ oferece e que um classificador, por si só, não comunica.
 \begin{table}[htbp]
 \centering
 \caption{Classificador binário de hidrato \emph{versus} critério analítico baseado na
-correlação de Motiee.}
+correlação de Motiee. O valor marcado com (*) foi calculado a partir dos demais, como
+explica o texto.}
 \label{tab:closed-analitico}
 \begin{tabular}{lcc}
 \toprule
@@ -317,16 +318,34 @@ correlação de Motiee.}
 \midrule
 Acurácia            & $\bm{90{,}02\,\%}$ & $76{,}60\,\%$ \\
 Falsos positivos    & $16{,}80\,\%$      & $18{,}61\,\%$ \\
-Falsos negativos    & $\bm{4{,}80\,\%}$  & $20{,}10\,\%$ \\
+Falsos negativos    & $\bm{4{,}80\,\%}$  & $27{,}0\,\%$ (*) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{resultadochave}
 O classificador supera o critério analítico em treze pontos percentuais de acurácia. A
-diferença concentra-se nos falsos negativos: $4{,}8\,\%$ contra $20{,}1\,\%$ --- uma
-redução de quatro vezes.
+diferença concentra-se nos falsos negativos: $4{,}8\,\%$ contra $27{,}0\,\%$ --- mais de
+cinco vezes menos.
 \end{resultadochave}
+
+\begin{destaque}[De onde vem o $27{,}0\,\%$]
+A acurácia é a média ponderada de $1-\text{FN}$ e $1-\text{FP}$, com peso $\pi$ igual à
+proporção de exemplos com hidrato:
+\[
+  \text{ACC} = \pi\,(1-\text{FN}) + (1-\pi)\,(1-\text{FP}).
+\]
+As versões 1.0 e 1.1 deste livro traziam $20{,}10\,\%$ de falsos negativos para o critério
+analítico. Com $18{,}61\,\%$ de falsos positivos, isso obrigaria a acurácia a ficar entre
+$79{,}9\,\%$ e $81{,}4\,\%$, e não em $76{,}60\,\%$.
+
+Mantidas a acurácia e a taxa de falsos positivos, a taxa correta sai da mesma equação. Na
+coluna do classificador, $90{,}02\,\%$, $16{,}80\,\%$ e $4{,}80\,\%$ dão
+$\pi \approx 0{,}568$. Com esse $\pi$, o critério analítico tem
+$\text{FN} \approx 27{,}0\,\%$. A conta supõe que os dois métodos foram avaliados sobre o
+mesmo conjunto; sem essa hipótese, o que se pode afirmar é que a taxa é maior que
+$23{,}4\,\%$. É um valor calculado, a ser confirmado quando o experimento for refeito.
+\end{destaque}
 
 \subsection{Interpretando a diferença}
 
@@ -453,7 +472,7 @@ minutos e meio de histórico custa $3{,}6$ pontos percentuais; o atraso operacio
 depende do passo e do alinhamento. No ambiente avaliado, a inferência não é o gargalo.
 A validação contra a correlação
 termodinâmica de Motiee dá ao classificador $90{,}02\,\%$ de acurácia contra $76{,}60\,\%$
-do critério analítico, com falsos negativos de $4{,}8\,\%$ contra $20{,}1\,\%$: o modelo
+do critério analítico, com falsos negativos de $4{,}8\,\%$ contra $27{,}0\,\%$: o modelo
 físico descreve a condição de formação, o classificador aprende a ocorrência. O custo do
 ensemble --- \SI{21}{\mega\byte} e \SI{405}{\milli\second} --- é três ordens de grandeza
 menor que a escala de tempo assumida para o processo e não foi limitante no ambiente
@@ -479,7 +498,8 @@ avaliado.}
 \item \textbf{Projeto de reprodução.} Com acesso às instâncias e às variáveis físicas
       necessárias, implemente a \cref{eq:motiee} e a \cref{eq:chid} para as classes 8 e
       9 do 3W e busque reproduzir a \cref{tab:closed-analitico}. Registre protocolo e
-      divergências. Em seguida, examine os casos em que o critério analítico erra e o
+      divergências, e confira se a acurácia obtida fica entre $1-\text{FP}$ e
+      $1-\text{FN}$. Em seguida, examine os casos em que o critério analítico erra e o
       classificador acerta: há padrão?
 
 \item O modelo analítico e o classificador têm taxas de falso positivo semelhantes mas
