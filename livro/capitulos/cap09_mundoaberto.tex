@@ -26,7 +26,9 @@ evento inédito recebe o mesmo rótulo --- \texttt{desconhecido} --- então, ap�
 meses de operação, o sistema terá acumulado milhares de janelas rejeitadas em um único
 balde indistinto, sem qualquer estrutura.
 
-O problema tem nome: \emph{rejeitar não é aprender}. Este capítulo fecha o ciclo.
+O problema tem nome: \emph{rejeitar não é aprender}. Este capítulo fecha o ciclo. A rejeição
+de que ele parte é medida com uma classe escondida no \cref{cap:closedworld}; quem preferir
+ver essa evidência antes pode ler aquele capítulo primeiro.
 
 \begin{definicao}{Aprendizado de mundo aberto}
 Processo iterativo em que um sistema (i) reconhece o que sabe, (ii) rejeita o que não
@@ -37,6 +39,9 @@ classes maior.
 
 A diferença em relação ao aprendizado incremental clássico é que aqui \emph{as classes
 novas não são fornecidas por um professor}: elas emergem dos dados.
+
+Na implementação deste capítulo, esses cinco passos tornam-se seis etapas, porque antes de
+reconhecer é preciso construir a representação em que tudo o mais opera.
 
 \section{As seis etapas}
 
@@ -65,7 +70,7 @@ descrição inicial que o especialista então valida ou corrige.
 
 \subsection{Arquitetura}
 
-O autoencoder recebe quatro sensores amostrados em duzentos passos de tempo:
+O autoencoder recebe duzentas amostras de quatro sensores: P-PDG, T-PDG, P-TPT e T-TPT.
 
 \begin{center}
 \small
@@ -83,9 +88,10 @@ Densa$(4 \times 200)$          & $(200, 4)$  & reconstrução \\
 \end{tabular}
 \end{center}
 
-A compressão é de $800$ para $16$ valores, um fator de $50$ --- bem menos agressiva que
-a do \cref{cap:dual}, porque aqui o latente não serve apenas para detectar desvio: ele
-precisa \emph{discriminar} entre classes.
+O latente resume $800$ valores em $16$, um fator de $50$. Como esses $16$ são calculados a
+partir das oito saídas da segunda LSTM, o ponto mais estreito tem $8$ valores, um fator de
+$100$. É uma compressão bem menos agressiva que a do \cref{cap:dual}, porque aqui o latente
+não serve apenas para detectar desvio: ele precisa \emph{discriminar} entre classes.
 
 \subsection{Por que não um VAE ou um DCN}
 
@@ -109,15 +115,15 @@ Autoencoder variacional (VAE) & $0{,}727$ \\
 \end{table}
 
 \begin{resultadochave}
-A diferença entre as três arquiteturas é de meio ponto percentual. O autoencoder mais
-simples é o melhor dos três, e a sofisticação adicional do VAE e do DCN não se converteu
-em desempenho.
+A diferença entre as três arquiteturas é de meio ponto percentual, pequena demais para
+ordená-las sem repetições do experimento. A sofisticação adicional do VAE e do DCN não se
+converteu em desempenho.
 \end{resultadochave}
 
 Esse é um resultado negativo, e ele foi mantido no livro deliberadamente. Duas
 interpretações são possíveis. A primeira: o gargalo do sistema não está na
-representação, mas em outro ponto da cadeia --- e as etapas seguintes mostrarão que ele
-está no agrupamento. A segunda: métodos que impõem estrutura ao latente (gaussianidade,
+escolha entre variantes de autoencoder, mas em outro ponto da cadeia, como o agrupamento das
+etapas seguintes. A segunda: métodos que impõem estrutura ao latente (gaussianidade,
 no VAE; agrupamento, no DCN) só ajudam quando essa estrutura corresponde à realidade dos
 dados, e séries multivariadas de poços não são obviamente gaussianas nem obviamente
 agrupáveis em esferas.
@@ -126,25 +132,26 @@ agrupáveis em esferas.
 \centering
 \includegraphics[width=\textwidth]{autoencoder_clustering.png}
 \caption{Projeção t-SNE do espaço latente do codificador. À esquerda, os pontos coloridos
-pelos rótulos originais do 3W; à direita, pelos agrupamentos obtidos com $K$-médias
-sobre a mesma representação. A correspondência entre as duas partições é parcial: alguns
+pelos rótulos originais do 3W; à direita, pelos agrupamentos obtidos com K-means
+sobre a mesma representação. Há oito grupos em cada painel, identificados na imagem como
+\emph{Cluster} 0 a 7, e as cores não se correspondem de um para o outro. A correspondência entre as duas partições é parcial: alguns
 rótulos ocupam regiões bem definidas, outros se dispersam por vários agrupamentos.
 Adaptado de \citet{Lopes2025EAAI}.}
 \label{fig:aberto-agrupamento-latente}
 \end{figure}
 
-A \cref{fig:aberto-agrupamento-latente} antecipa esse diagnóstico. Se a representação
-fosse o gargalo, o painel da direita seria uma versão embaralhada do da esquerda. Não é:
-a estrutura existe, e o agrupamento a recupera em boa parte. O que falha é a
-\emph{fronteira} entre classes vizinhas --- e nenhuma variante de autoencoder resolve
-isso, porque todas otimizam reconstrução, e reconstrução não distingue vizinhos.
+A \cref{fig:aberto-agrupamento-latente} ilustra o problema. O agrupamento recupera parte da
+estrutura dos rótulos, e o que falha é sobretudo a \emph{fronteira} entre classes vizinhas.
+Nenhuma das três variantes usa os rótulos para separar essas classes: todas partem da
+reconstrução, e reconstruir bem não exige distinguir vizinhos.
 
 \begin{destaque}[A releitura pelo \cref{cap:mahalanobis}]
 Há uma terceira interpretação, que só ficará disponível quando a evolução narrada na
 \cref{parte:evolucao} for apresentada: talvez o problema não seja \emph{qual}
 autoencoder, mas o fato de usar um autoencoder. O \cref{cap:mahalanobis} mostrará que o
 espaço latente extraído da penúltima camada de um classificador multiclasse é
-substancialmente melhor --- silhueta de $0{,}2299$ contra $-0{,}0149$ do autoencoder.
+substancialmente melhor --- silhueta de $0{,}2299$ contra $-0{,}0149$ do autoencoder
+treinado naquele capítulo, que é maior que o daqui.
 A razão é intuitiva em retrospecto: um autoencoder é treinado para \emph{reconstruir},
 não para \emph{separar}.
 \end{destaque}
@@ -192,6 +199,18 @@ com rejeição quando $\max_i S_i < \tau$, $\tau = 0{,}65$.
 Os pesos foram ajustados por classe, no conjunto de validação
 (\cref{tab:aberto-pesos}).
 
+\begin{exemplo}{Quando a OCSVM veta o classificador}
+Tome uma janela para a qual o classificador binário da classe 5 responde
+$s_5^{(b)} = 0{,}90$, mas a OCSVM da mesma classe, que mede se a janela cai na região
+ocupada pelos exemplos de treinamento, responde $s_5^{(o)} = 0{,}20$, supondo os dois escores
+na escala de zero a um. Com os pesos da \cref{tab:aberto-pesos},
+$S_5 = 0{,}58 \times 0{,}90 + 0{,}42 \times 0{,}20 = 0{,}606$. Se nenhuma outra classe
+fizer melhor, $\max_i S_i < 0{,}65$ e a janela é rejeitada, embora o classificador
+binário, sozinho, a reivindicasse com folga. Para que ela fosse aceita com esse escore
+binário, a OCSVM precisaria responder pelo menos $0{,}31$. O classificador diz com o que a
+janela se parece; a OCSVM diz se ela está onde os exemplos daquela classe costumam estar.
+\end{exemplo}
+
 \begin{table}[htbp]
 \centering
 \caption{Pesos do voto ponderado por classe. $w^{(b)}$ é o peso do classificador
@@ -219,10 +238,11 @@ Nenhuma (rejeição)            & $0{,}26$ & $\bm{0{,}74}$ \\
 
 \begin{destaque}[A linha mais informativa da tabela]
 É a última. Para decidir que uma janela \emph{não pertence a nenhuma classe conhecida}, o
-peso ótimo da OCSVM é $0{,}74$ --- quase três vezes o do classificador binário. Para
-todas as outras decisões, a proporção se inverte.
+peso ótimo da OCSVM é $0{,}74$ --- quase três vezes o do classificador binário. Nas nove
+decisões de reconhecimento é o classificador que pesa mais, ainda que por pouco nas classes
+2, 4, 8 e 9.
 
-A interpretação é direta e generaliza para além deste sistema: \textbf{classificadores
+O resultado é compatível com uma ideia que vai além deste sistema: \textbf{classificadores
 discriminativos são bons para dizer o que algo é; modelos de suporte, treinados apenas
 sobre dados de uma classe, são bons para dizer o que algo não é}. Cada família de método
 tem o seu papel, e tentar que uma delas cumpra os dois é o erro que o
@@ -259,17 +279,18 @@ padrão entre execuções, por amostra e por instância.}
 \end{tabular}
 \end{table}
 
-Três observações.
+Duas observações e uma advertência.
 
-A classe 4 permanece a pior, com $0{,}69$ --- \emph{exatamente} o mesmo valor obtido no
-\cref{cap:binarios} sobre o espaço bruto. Mudar a representação não mudou nada, o que
-reforça o diagnóstico de que o problema está no rótulo.
+A classe 4 permanece a pior por amostra, com $0{,}69$ no experimento consolidado, o mesmo
+valor do \cref{cap:binarios} sobre o espaço bruto, e $0{,}64$ na média das execuções. Mudar a
+representação não a melhorou, o que é compatível com um problema de rótulo.
 
 A classe 6 exibe a patologia mais interessante da tabela: acurácia por amostra de
 $0{,}75 \pm 0{,}13$, mas acurácia por instância de $0{,}34 \pm 0{,}42$. Um desvio padrão
-de $0{,}42$ sobre uma média de $0{,}34$ significa que o classificador acerta a instância
-inteira ou erra a instância inteira, sem meio-termo, dependendo da execução. É um
-classificador instável, e a métrica por amostra o esconde.
+de $0{,}42$ sobre uma média de $0{,}34$ está perto do máximo possível para essa média,
+$0{,}47$, que só ocorre quando cada execução acerta tudo ou erra tudo. É um classificador
+instável, e a métrica por amostra o esconde. Note o contraste com o \cref{cap:binarios}, em
+que a classe 6 era aquela em que o ensemble mais superava o multiclasse.
 
 \begin{destaque}[Por que reportar os dois níveis]
 Sete das nove classes atingem acurácia por instância de $0{,}94$ ou mais, contra
@@ -294,9 +315,10 @@ dados são de poços reais.
 \caption{Distribuição dos escores dos nove classificadores binários quando apresentados
 a janelas da anomalia de ICV --- uma classe que nenhum deles conhece. Seis dos nove
 (1, 3, 4, 6, 8 e 9) produzem escore identicamente nulo. O classificador da classe 2
-concentra-se em torno de $0{,}5$, sem decidir. Os classificadores das classes 5 e
-7 distribuem massa acima do limiar. A linha tracejada indica o limiar de decisão.
-Adaptado de \citet{Lopes2025EAAI}.}
+concentra-se em torno de $0{,}5$, sem decidir. O da classe 5 divide-se entre os dois
+extremos, e o da classe 7 concentra-se perto de zero, com uma pequena massa perto de $1$. A
+linha tracejada marca $0{,}5$ para o escore de cada classificador, e não o $\tau = 0{,}65$ do
+voto ponderado. Adaptado de \citet{Lopes2025EAAI}.}
 \label{fig:aberto-icv-classificadores}
 \end{figure}
 
@@ -305,14 +327,15 @@ porque mostra simultaneamente o sucesso e o limite da rejeição.
 
 O sucesso: seis dos nove classificadores respondem \emph{zero absoluto}. Não é
 incerteza --- é recusa. O comportamento é exatamente o que a formulação um-contra-todos
-do \cref{cap:binarios} prometia e que uma \ing{softmax} jamais poderia produzir, já que
-os escores somariam um por construção.
+do \cref{cap:binarios} prometia: quando os outros três também ficam abaixo do limiar, todos
+os escores são baixos ao mesmo tempo, o que uma \ing{softmax}, cujos escores somam um, jamais
+poderia produzir.
 
 O limite: os classificadores das classes 5 e 7 --- perda de produtividade e incrustação
---- atribuem probabilidade alta a parte das janelas. E a explicação, novamente, é
-física, não algorítmica: uma ICV com falha \emph{de fato} restringe fluxo e \emph{de
-fato} reduz produtividade. A assinatura sintomática é compartilhada. O classificador não
-está errado no que observa; o rótulo é que não distingue causa de efeito.
+--- atribuem probabilidade alta a parte das janelas. Uma explicação plausível, novamente, é
+física, não algorítmica: uma ICV com falha pode restringir o fluxo e reduzir a produtividade,
+e então a assinatura é compartilhada. Nesse caso o classificador não está errado no que
+observa; o rótulo é que não distingue causa de efeito.
 
 \begin{resultadochave}
 Do total de janelas de ICV, $\bm{48\,\%}$ foram atribuídas a alguma classe conhecida ---
@@ -399,21 +422,21 @@ dados, e retêm-se as amostras em que os dois concordam.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{latent_space_with_ICV_corrected.png}
-\caption{Projeção t-SNE do espaço latente. Cada cor corresponde a um agrupamento
-identificado pelo K-means sobre as classes conhecidas; os círculos vermelhos são as
-janelas de ICV rejeitadas, e a região sombreada é o envoltório convexo que elas ocupam.
-Note que as janelas de ICV não formam um grupo compacto: elas se distribuem em subgrupos
-separados, no limite entre agrupamentos existentes. Adaptado de \citet{Lopes2025EAAI}.}
+\caption{Projeção t-SNE do espaço latente. Cada cor corresponde a uma classe do 3W; em
+preto, as janelas de ICV, com o contorno da região que elas ocupam.
+Note que as janelas de ICV não formam um único grupo: elas se distribuem em subgrupos
+compactos e separados, alguns encostados em pontos das classes 2 e 9. Adaptado de
+\citet{Lopes2025EAAI}.}
 \label{fig:aberto-latente}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{meanshift_with_ICV_corrected.png}
-\caption{Agrupamento das janelas de ICV rejeitadas por MeanShift, projetado por t-SNE.
-O algoritmo identifica dois grupos e marca como ruído as amostras que não pertencem a
-nenhum deles --- comportamento desejável, já que a rejeição inevitavelmente arrasta
-janelas de transição. Adaptado de \citet{Lopes2025EAAI}.}
+\caption{Agrupamento das janelas de ICV por MeanShift, projetado por t-SNE. O halo indica se
+a janela foi rotulada corretamente (azul) ou incorretamente (vermelho). O algoritmo
+identifica dois grupos, que acompanham de perto essa divisão, e deixa como ruído as amostras
+que não pertencem a nenhum deles. Adaptado de \citet{Lopes2025EAAI}.}
 \label{fig:aberto-meanshift}
 \end{figure}
 
@@ -422,22 +445,24 @@ janelas de transição. Adaptado de \citet{Lopes2025EAAI}.}
 \includegraphics[width=0.85\textwidth]{dbscan_with_ICV_corrected.png}
 \caption{Agrupamento das mesmas janelas por DBSCAN. O algoritmo não exige que se declare
 o número de grupos, mas transfere a dificuldade para os parâmetros $\varepsilon$ e
-$\mathit{minPts}$: com a densidade heterogênea do espaço latente, ele ou funde os
-subgrupos ou classifica a maior parte das amostras como ruído. Adaptado de
+$\mathit{minPts}$. Aqui ele encontra dois grupos nas mesmas regiões que o MeanShift, porém
+menores, e deixa mais amostras como ruído. Os rótulos 1 e 2 estão trocados em relação à figura
+anterior. Adaptado de
 \citet{Lopes2025EAAI}.}
 \label{fig:aberto-dbscan}
 \end{figure}
 
-A comparação entre as \cref{fig:aberto-latente,fig:aberto-meanshift} explica por que a
-interseção é necessária. Os dois algoritmos partem de premissas diferentes --- o K-means
+As \cref{fig:aberto-latente,fig:aberto-meanshift} mostram o material a agrupar e o que o
+MeanShift faz com ele. A interseção se justifica porque
+os dois algoritmos partem de premissas diferentes --- o K-means
 supõe grupos esféricos de tamanho comparável; o MeanShift, modos de densidade --- e a
 concordância entre eles é um indício de estrutura genuína, não de artefato do método.
-A \cref{fig:aberto-dbscan} mostra o terceiro candidato descartado: o DBSCAN é o método
-teoricamente mais adequado a grupos de forma arbitrária, mas neste espaço latente sua
-sensibilidade a $\varepsilon$ o torna instável demais para uso automático.
+A \cref{fig:aberto-dbscan} mostra o terceiro candidato, que ficou fora do ciclo: o DBSCAN é o
+método teoricamente mais adequado a grupos de forma arbitrária, mas depende da escolha de
+$\varepsilon$ e $\mathit{minPts}$, o que dificulta o uso automático.
 
 \begin{destaque}[Uma advertência sobre o t-SNE]
-As \cref{fig:aberto-latente,fig:aberto-meanshift} são projeções t-SNE, e o
+As \cref{fig:aberto-latente,fig:aberto-meanshift,fig:aberto-dbscan} são projeções t-SNE, e o
 \cref{cap:novidades} advertiu: distâncias no t-SNE não são distâncias no latente, e o
 algoritmo produz agrupamentos visualmente convincentes mesmo em ruído puro. Estas
 figuras servem para \emph{ilustrar}, nunca para \emph{provar}. A evidência quantitativa
@@ -461,15 +486,17 @@ com $k$ determinado pela razão $R = \mu / \sigma$ da distribuição de distânc
   \label{eq:aberto-kadaptativo}
 \end{equation}
 
-A lógica é a seguinte. $R$ alto indica grupo compacto e homogêneo, e nesse caso pode-se
-ser tolerante ($k = 2$). $R$ baixo indica grupo disperso, provavelmente contaminado, e
-exige rigor ($k = 0$, ou seja, retém-se apenas o que está abaixo da distância média).
-Entre os dois extremos, interpola-se linearmente.
+A lógica é a seguinte. $R$ alto indica grupo homogêneo, com distâncias ao centroide
+parecidas entre si, e nesse caso pode-se ser tolerante ($k = 2$). $R$ baixo indica distâncias
+muito dispersas, provável sinal de contaminação, e exige rigor ($k = 0$, ou seja, retém-se
+apenas o que não passa da distância média). Entre $R = 2$ e $R = 4$, $k$ cresce linearmente de
+$1$ a $2$; em $R = 2$ há um salto de $0$ para $1$.
 
-Uma salvaguarda final: se o critério eliminar mais de um terço do grupo, ele é
-descartado e mantêm-se os dois terços mais próximos do centroide. Sem essa proteção, um
-grupo mal formado poderia ser reduzido a um punhado de amostras e ainda assim promovido
-a classe.
+Uma salvaguarda final: se o limiar eliminar mais de um terço das amostras do grupo,
+abandona-se o limiar e mantêm-se os dois terços mais próximos do centroide. Sem essa
+proteção, um grupo mal formado poderia ser reduzido a um punhado de amostras e ainda assim
+promovido a classe. No ramo $k = 0$ ela atua com frequência: se as distâncias são
+aproximadamente simétricas em torno da média, o limiar cortaria cerca de metade do grupo.
 
 \subsection{Validação}
 
@@ -479,9 +506,9 @@ se apresentar coesão e separação adequadas segundo os três.
 
 \subsection{O que o agrupamento acerta, quando acerta}
 
-A acurácia agregada esconde uma variabilidade grande entre combinações de classes
-desconhecidas. Vale examinar um caso favorável para saber o que o método produz quando
-as condições lhe são proprícias.
+A acurácia agregada do agrupamento, apresentada ao final desta seção, resume combinações
+muito diferentes de classes desconhecidas. Vale examinar um caso favorável para saber o que
+o método produz quando as condições lhe são propícias.
 
 \begin{figure}[htbp]
 \centering
@@ -494,9 +521,10 @@ as condições lhe são proprícias.
   \includegraphics[width=\textwidth]{best_clustering.png}
 \end{minipage}
 \caption{Ocultando as classes 3, 6 e 8 e tratando-as como desconhecidas. À esquerda, a
-distribuição original dos dados, colorida pelos rótulos verdadeiros; à direita, os três
-agrupamentos recuperados por $K$-médias sem acesso a esses rótulos. Adaptado de
-\citet{Lopes2025EAAI}.}
+distribuição original dos dados, colorida pelos rótulos verdadeiros (na imagem,
+\emph{Cluster} 0, 1 e 2); à direita, os três agrupamentos recuperados por K-means sem acesso
+a esses rótulos. As cores não se correspondem entre os painéis: a comparação deve ser feita
+pela forma das regiões. Adaptado de \citet{Lopes2025EAAI}.}
 \label{fig:aberto-melhor-caso}
 \end{figure}
 
@@ -509,7 +537,7 @@ foi estimado corretamente.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth]{confusion_matrix_kmeans.png}
-\caption{Matriz de confusão normalizada do agrupamento por $K$-médias, agregada sobre as
+\caption{Matriz de confusão normalizada do agrupamento por K-means, agregada sobre as
 $\binom{9}{3} = 84$ combinações possíveis de três classes ocultas. A diagonal domina,
 mas os erros não estão distribuídos de modo uniforme. Adaptado de
 \citet{Lopes2025EAAI}.}
@@ -519,10 +547,15 @@ mas os erros não estão distribuídos de modo uniforme. Adaptado de
 Um caso favorável, contudo, não é evidência. Por isso o experimento foi repetido para
 \emph{todas} as $84$ combinações de três classes escolhidas entre nove, e a
 \cref{fig:aberto-matriz-kmeans} agrega o resultado. A leitura importante não é a
-diagonal, e sim o padrão fora dela: os erros concentram-se nos mesmos pares que já
-haviam aparecido na \cref{fig:aberto-latente} e na rejeição da anomalia de ICV. Não é
-ruído do algoritmo --- é sobreposição real de assinatura entre classes vizinhas, e nenhum
-método de agrupamento a desfaz sozinho.
+diagonal, e sim o padrão fora dela: os erros concentram-se em poucos pares. Da classe 1,
+$26\,\%$ vão para o grupo da 4; da classe 2, $14\,\%$ vão para o da 7 e outros $14\,\%$ para o
+da 8; da 4, $13\,\%$ vão para o da 9; e da 7, $13\,\%$ para o da 6. Um padrão assim sugere
+sobreposição de assinatura entre essas classes no latente, e não ruído do algoritmo.
+
+\begin{resultadochave}
+Sobre o conjunto de janelas rejeitadas, o ciclo de agrupamento e refinamento atinge
+acurácia de $\bm{80{,}8\,\%}$ no nível de amostra na atribuição a grupos coerentes.
+\end{resultadochave}
 
 \section{Etapa 6: classes virtuais}
 
@@ -534,7 +567,7 @@ especialista.
 
 A promoção a classe virtual é a etapa que fecha o ciclo, e ela é barata precisamente por
 causa da propriedade de extensibilidade incremental estabelecida no \cref{cap:binarios}:
-treina-se um novo classificador binário, e nenhum dos existentes é tocado.
+treina-se um novo classificador binário, sem refazer o sistema inteiro.
 
 \begin{figure}[htbp]
 \centering
@@ -543,32 +576,32 @@ treina-se um novo classificador binário, e nenhum dos existentes é tocado.
 classificadores. O décimo foi treinado exclusivamente sobre as janelas antes rejeitadas
 e reivindica a maior parte delas com escore próximo de $1$; o classificador da
 classe 2 deixa de se concentrar perto do limiar, e o da classe 7 deixa de reivindicar
-janelas. Resta uma pequena massa acima do limiar nos classificadores das classes 2, 3
+janelas. Resta uma pequena massa acima do limiar nos classificadores das classes 2, 3, 5
 e 8. Adaptado de \citet{Lopes2025EAAI}.}
 \label{fig:aberto-dez-classes}
 \end{figure}
 
 A \cref{fig:aberto-dez-classes} é o fecho experimental do ciclo, e deve ser lida em par
-com a \cref{fig:aberto-icv-classificadores}. São os mesmos dados de ICV apresentados ao
-mesmo conjunto de classificadores, com uma única diferença: um décimo classificador foi
-acrescentado, treinado apenas com o material que o próprio sistema havia separado como
+com a \cref{fig:aberto-icv-classificadores}. O problema é o mesmo, agora com um décimo
+classificador, treinado apenas com o material que o próprio sistema havia separado como
 desconhecido. O que era detecção dispersa entre classes erradas torna-se uma
-reivindicação concentrada no décimo classificador. A figura não mostra, porém, o
-desempenho dos nove classificadores anteriores nas suas próprias classes; para afirmar
-que a nova classe não custou desempenho, seria preciso reavaliá-los.
+reivindicação concentrada no décimo classificador.
+
+A leitura tem três limites. As curvas dos outros nove também mudam de uma figura para a
+outra: a classe 5 quase deixa de reivindicar janelas, e as classes 3 e 8, antes nulas, passam
+a ter alguma massa acima de $0{,}5$. A comparação, portanto, não isola o efeito do décimo
+classificador. Como ele foi treinado com janelas dessa mesma anomalia, o escore próximo de $1$
+ilustra o mecanismo e não mede generalização. E a figura não mostra o desempenho dos nove
+anteriores nas suas próprias classes; para afirmar que a nova classe não custou desempenho,
+seria preciso reavaliá-los.
 
 \begin{destaque}[O que esta figura não prova]
-O décimo classificador aprendeu a reconhecer a falha de ICV, mas ninguém lhe disse que
-aquilo \emph{era} uma falha de ICV. Para o sistema, a classe continua anônima: um
-agrupamento coerente, reprodutível e agora reconhecível, sem nome nem causa.
+O décimo classificador aprendeu a reconhecer as janelas de falha de ICV, mas ninguém lhe
+disse que aquilo \emph{era} uma falha de ICV. Para o sistema, a classe continua anônima: um
+agrupamento coerente e agora reconhecível, sem nome nem causa.
 
 Nomear é outro problema, e é exatamente onde começa a \cref{parte:explicabilidade}.
 \end{destaque}
-
-\begin{resultadochave}
-Sobre o conjunto de janelas rejeitadas, o ciclo de agrupamento e refinamento atinge
-acurácia de $\bm{80{,}8\,\%}$ no nível de amostra na atribuição a grupos coerentes.
-\end{resultadochave}
 
 \section{Balanço}
 
@@ -578,21 +611,22 @@ clareza.
 \textbf{O que funciona.} A rejeição não é uma promessa teórica: $52\,\%$ de uma anomalia
 genuinamente inédita foram identificados como tal, com seis de nove classificadores
 respondendo zero absoluto. O agrupamento subsequente organiza esse material com
-$80{,}8\,\%$ de acurácia. A estimativa automática de $K$ dispensa arbítrio. E o
-mecanismo de classes virtuais permite crescimento do repertório sem retreinamento
-global.
+$80{,}8\,\%$ de acurácia. O número de grupos é estimado sem inspeção visual, com as ressalvas
+da \cref{tab:aberto-rf}. E o mecanismo de classes virtuais permite que o repertório cresça
+uma classe por vez.
 
-\textbf{O que não funciona.} Quase metade das janelas de ICV foi absorvida pelas classes
-sintomáticas 5 e 7. A escolha da representação --- autoencoder, VAE ou DCN --- pouco
-mudou o resultado neste protocolo, o que sugere que o gargalo está em outro lugar. As classes 4 e 5 falham
-sistematicamente. E, sobretudo, \textbf{as classes virtuais não têm nome}: o sistema
+\textbf{O que não funciona.} Quase metade das janelas de ICV foi absorvida por classes
+conhecidas, sobretudo a 5 e a 7. A escolha entre autoencoder, VAE e DCN pouco mudou o
+resultado neste protocolo: nenhuma das três representações resolve o problema. A classe 4
+segue a pior por amostra, e a classe 6 é instável entre execuções. Todo o ciclo decide por
+janela inteira e não diz onde, dentro dela, o evento começa. E, sobretudo, \textbf{as classes virtuais não têm nome}: o sistema
 produz ``grupo 11'', não ``falha de ICV''.
 
 \begin{destaque}[As três portas que este capítulo abre]
-Cada uma dessas limitações define uma das partes seguintes do livro.
+Três dessas limitações apontam para o que vem a seguir no livro.
 
 A representação inadequada leva ao \cref{cap:mahalanobis}: o latente do classificador
-multiclasse supera o do autoencoder por uma margem que torna o resultado da
+multiclasse separa as classes melhor que o do autoencoder, o que torna o resultado da
 \cref{tab:aberto-arquiteturas} compreensível em retrospecto.
 
 A detecção grosseira, no nível de janela inteira, leva ao \cref{cap:segmentacao}: uma
@@ -608,20 +642,20 @@ recebe as estatísticas do segmento anômalo e produz uma descrição em linguag
 O ciclo de aprendizado de mundo aberto tem seis etapas: representação, reconhecimento,
 rejeição, agrupamento, refinamento e incorporação. A representação é um autoencoder LSTM
 que comprime $200 \times 4$ valores em dezesseis dimensões; alternativas variacionais e
-de \ing{clustering} profundo produzem desempenho estatisticamente indistinguível
-($0{,}730$, $0{,}727$ e $0{,}725$), o que indica que o gargalo está em outro lugar. A
-rejeição combina classificadores binários e OCSVM em um voto ponderado por classe, e o
+de \ing{clustering} profundo produzem desempenho quase igual
+($0{,}730$, $0{,}727$ e $0{,}725$), o que indica que a escolha entre essas variantes não é o
+gargalo. A rejeição combina classificadores binários e OCSVM em um voto ponderado por classe, e o
 peso ótimo da OCSVM na decisão de rejeitar é $0{,}74$ contra $0{,}26$ do classificador
---- evidência de que reconhecer e rejeitar são tarefas para famílias distintas de
+--- indício de que reconhecer e rejeitar são tarefas para famílias distintas de
 método. Sobre uma anomalia genuinamente inédita, a falha de ICV, seis dos nove
 classificadores produzem escore nulo e $52\,\%$ das janelas são corretamente rejeitadas;
-os $48\,\%$ restantes são absorvidos pelas classes sintomáticas 5 e 7. O agrupamento usa
+os $48\,\%$ restantes são absorvidos, na maioria, pelas classes 5 e 7. O agrupamento usa
 a interseção entre K-means e MeanShift, com $K$ estimado por uma floresta aleatória
-sobre oito índices. O artigo reporta $98{,}3\,\%$ de acurácia e MAE de $1{,}12$, valores
+sobre oito características. O artigo reporta $98{,}3\,\%$ de acurácia e MAE de $1{,}12$, valores
 preservados aqui com a ressalva de que suas definições conjuntas aguardam reconciliação
 a partir das predições por conjunto. O refinamento usa um limiar adaptativo
 $\mu + k\sigma$ com $k$ dependente da razão
-$R = \mu/\sigma$. A acurácia do ciclo de agrupamento é de $80{,}8\,\%$ no nível de
+$R = \mu/\sigma$. A acurácia do agrupamento com refinamento é de $80{,}8\,\%$ no nível de
 amostra. Os grupos validados tornam-se classes virtuais --- que ainda não têm nome.}
 
 \begin{exercicios}
@@ -667,7 +701,8 @@ amostra. Os grupos validados tornam-se classes virtuais --- que ainda não têm 
       completo do ciclo.
 \item \citet{Lopes2025EAAI} --- o artigo em que o ciclo foi publicado, origem das
       figuras deste capítulo.
-\item \citet{openworld1}, \citet{openworld2} e \citet{openworld3} --- os fundamentos do
+\item \citet{Bendale2015} --- a formulação do reconhecimento em mundo aberto.
+\item \citet{openworld1}, \citet{openworld2} e \citet{openworld3} --- revisões recentes do
       aprendizado de mundo aberto.
 \item \citet{Pimentel2014review} --- revisão abrangente de detecção de novidade.
 \item \citet{Breiman2001} --- florestas aleatórias, aqui usadas de forma incomum, como
