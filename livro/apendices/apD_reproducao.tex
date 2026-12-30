@@ -304,13 +304,13 @@ métodos \\
 \cref{cap:closedworld} & $89\,\%$ de rejeição da classe 8, sobre instâncias reais &
 Número de instâncias, limiar e intervalo de confiança \\
 \addlinespace
-\cref{cap:segmentacao} & Acurácia e IoU da U-Net vêm da mesma rodada; o $F_1$ é calculado a
+\cref{cap:segmentacao} & Acurácia e IoU da U-Net vêm da mesma avaliação; o $F_1$ é calculado a
 partir da IoU & Predições originais por poço, para medir o $F_1$ e registrar a agregação
 global \\
 \addlinespace
-\cref{cap:segmentacao} & O autoencoder foi avaliado sobre outras amostras e quase não
-reconheceu normais em sete poços & Avaliar os dois métodos nas mesmas amostras, com o limiar
-do autoencoder calibrado; pode ser feito no 3W, como resultado novo \\
+\cref{cap:segmentacao} & O autoencoder quase não reconheceu o normal em sete poços, e a
+unidade contada, janela ou amostra, não está registrada & Avaliar os dois métodos nas mesmas
+amostras e na mesma unidade, com o limiar do autoencoder calibrado; pode ser feito no 3W, como resultado novo \\
 \addlinespace
 \cref{cap:segmentacao} & A U-Net foi treinada uma vez, sem os dados avaliados nas tabelas & O
 desempenho em separado para poços sem nenhum trecho no treinamento \\
@@ -405,8 +405,8 @@ padrão entre poços, e não apenas a média agregada.
 \begin{destaque}[O item mais fácil de esquecer]
 Reportar a tabela completa por poço, e não só a média e o desvio padrão, foi o que permitiu
 conferir os números do \cref{cap:segmentacao}. A acurácia média de $0{,}500$ do autoencoder
-parecia o desempenho de uma moeda; poço a poço, ela mostra que em sete dos dez quase nenhuma
-amostra normal foi reconhecida.
+parecia o desempenho de uma moeda; poço a poço, ela mostra que em sete dos dez quase nada de
+normal foi reconhecido.
 
 Um sistema com desvio alto entre poços exige investigação por poço antes de uma decisão de
 implantação, ainda que sua média seja aceitável.

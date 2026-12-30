@@ -139,9 +139,9 @@ poço a poço.
 
 \begin{table}[htbp]
 \centering
-\caption{Detecção por autoencoder e segmentação por U-Net, avaliadas no nível de amostra,
-por poço. As duas abordagens vêm de avaliações diferentes, e a tabela não é uma comparação
-pareada. O $F_1$ da U-Net foi calculado a partir da IoU da \cref{tab:seg-iou}. A última
+\caption{Detecção por autoencoder e segmentação por U-Net, por poço. A unidade contada na
+coluna do autoencoder, janela ou amostra, não está registrada, e a diferença entre as duas
+colunas não é um ganho medido. O $F_1$ da U-Net foi calculado a partir da IoU da \cref{tab:seg-iou}. A última
 linha traz média e desvio padrão entre poços.}
 \label{tab:seg-comparacao}
 \small
@@ -173,9 +173,9 @@ A U-Net atinge acurácia média de $0{,}939$ entre os dez poços, com desvio pad
 $0{,}051$. O pior poço, B1, fica em $0{,}840$.
 \end{resultadochave}
 
-As versões 1.0 e 1.1 deste livro traziam aqui outra rodada da U-Net, com acurácia média de
+As versões 1.0 e 1.1 deste livro traziam aqui outra avaliação da U-Net, com acurácia média de
 $0{,}863$. Nela, os poços G1, C1 e D1 tinham acurácia menor que a IoU da tabela seguinte, o
-que é impossível em uma mesma avaliação. Esta versão usa uma só rodada, a da IoU, com a
+que é impossível em uma mesma contagem. Esta versão usa uma só avaliação, a da IoU, com a
 acurácia medida nela e já publicada na versão 1.0.
 
 \subsection{Qualidade da delimitação}
@@ -259,7 +259,9 @@ Dados exigidos & Só operação normal & Eventos anotados por amostra \\
 \end{table}
 
 \paragraph{Ela delimita o intervalo.} O erro de reconstrução resume a janela inteira em um
-número, e não diz em que amostra o evento começa nem em qual termina. A U-Net responde
+número, e não diz em que amostra o evento começa nem em qual termina. As janelas ainda se
+sobrepõem: uma pode ser dada como toda normal e a seguinte, que divide com ela metade dos
+pontos, como toda anormal. A U-Net responde
 amostra a amostra, e o intervalo sai direto da resposta. A sobreposição com a anotação é de
 $85\,\%$ no global e passa de $80\,\%$ em sete dos dez poços. É desse intervalo que dependem o
 instante de início, a antecedência e as estatísticas que o \cref{cap:agente} entrega ao agente.
@@ -283,8 +285,9 @@ vale. Um detector que marca tudo tem IoU igual à parcela de amostras de evento.
 A \cref{tab:seg-iou} limita essa parcela: a união entre a região prevista e a anotada ocupa
 $(1-\text{ACC})/(1-\text{IoU})$ das amostras, e o evento cabe dentro dela. Na média dos dez
 poços, esse detector teria IoU de no máximo $38\,\%$, contra $83\,\%$ da U-Net. A U-Net vence nos
-dez, por ao menos dezoito pontos percentuais. A conta supõe que as métricas de cada poço foram
-calculadas sobre todas as suas amostras.
+dez, por ao menos dezoito pontos percentuais. A conta supõe que a acurácia e a IoU de cada poço
+somam as mesmas amostras, mesmo que a sobreposição repita algumas, e que não são médias de
+valores por janela.
 
 \begin{resultadochave}
 A U-Net localiza o evento, dispensa o retreinamento e, nas mesmas amostras, tem mais que o dobro
@@ -299,29 +302,31 @@ vigiar a deriva (\cref{cap:operacao}).
 
 Uma acurácia de $0{,}500$ em um problema binário é o desempenho de uma moeda, mas o autoencoder
 funciona: no \cref{cap:dual}, ele obteve $0{,}9894$ em operação real, junto com o diagrama de
-decisão. A diferença está na \emph{tarefa}. Lá ele decidia se uma janela era anômala; aqui, cada
-amostra, e um escalar por janela não carrega essa informação.
+decisão. A diferença está na \emph{tarefa}. Lá ele decidia se uma janela era anômala; aqui, o que se
+quer é o intervalo do evento, e um escalar por janela não carrega essa informação.
 
-\begin{destaque}[Em sete poços, quase nenhuma amostra normal foi reconhecida]
-Com $N$ amostras, $\text{ACC} = (\text{VP}+\text{VN})/N$ e
-$F_1 = 2\,\text{VP}/(2\,\text{VP}+\text{FP}+\text{FN})$. Se nenhuma amostra normal é
-acertada, $\text{VN}=0$, e as duas métricas ficam presas uma à outra:
+\begin{destaque}[Em sete poços, quase nada de normal foi reconhecido]
+Com $N$ casos avaliados, sejam janelas ou amostras, $\text{ACC} = (\text{VP}+\text{VN})/N$ e
+$F_1 = 2\,\text{VP}/(2\,\text{VP}+\text{FP}+\text{FN})$. Se nenhum caso normal é
+acertado, $\text{VN}=0$, e as duas métricas ficam presas uma à outra:
 \[
   F_1 = \frac{2\,\text{ACC}}{1+\text{ACC}}.
 \]
 Com $\text{VN}>0$ e algum erro, o $F_1$ fica abaixo desse valor. Nos poços A1, A2, A3, B1,
 D1, E1 e F1, a coluna do autoencoder satisfaz a igualdade dentro do arredondamento. Ali,
-menos de três amostras em mil eram normais e foram reconhecidas como tal.
+menos de três casos em mil eram normais e foram reconhecidos como tal. A conta vale para
+qualquer unidade, desde que as duas métricas usem a mesma.
 
-A explicação mais simples é que o limiar marcou o poço inteiro como evento. Nesse caso, a
-acurácia é apenas a proporção de amostras de evento, e o desvio de $0{,}187$ mede quanto
-essa proporção muda de um poço para outro. A tabela não prova essa segunda parte.
+A explicação mais simples é que quase tudo foi marcado como evento. Nesse caso, a acurácia é
+apenas a proporção de casos de evento, e o desvio de $0{,}187$ mede quanto essa proporção muda
+de um poço para outro. A tabela não prova essa segunda parte.
 \end{destaque}
 
-Por isso a tabela não deve ser lida como um ganho medido de $0{,}500$ para $0{,}939$. Além da
-linha de base fraca, as amostras são outras: no poço E1, o evento ocupa cerca de metade dos dados
-do autoencoder e no máximo cerca de $35\,\%$ dos dados da U-Net, e o mesmo tipo de diferença
-aparece em A1, A3 e F1. O tamanho do ganho sobre um autoencoder com limiar calibrado ainda será
+Por isso a tabela não deve ser lida como um ganho medido de $0{,}500$ para $0{,}939$. A linha de
+base é fraca, e as unidades podem não ser as mesmas. As janelas se sobrepõem e não se somam para
+recompor o sinal: contada por janela, uma que tenha só uma parte anormal vale inteira como
+evento, e a fatia de evento cresce sem que os dados mudem. Comparar as duas colunas exige a mesma
+unidade de contagem. O tamanho do ganho sobre um autoencoder com limiar calibrado ainda será
 medido (Seção~\ref{sec:rep-pendencias}); os aspectos da seção anterior não dependem dele.
 
 \section{Avaliação por SoftED}
@@ -474,8 +479,8 @@ segmento é representado, é o assunto do \cref{cap:mahalanobis}.
   \item \textbf{Antecedência de $0{,}22$}. Praticamente não há detecção antecipada.
   \item \textbf{Variabilidade entre poços persistente}: IoU de $56\,\%$ em B1 contra
         $98\,\%$ em C1.
-  \item \textbf{Sem comparação pareada}. O autoencoder e a U-Net não foram avaliados sobre
-        as mesmas amostras, e o ganho de um para o outro não está medido.
+  \item \textbf{Sem ganho medido sobre o autoencoder}. As duas colunas da
+        \cref{tab:seg-comparacao} podem usar unidades de contagem diferentes.
   \item \textbf{Dependência da qualidade da anotação}. O SoftED mede a distância até o
         instante anotado; no poço A3, não se sabe se o erro é do modelo ou da anotação.
   \item \textbf{Segmentação binária}. A U-Net separa normal de anômalo; ela não
@@ -493,8 +498,9 @@ sobre união global de $85\,\%$, em dados que não entraram no treinamento. Ela 
 três aspectos: delimita o intervalo do evento, em vez de dar um escore por janela; não precisa de
 retreinamento, enquanto o autoencoder reaprende cada poço e recomeça a cada mudança de válvula; e
 usa o mesmo limiar em todos os poços, preservando a informação de cada sensor. Sua IoU é mais que
-o dobro da de um detector que marcasse tudo como evento nas mesmas amostras. A acurácia de $0{,}500$ do autoencoder vem de outras
-amostras e não serve para medir o ganho. Implantação requer validação prospectiva, latência e
+o dobro da de um detector que marcasse tudo como evento nas mesmas amostras. A acurácia de $0{,}500$ do autoencoder não
+serve para medir o ganho: a unidade de contagem pode ser outra, e em sete poços ele quase não
+reconheceu o normal. Implantação requer validação prospectiva, latência e
 análise de falhas. A avaliação
 por SoftED, que atribui crédito parcial a detecções próximas do instante verdadeiro,
 dá precisão de $0{,}89$, revocação de $0{,}68$ e medida $F_1$ de $0{,}74$, com cinco dos
