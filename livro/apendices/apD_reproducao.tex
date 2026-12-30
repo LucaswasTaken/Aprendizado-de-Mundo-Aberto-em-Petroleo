@@ -60,6 +60,10 @@ injetor com injeção alternada de água e gás, em lâminas d'água entre \num{
 As demais informações do capítulo --- arquitetura, hiperparâmetros, limiares e
 protocolo --- são suficientes para reproduzir o método sobre outro conjunto.
 
+Os dez poços do \cref{cap:segmentacao}, de G1 a F1, também são proprietários e não fazem
+parte do 3W. Rodar a U-Net no 3W produz um resultado novo, e não uma repetição das tabelas
+por poço daquele capítulo.
+
 \section{Ambiente computacional}
 
 \begin{table}[htbp]
@@ -299,14 +303,16 @@ métodos \\
 Número de instâncias, limiar e intervalo de confiança \\
 \addlinespace
 \cref{cap:segmentacao} & Acurácia e IoU da U-Net vêm da mesma rodada; o $F_1$ é calculado a
-partir da IoU & Predições por poço, para medir o $F_1$ e registrar a agregação global \\
+partir da IoU & Predições originais por poço, para medir o $F_1$ e registrar a agregação
+global \\
 \addlinespace
 \cref{cap:segmentacao} & O autoencoder foi avaliado sobre outras amostras e quase não
 reconheceu normais em sete poços & Avaliar os dois métodos nas mesmas amostras, com o limiar
-do autoencoder calibrado \\
+do autoencoder calibrado; pode ser feito no 3W, como resultado novo \\
 \addlinespace
 \cref{cap:segmentacao} & Revocação SoftED do poço A3: zero, por coerência com a precisão e
-com a média & Reprocessar o A3 e contar os eventos anotados que chegam à métrica \\
+com a média & Os dados originais do A3, para contar os eventos anotados que chegam à
+métrica \\
 \addlinespace
 \cref{cap:mahalanobis} & $4{,}5\,\%$ de falsos alarmes com limiar no percentil 95 & Medir a
 taxa em poços fora da calibração \\

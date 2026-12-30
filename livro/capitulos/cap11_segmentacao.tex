@@ -103,7 +103,8 @@ que vale a pena verificar empiricamente em qualquer aplicação nova.
 
 \begin{itemize}[leftmargin=*,itemsep=0.3em]
   \item \textbf{Dados}: 3W complementado por instâncias proprietárias de poços reais;
-        quatro variáveis (P-PDG, P-TPT, T-TPT e P-MON-CKP).
+        quatro variáveis (P-PDG, P-TPT, T-TPT e P-MON-CKP). Os dez poços das tabelas deste
+        capítulo são proprietários, e nenhum deles faz parte do 3W.
   \item \textbf{Amostra}: 200 passos $\times$ 4 variáveis, ou 800 dimensões quando
         achatada.
   \item \textbf{Janela deslizante}: 200 passos, com deslizamento de 100 passos e passo de
@@ -288,8 +289,8 @@ verdadeiro dentro de uma tolerância $k$.
 \centering
 \caption{Avaliação SoftED com tolerância $k = 1000$ amostras, por poço. A métrica do
 poço C1 não está disponível nesta edição. O valor global é a média simples dos nove poços.
-A revocação marcada com (*) decorre das demais colunas, como explica o texto, e aguarda nova
-rodada.}
+A revocação marcada com (*) decorre das demais colunas, como explica o texto, e só pode ser
+confirmada nos dados originais do poço.}
 \label{tab:seg-softed}
 \small
 \begin{tabular}{lccc}
@@ -362,7 +363,8 @@ a média dos nove seria $0{,}79$. Com zero, é $0{,}68$, o valor global da
 
 As contas dizem qual valor é coerente com o resto da tabela. Elas não substituem a medição:
 se nenhum evento anotado tivesse chegado à métrica, a revocação nem estaria definida.
-Reprocessar o A3 está na lista da Seção~\ref{sec:rep-pendencias}.
+Confirmar o valor exige reprocessar os dados originais do A3, que não são públicos
+(Seção~\ref{sec:rep-pendencias}).
 \end{destaque}
 
 Acurácia alta e SoftED zero podem ser verdade ao mesmo tempo. Em um segmento longo, um
@@ -450,8 +452,9 @@ investigada.}
       Compare com a duração típica da transição de um fechamento de DHSV.
 
 \item \textbf{Projeto de reprodução e ablação.} Com acesso aos dados, implemente a U-Net
-      e busque reproduzir a \cref{tab:seg-comparacao}, registrando divisão, sementes e
-      divergências. Em seguida, remova as conexões de atalho e repita. Quantifique a
+      e avalie-a poço a poço no 3W, no formato da \cref{tab:seg-iou}, registrando divisão e
+      sementes. Os poços do capítulo não são públicos: o resultado será novo, e não uma
+      repetição da tabela. Em seguida, remova as conexões de atalho e repita. Quantifique a
       degradação em acurácia e, separadamente, em IoU. Qual das duas métricas é mais
       sensível à remoção? Por quê?
 
