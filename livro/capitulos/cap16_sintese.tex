@@ -70,7 +70,7 @@ Muita engenharia \\
 \addlinespace
 \cref{cap:segmentacao} &
 Segmentar em vez de detectar &
-ACC $0{,}500 \to 0{,}863$; desvio $0{,}187 \to 0{,}082$ &
+ACC $0{,}939$ e IoU $85\,\%$ por amostra &
 Anotação por amostra \\
 \addlinespace
 \cref{cap:mahalanobis} &
@@ -91,10 +91,10 @@ Trocar o autoencoder pelo latente do classificador multiclasse elevou a detecç�
 novidade em quarenta e seis pontos percentuais neste protocolo. A alteração de inferência
 é pequena, mas depende do custo anterior de treinar e validar o classificador.
 
-Segmentar em vez de detectar elevou a acurácia em trinta e seis pontos e reduziu a
-variância entre poços em mais da metade. Exigiu uma arquitetura nova, mas nenhuma
-novidade arquitetural --- a U-Net é de 2015 --- e aumentou o custo de anotação por
-amostra.
+Segmentar em vez de detectar passou a localizar o evento, com acurácia de $0{,}939$ por
+amostra. O ganho sobre o autoencoder não tem número, porque os dois não foram avaliados
+sobre as mesmas amostras. Exigiu uma arquitetura nova, mas nenhuma novidade arquitetural
+--- a U-Net é de 2015 --- e aumentou o custo de anotação por amostra.
 
 Em contraste, o ciclo de mundo aberto do \cref{cap:mundoaberto} --- estimação automática
 de $K$, interseção entre dois algoritmos de agrupamento, limiar adaptativo com três
@@ -367,7 +367,7 @@ mecanismo a mais, como um limiar sobre a confiança, que depende de calibração
 divisão de trabalho da \cref{tab:sint-papeis} é invisível em qualquer média global.
 
 \item \textbf{Reduzir a variância pode ser tão importante quanto aumentar a média.}
-Entre sistemas com acurácia média de $0{,}86$, aquele com desvio $0{,}08$ é mais
+Entre dois sistemas de mesma acurácia média, aquele com desvio $0{,}05$ é mais
 previsível entre poços do que outro com desvio $0{,}19$. Isso favorece a avaliação
 operacional, mas não basta para declarar nenhum deles implantável.
 

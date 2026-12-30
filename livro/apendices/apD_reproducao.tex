@@ -392,12 +392,13 @@ padrão entre poços, e não apenas a média agregada.
 \end{description}
 
 \begin{destaque}[O item mais fácil de esquecer]
-Reportar o desvio padrão entre poços foi o que tornou visível o principal ganho do
-\cref{cap:segmentacao}: a acurácia subiu de $0{,}500$ para $0{,}863$, mas o desvio caiu
-de $0{,}187$ para $0{,}082$.
+Reportar a tabela completa por poço, e não só a média e o desvio padrão, foi o que permitiu
+conferir os números do \cref{cap:segmentacao}. A acurácia média de $0{,}500$ do autoencoder
+parecia o desempenho de uma moeda; poço a poço, ela mostra que em sete dos dez quase nenhuma
+amostra normal foi reconhecida.
 
-Um sistema com desvio de $0{,}187$ entre poços exige investigação por poço antes de uma
-decisão de implantação, ainda que sua média seja aceitável.
+Um sistema com desvio alto entre poços exige investigação por poço antes de uma decisão de
+implantação, ainda que sua média seja aceitável.
 \end{destaque}
 
 \section{Lista de verificação para reprodução}
