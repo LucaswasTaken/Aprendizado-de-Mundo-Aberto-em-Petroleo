@@ -9,8 +9,8 @@ você será capaz de:
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
   \item enunciar a equação da atenção e explicar as duas propriedades que ela trouxe ---
         paralelização e caminho curto entre posições;
-  \item explicar o que é uma mistura de especialistas e por que ela reduz o custo de
-        inferência;
+  \item explicar o que é uma mistura de especialistas e por que ela reduz a computação
+        por \ing{token}, mas não a memória;
   \item reconhecer os elementos de um \ing{prompt} com saída estruturada e os critérios
         para validá-la;
   \item reconhecer os modos de falha característicos de modelos de linguagem ---
@@ -24,7 +24,7 @@ você será capaz de:
 \section{A pergunta que sobrou}
 
 Ao final da \cref{parte:evolucao}, o sistema delimita o evento e, no experimento com a
-anomalia de ICV, sinaliza corretamente $98{,}2\,\%$ de suas janelas como desconhecidas.
+anomalia de ICV, sinaliza corretamente $98{,}2\,\%$ das amostras dela como desconhecidas.
 O que ele entrega ao operador é, literalmente, isto:
 
 \begin{center}
@@ -40,8 +40,8 @@ Esta parte do livro investiga se um modelo de linguagem pode assumir parte dessa
 
 \begin{destaque}[O que se está e o que não se está propondo]
 \textbf{Não} se propõe substituir os modelos numéricos por um modelo de linguagem. Um
-\ing{transformer} de propósito geral é ruim em séries temporais multivariadas
-amostradas a cada segundo, e não há razão para esperar o contrário.
+modelo de linguagem de propósito geral não foi feito para ler séries temporais
+multivariadas amostradas a cada segundo.
 
 Propõe-se acrescentar uma camada \emph{acima} deles. Os modelos numéricos detectam,
 segmentam e quantificam; o modelo de linguagem recebe as quantidades resultantes ---
@@ -61,7 +61,7 @@ escalado (\cref{eq:atencao}):
 \]
 
 A leitura intuitiva: cada posição da sequência emite uma \termo{consulta}{query}, compara-a
-com as \termo{chaves}{keys} de todas as demais posições, e agrega os \termo{valores}{values}
+com as \termo{chaves}{keys} de todas as posições, e agrega os \termo{valores}{values}
 ponderados pela similaridade. O resultado é que qualquer posição pode acessar qualquer
 outra em uma única operação --- em contraste com uma LSTM, onde a informação precisa
 atravessar todos os passos intermediários.
@@ -74,11 +74,18 @@ Duas propriedades, e nenhuma delas é ``o modelo entende linguagem''.
 
 \textbf{Paralelização.} Uma LSTM processa a sequência passo a passo, e o passo $t$ depende
 do $t-1$. A atenção computa todas as posições simultaneamente. Isso é o que tornou
-possível treinar sobre corpora de trilhões de tokens.
+possível treinar sobre corpora de trilhões de \ing{tokens}, as unidades de texto definidas
+adiante.
 
 \textbf{Caminho curto.} Em uma LSTM, a distância informacional entre duas posições
 separadas por $n$ passos é $O(n)$. Na atenção, é $O(1)$. Dependências de longo alcance
 deixam de ser um problema arquitetural.
+
+\textbf{O preço.} Como cada posição se compara com todas, o custo de uma camada cresce com
+o quadrado do comprimento da sequência: $O(n^2 d)$, contra $O(n\,d^2)$ de uma LSTM com
+estado de dimensão $d$. Entradas longas são caras, e essa é uma das razões pelas quais o
+\cref{cap:agente} resume o segmento em poucas métricas em vez de entregar as amostras ao
+modelo.
 \end{destaque}
 
 \subsection{Da arquitetura ao modelo de linguagem}
@@ -86,6 +93,16 @@ deixam de ser um problema arquitetural.
 Empilhando blocos de atenção com camadas densas, normalização e conexões residuais, e
 treinando o resultado para prever o próximo \termo{token}{token} em um corpus muito
 grande, obtém-se um modelo de linguagem.
+
+O \ing{token} é a unidade em que o texto é dividido antes de entrar no modelo: uma palavra
+curta, um pedaço de palavra, um sinal de pontuação. A cada passo, o modelo produz uma
+distribuição de probabilidade sobre todos os \ing{tokens} possíveis, e o próximo é
+\emph{sorteado} dela. Dois parâmetros controlam o sorteio. A
+\termo{temperatura}{temperature} divide os escores antes da \ing{softmax}: abaixo de $1$,
+concentra a probabilidade nos \ing{tokens} mais prováveis; perto de zero, equivale a
+escolher sempre o mais provável. O \ing{top-p} restringe o sorteio ao menor conjunto de
+\ing{tokens} cuja probabilidade somada atinge $p$, descartando a cauda. É por causa desse
+sorteio que a mesma pergunta pode receber respostas diferentes.
 
 O que emerge desse treinamento --- e permanece objeto de debate legítimo --- é a
 capacidade de executar tarefas não vistas explicitamente, quando descritas em linguagem
@@ -97,7 +114,8 @@ natural. É essa capacidade que este livro explora, com o ceticismo apropriado.
 Arquitetura em que a camada densa de cada bloco é substituída por um conjunto de
 sub-redes especialistas e uma rede de roteamento que seleciona, para cada
 \ing{token}, apenas um subconjunto pequeno delas. O modelo tem muitos parâmetros no
-total, mas ativa poucos por inferência.
+total, mas ativa poucos a cada \ing{token}; ao longo de uma resposta, \ing{tokens}
+diferentes acionam especialistas diferentes.
 \end{definicao}
 
 O modelo usado nesta parte do livro tem aproximadamente \textbf{397 bilhões de parâmetros
@@ -105,16 +123,16 @@ totais} e ativa cerca de \textbf{17 bilhões} por \ing{token} --- uma fração d
 aproximadamente $4\,\%$ \citep{Qwen35_2026}.
 
 \begin{destaque}[Por que isso importa para uma aplicação industrial]
-Um modelo denso de 397 bilhões de parâmetros exigiria muito mais memória e computação;
-sua viabilidade dependeria de hardware, quantização, paralelismo e meta de latência. A
-mistura de especialistas reduz o custo por \ing{token} ao ativar apenas parte dos
-parâmetros.
+Um modelo denso de 397 bilhões de parâmetros exigiria muito mais computação por
+\ing{token}. A memória, porém, é a mesma: como o roteamento muda a cada \ing{token}, todos
+os especialistas precisam estar carregados. A viabilidade de executá-lo localmente depende
+de hardware, quantização (guardar cada peso com menos bits), paralelismo e meta de latência.
 
-Para o problema deste livro, a consequência prática é que a camada de linguagem pode ser
-consultada em segundos, contra os \SI{405}{\milli\second} do ensemble numérico e os
-segundos ou minutos de histórico das janelas numéricas. Na configuração observada, a
-camada de raciocínio não dominou a latência; essa conclusão deve ser reavaliada sob carga
-e com a latência de rede da implantação.
+Para o problema deste livro, a consequência prática é que a camada de linguagem é chamada
+uma vez por segmento detectado, e não a cada amostra. Uma chamada leva tipicamente segundos,
+mais que os \SI{405}{\milli\second} do ensemble numérico e menos que os minutos de histórico
+das janelas longas. O tempo por chamada precisa ser medido na implantação, sob carga e com a
+latência de rede.
 \end{destaque}
 
 \section{Como se instrui um modelo de linguagem}
@@ -144,8 +162,8 @@ fornecidos no prompt, de forma explícita e verificável.
 validação automática e integração com o restante do sistema, e é o que separa um
 experimento de uma peça de software.
 
-\item[Temperatura baixa.] Reduzir a aleatoriedade da amostragem para privilegiar
-consistência sobre criatividade.
+\item[Temperatura baixa.] Reduzir a aleatoriedade do sorteio de \ing{tokens} para
+privilegiar consistência sobre criatividade.
 
 \end{description}
 
@@ -160,6 +178,11 @@ O agente do \cref{cap:agente} produz, para cada segmento:
   \item um nome e uma descrição, caso julgue tratar-se de fenômeno não catalogado.
 \end{itemize}
 
+Saída estruturada só vale se for conferida. Antes de chegar ao operador, cada resposta passa
+por uma validação automática: o JSON é bem formado, há exatamente três candidatas, todas
+pertencem ao conjunto de classes declarado no prompt, e a confiança é um dos três níveis
+previstos.
+
 \begin{destaque}[Por que três candidatas e não uma]
 Porque uma única resposta força o modelo a comprometer-se, e um modelo que se compromete
 sob incerteza produz afirmações confiantes e falsas --- exatamente a patologia que a
@@ -167,15 +190,16 @@ sob incerteza produz afirmações confiantes e falsas --- exatamente a patologia
 
 Três candidatas ordenadas comunicam a estrutura da incerteza. E, como o
 \cref{cap:resultados-agente} mostrará, a diferença entre acerto na primeira escolha
-($35{,}1\,\%$) e nas três primeiras ($63{,}9\,\%$) é grande o bastante para que essa
-decisão de projeto seja o que separa um sistema inútil de um sistema útil.
+($35{,}1\,\%$) e nas três primeiras ($63{,}9\,\%$) é grande o bastante para mudar o uso
+possível do sistema: a lista serve a um especialista em casos em que a primeira escolha,
+sozinha, o levaria ao erro.
 \end{destaque}
 
 \subsection{Modo de raciocínio}
 
 Modelos recentes podem ser instruídos a gerar uma cadeia de raciocínio intermediária
 antes da resposta final. O ganho, em tarefas que exigem comparação de múltiplas
-evidências, é consistente; o custo é latência e \ing{tokens}.
+evidências, costuma ser relevante; o custo é latência e \ing{tokens}.
 
 Neste trabalho o modo está ativado, com temperatura $0{,}2$, \ing{top-p} $0{,}7$ e limite
 de \num{4096} \ing{tokens}.
@@ -188,7 +212,7 @@ ele descreva o processo computacional efetivamente realizado.
 Neste sistema, a explicabilidade genuína vem de outro lugar: as estatísticas do
 \cref{cap:agente} são calculadas deterministicamente e podem ser verificadas
 independentemente. A justificativa do modelo é auditável \emph{contra elas}. É essa
-ancoragem --- e não a cadeia de raciocínio --- que torna a saída confiável.
+ancoragem --- e não a cadeia de raciocínio --- que permite conferir a saída.
 \end{destaque}
 
 \section{Modos de falha}
@@ -209,20 +233,22 @@ decisor.
 \item[Sensibilidade ao prompt.] Reformulações semanticamente equivalentes podem alterar
 o resultado. Isso compromete a reprodutibilidade.
 
-\emph{Mitigação adotada}: prompt fixo, versionado e reportado integralmente.
+\emph{Mitigação adotada}: prompt fixo e versionado, com a estrutura descrita no
+\cref{cap:agente}.
 
 \item[Ausência de calibração.] A confiança declarada pelo modelo não corresponde
 necessariamente a uma probabilidade. ``High'' não significa $90\,\%$.
 
-\emph{Mitigação adotada}: tratar o nível de confiança como ordinal e reportar a acurácia
-empírica separadamente.
+\emph{Mitigação adotada}: tratar o nível de confiança como ordinal, nunca como
+probabilidade. O cruzamento entre a confiança declarada e o acerto não foi feito e está entre as
+limitações do \cref{cap:resultados-agente}.
 
 \item[Contaminação de dados.] O 3W é público desde 2019, e um modelo treinado em corpus
 amplo pode tê-lo visto. Um acerto pode refletir memorização, não raciocínio.
 
 \emph{Mitigação adotada}: nenhuma completamente satisfatória. É uma limitação declarada,
-e o \cref{cap:resultados-agente} argumenta a partir dos \emph{padrões} de erro, que
-memorização não explicaria bem.
+e o \cref{cap:resultados-agente} argumenta, a partir do nível de acerto e dos nomes
+gerados, que a memorização sozinha não explica bem os resultados.
 
 \item[Custo e dependência externa.] Inferência em serviço de terceiros implica custo por
 chamada, latência de rede e dependência operacional.
@@ -278,12 +304,13 @@ Modelos de linguagem baseados em \ing{transformer} devem sua eficácia a duas pr
 do mecanismo de atenção --- paralelização completa e caminho informacional de comprimento
 constante entre quaisquer posições --- e não a qualquer compreensão no sentido humano. A
 arquitetura de mistura de especialistas permite modelos de centenas de bilhões de
-parâmetros com custo de inferência de modelos muito menores: o modelo aqui utilizado tem
-$397$ bilhões de parâmetros e ativa $17$ bilhões por \ing{token}. A instrução se dá por
+parâmetros com a computação por \ing{token} de modelos muito menores, embora todos os pesos
+precisem estar em memória: o modelo aqui utilizado tem $397$ bilhões de parâmetros e ativa
+$17$ bilhões por \ing{token}. A instrução se dá por
 prompt, cujas decisões de projeto relevantes são declarar papel e escopo, fornecer
 conhecimento de domínio explicitamente, exigir saída estruturada em JSON e usar
-temperatura baixa. O agente produz três candidatas ordenadas, com justificativa e
-confiança por candidata --- decisão que se mostrará determinante nos resultados. Os modos
+temperatura baixa. O agente produz três candidatas ordenadas, com justificativa por
+candidata e nível de confiança, e a resposta passa por validação automática. Os modos
 de falha característicos são alucinação, sensibilidade ao prompt, ausência de calibração,
 contaminação de dados de treinamento e dependência de serviço externo; cada um exige
 salvaguarda explícita. A regra que organiza esta parte: o modelo de linguagem propõe e
