@@ -6,8 +6,8 @@ Ao final deste capítulo, você será capaz de:
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
   \item descrever a arquitetura de um sistema dual que combina um diagrama de decisão
         determinístico com um autoencoder recorrente;
-  \item justificar por que a combinação supera cada componente isolado, em termos de
-        cobertura e de taxa de falsos positivos;
+  \item justificar por que a combinação supera o diagrama isolado e como os dois
+        componentes se complementam em cobertura;
   \item descrever as decisões de projeto de um autoencoder LSTM para detecção de
         anomalias e a definição de seu limiar pela regra $\mu + 3\sigma$;
   \item explicar como o sistema se autotreina em campo, sem rotulação humana, e quais
@@ -67,9 +67,10 @@ Adaptado de \citet{aranha2023system}.}
 \end{figure}
 
 A \cref{fig:dual-visaogeral} mostra a estrutura. Note a seta rotulada como entrada de
-dados normais: é ela que materializa a relação descrita acima. O autoencoder nunca vê
-dados que o diagrama de decisão considera anômalos, e portanto o modelo de normalidade
-que ele constrói não é contaminado por eventos.
+dados normais: é ela que materializa a relação descrita acima. No primeiro treinamento, o
+autoencoder só recebe dados que o diagrama de decisão considera normais, o que protege de
+contaminação por eventos o modelo de normalidade que ele constrói. Nos treinamentos
+seguintes, é o próprio autoencoder que descarta o que julgou anômalo.
 
 \section{O diagrama de decisão}
 
@@ -92,6 +93,9 @@ Nenhum de seus nós foi ajustado por otimização; cada bifurcação foi escrita
 engenheiros de produção e pode ser lida, auditada e alterada linha a linha. É conhecimento
 declarado, não induzido --- e é essa diferença que sustenta a arquitetura dual descrita
 neste capítulo.
+
+As quatro camadas, na ordem em que são avaliadas, são as seguintes. A figura detalha
+sobretudo as duas últimas.
 
 \begin{enumerate}[leftmargin=*,itemsep=0.5em]
 
@@ -162,8 +166,8 @@ comentário.
 
 \item \textbf{O sistema informa que não sabe.} Antes de acumular dados suficientes, ele
 responde explicitamente ``rede não treinada''. Não há resposta silenciosamente errada.
-É uma forma primitiva --- mas efetiva --- da rejeição que o \cref{cap:binarios}
-formalizará.
+É uma forma primitiva --- mas efetiva --- da rejeição que o \cref{cap:novidades}
+formalizou e que o \cref{cap:binarios} porá em prática.
 
 \item \textbf{Dados anômalos são excluídos do treinamento futuro.} Sem essa
 salvaguarda, o modelo aprenderia gradualmente a considerar a anomalia normal, e o
@@ -179,7 +183,9 @@ acompanhar a evolução lenta e legítima do poço.
 \subsection{Arquitetura da rede}
 
 O autoencoder é do tipo \ing{sequence-to-sequence} com camadas LSTM. A entrada é um
-tensor de forma $(\text{lote}, 500, 5)$: quinhentos passos de tempo de cinco sensores.
+tensor de forma $(\text{lote}, 500, 5)$: quinhentas amostras, uma por segundo, de cinco
+sinais. São as pressões P-PDG, P-TPT e P-PT e as temperaturas T-PDG e T-TPT, os mesmos que
+aparecem na interface da \cref{fig:dual-interface}.
 
 \begin{center}
 \small
@@ -199,8 +205,8 @@ LSTM(16), ReLU                & $(500, 16)$ & decodificação \\
 
 A compressão é de $500 \times 5 = \num{2500}$ valores para $4$: um fator de $625$. Essa
 severidade é deliberada, e responde diretamente à advertência do \cref{cap:profundo}
-sobre autoencoders excessivamente expressivos. Com quatro dimensões latentes, a rede não
-tem como memorizar; ela é obrigada a capturar apenas a estrutura dominante da
+sobre autoencoders excessivamente expressivos. Com quatro dimensões latentes, a rede tem
+pouca margem para memorizar cada janela e é levada a capturar a estrutura dominante da
 normalidade.
 
 \subsection{Treinamento}
@@ -229,12 +235,14 @@ A \textbf{perda SMAPE} em vez do erro quadrático médio decorre da heterogeneid
 escalas discutida no \cref{cap:aprendizado}: pressões da ordem de centenas de bar e
 temperaturas da ordem de dezenas de graus. Um erro quadrático médio sobre variáveis
 normalizadas ainda pondera implicitamente pela variância de cada canal; o SMAPE, sendo
-relativo, trata todos os canais de forma comparável.
+relativo, trata todos os canais de forma comparável. Continua valendo o cuidado do
+\cref{cap:aprendizado} com valores normalizados próximos de zero, em que o denominador
+quase se anula.
 
 O \textbf{ruído injetado} de até 0,5\,\% cumpre dois papéis. Regulariza, impedindo que a
 rede se apoie em detalhes de alta frequência específicos daquele poço; e simula a
-variabilidade de instrumentação, tornando o modelo mais robusto quando transferido
-entre poços com sensores de calibração ligeiramente diferente.
+variabilidade de instrumentação, para que pequenas diferenças de leitura do sensor não
+sejam tomadas por anomalia.
 
 \subsection{Limiar e classificação de risco}
 
@@ -250,20 +258,23 @@ Sob normalidade aproximada, a probabilidade unilateral de o escore ultrapassar $
 associado à regra dos três desvios, soma as duas caudas e não se aplica a este limiar
 unilateral. Como a distribuição do erro de reconstrução não é gaussiana, porém, esses
 valores são apenas referências teóricas: a taxa de falso positivo relevante deve ser
-medida empiricamente no conjunto de validação.
+medida empiricamente, em dados normais que não entraram no cálculo de $\mu$ e $\sigma$.
 
-O valor do escore é então convertido em três níveis de risco:
+A \cref{fig:dual-escore} mostra o escore e a linha de tolerância em um trecho de dados
+reais.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.86\textwidth]{abnormal.png}
 \caption{Exemplo de detecção em dados reais. Nos dois painéis superiores, as pressões e
-as temperaturas medidas por PDG e TPT; no inferior, o escore de anomalia com a linha de
-tolerância da \cref{eq:dual-limiar}. A ultrapassagem do limiar precede em várias horas o
-desvio que seria visível a olho nu nos sinais brutos. Adaptado de
-\citet{aranha2023system}.}
+as temperaturas medidas; no inferior, o escore de anomalia com a linha de
+tolerância da \cref{eq:dual-limiar}. O escore cruza a tolerância no mesmo instante em que
+P-TPT e T-TPT mudam de patamar, pouco antes das 13:00 de 6 de março, e sai da escala do gráfico.
+Adaptado de \citet{aranha2023system}.}
 \label{fig:dual-escore}
 \end{figure}
+
+O alerta é graduado em três níveis de risco:
 
 \begin{center}
 \small
@@ -302,16 +313,17 @@ horizontal. Adaptado de \citet{aranha2023system}.}
 \label{fig:dual-interface}
 \end{figure}
 
+A \cref{fig:dual-interface} mostra a tela que o operador vê.
 O sistema foi implementado com Node-RED \citep{nodered} para orquestração de fluxo e
 aquisição, e Python 3.7 com Keras \citep{Chollet2015} para o modelo. A escolha do
 Node-RED merece nota: trata-se de uma ferramenta de programação visual por fluxo,
 amplamente usada em automação industrial, que permite a engenheiros de operação
 inspecionar e modificar o encadeamento sem tocar no código do modelo.
 
-À época da avaliação, \citet{aranha2023system} reportam que o sistema estava implantado
-em \textbf{mais de vinte unidades flutuantes de produção} e \textbf{mais de duzentos e
-cinquenta poços submarinos} nas bacias de Santos e de Campos. Esta edição não auditou
-independentemente a escala dessa implantação.
+Segundo o artigo que descreve o sistema \citep{aranha2023system}, assinado também pela
+autoria deste livro, ele estava implantado, à época da avaliação, em \textbf{mais de vinte
+unidades flutuantes de produção} e \textbf{mais de duzentos e cinquenta poços submarinos}
+nas bacias de Santos e de Campos. A escala é a reportada no artigo.
 
 \begin{destaque}[O que ``implantado'' significa]
 Vale a pena explicitar, porque a palavra é usada com generosidade na literatura. Aqui
@@ -326,7 +338,8 @@ operacionais de seus alertas. Não é um protótipo avaliado \ing{offline}.
 \subsection{Contribuição de cada componente}
 
 A \cref{tab:dual-componentes} isola o efeito de acrescentar o autoencoder ao diagrama de
-decisão.
+decisão. Não há uma linha para o autoencoder sozinho, porque é o diagrama que seleciona os
+dados com que ele é treinado.
 
 \begin{table}[htbp]
 \centering
@@ -348,19 +361,22 @@ redução relativa de aproximadamente $61\,\%$. A acurácia balanceada sobe de $
 para $0{,}9771$, e a medida $F_1$ de $0{,}9758$ para $0{,}9917$.
 \end{resultadochave}
 
-A leitura correta desse ganho exige cuidado. Em valor absoluto, $1{,}67$ ponto
-percentual parece pouco. A redução relativa de $61\,\%$ descreve as taxas agregadas; sem
-contagens pareadas e protocolo operacional, não permite afirmar que três de cada cinco
-erros individuais deixaram de ocorrer.
+A leitura correta desse ganho exige cuidado nos dois sentidos. Em valor absoluto,
+$1{,}67$ ponto percentual parece pouco; mas, quando o erro de partida já é de
+$2{,}73\,\%$, é a redução relativa que diz quanto dele foi eliminado. Essa redução de
+$61\,\%$, por sua vez, descreve taxas agregadas: sem contagens pareadas, ela não permite
+afirmar que três de cada cinco erros individuais deixaram de ocorrer.
 
 \subsection{Comparação com a literatura}
 
-O fechamento espúrio de DHSV (classe 2) é o evento mais estudado na literatura do 3W,
-o que permite comparação direta.
+Três trabalhos sobre o 3W trazem resultados para o fechamento espúrio de DHSV (classe 2).
+Os conjuntos e as métricas diferem dos deste capítulo, e a tabela serve de contexto.
 
 \begin{table}[htbp]
 \centering
-\caption{Detecção de fechamento espúrio da DHSV: comparação com trabalhos anteriores.}
+\caption{Detecção de fechamento espúrio da DHSV em trabalhos anteriores e neste capítulo. Na
+linha de \citet{Turan2021}, a coluna ACC traz a revocação da classe 2 em um classificador
+multiclasse.}
 \label{tab:dual-literatura}
 \begin{tabular}{llcc}
 \toprule
@@ -368,32 +384,33 @@ o que permite comparação direta.
 \midrule
 \citet{Marins2021}  & Floresta aleatória      & $0{,}8708$ & --- \\
 \citet{Turan2021}   & Árvore de decisão       & $0{,}6000$ & $0{,}4900$ \\
-\citet{Machado2022} & LSTM                    & $\bm{0{,}9922}$ & $0{,}9360$ \\
-Este capítulo       & Diagrama + autoencoder  & $0{,}9894$ & $\bm{0{,}9917}$ \\
+\citet{Machado2022} & LSTM                    & $0{,}9922$ & $0{,}9360$ \\
+Este capítulo       & Diagrama + autoencoder  & $0{,}9894$ & $0{,}9917$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{destaque}[Como ler esta tabela]
-O sistema dual tem acurácia ligeiramente inferior à de \citet{Machado2022}
-($0{,}9894$ contra $0{,}9922$) e medida $F_1$ substancialmente superior
-($0{,}9917$ contra $0{,}9360$).
+O sistema dual tem acurácia próxima à de \citet{Machado2022} ($0{,}9894$ contra $0{,}9922$)
+e medida $F_1$ maior ($0{,}9917$ contra $0{,}9360$). Isso não quer dizer que ele seja melhor.
 
-A combinação é diagnóstica. Uma medida $F_1$ de $0{,}9360$ com acurácia de $0{,}9922$
-indica desequilíbrio entre precisão e revocação --- tipicamente, muitos falsos
-positivos ou muitos falsos negativos concentrados na classe minoritária, mascarados
-pela acurácia global (\cref{cap:aprendizado}). O sistema dual apresenta as duas métricas
-alinhadas, o que indica desempenho equilibrado.
+A distância entre as duas métricas depende sobretudo da prevalência. Uma medida $F_1$ de
+$0{,}9360$ com acurácia de $0{,}9922$ é o que se obtém, por exemplo, com precisão e
+revocação iguais a $0{,}936$ e cerca de $6\,\%$ de positivos: o par indica uma classe
+positiva rara e nada diz sobre desequilíbrio entre precisão e revocação. Do mesmo modo, uma
+$F_1$ maior que a acurácia aparece quando os verdadeiros positivos superam os verdadeiros
+negativos, em geral porque a classe tomada como positiva é a majoritária.
 
-Uma ressalva de honestidade: os conjuntos de avaliação não são idênticos entre os
-trabalhos, e a comparação é indicativa, não conclusiva.
+Por isso, sem a prevalência e a classe positiva de cada trabalho, as medidas $F_1$ não se
+ordenam. Os conjuntos de avaliação também não são idênticos, e a comparação é indicativa,
+não conclusiva.
 \end{destaque}
 
 \subsection{Estudos de caso em poços reais}
 
-Os três casos a seguir são eventos reais, com data e hora, detectados pelo sistema em
-operação. Eles importam porque são a única evidência disponível sobre generalização a
-condições que nenhum conjunto de dados público contém.
+Os casos a seguir reúnem quatro eventos reais, com data e hora, em três poços. O do poço 2
+foi estudado em retroanálise. Eles importam porque são a única evidência deste capítulo
+sobre condições que nenhum conjunto de dados público contém.
 
 \begin{table}[htbp]
 \centering
@@ -448,26 +465,38 @@ das válvulas e a comparação entre a classificação dos dois modelos (\emph{L
 \label{fig:dual-poco1b}
 \end{figure}
 
-A \cref{fig:dual-poco1a,fig:dual-poco1b} apresentam os dois eventos do poço 1, e a
-comparação entre elas contém a lição mais útil do capítulo sobre a divisão de trabalho
-entre as duas camadas.
+Antes de ler os casos, vale aprender a ler o painel inferior dessas figuras. Ele traz três
+linhas: \emph{Analytical status}, a resposta do diagrama de decisão; \emph{LSTM status}, a
+do autoencoder; e \emph{class}, a classificação humana posterior. Cada linha ocupa um de
+cinco níveis. \emph{Normal} e \emph{Anomalous} são os dois vereditos, e \emph{M1/DHSV
+closed} é o diagnóstico com nome, que só o diagrama emite. \emph{Network not trained}
+indica que o autoencoder ainda acumula dados. \emph{Analyzing} é a espera por estabilização
+que se segue a uma mudança de válvula, durante a qual nenhum dos dois componentes emite
+veredito.
 
-No primeiro evento, às 01:16, \textbf{apenas o diagrama analítico detectou}. A rede não
-teve chance: o fechamento espúrio da DHSV alterou o estado das válvulas, e o sistema
-entrou em modo de análise --- justamente o comportamento projetado para evitar alarmes
-durante manobras. O operador corrigiu com ciclagem de válvulas entre 01:39 e 01:52.
+As \cref{fig:dual-poco1a,fig:dual-poco1b} apresentam os dois eventos do poço 1, e a
+comparação entre elas contém a lição mais útil do capítulo sobre a divisão de trabalho
+entre os dois componentes.
+
+No primeiro evento, às 01:16, \textbf{apenas o diagrama de decisão detectou}. A rede não
+teve chance: desde cerca de 00:20 ela estava em \emph{Network not trained}, acumulando
+dados para treinar depois de uma mudança anterior. O SMAPE desse evento na
+\cref{tab:dual-casos} não corresponde, portanto, a um alarme da rede naquele instante. Logo
+depois do alarme do diagrama, a movimentação das válvulas levou todo o sistema a
+\emph{Analyzing}, o comportamento projetado para evitar alarmes durante manobras. O
+operador corrigiu com ciclagem de válvulas entre 01:39 e 01:52.
 
 No segundo evento, às 08:48, \textbf{ambos detectaram}, e o diagrama classificou
 corretamente a causa como fechamento espúrio da DHSV ou da M1.
 
 \begin{destaque}[Por que isto justifica a arquitetura dual]
-O primeiro evento é o argumento inteiro deste capítulo em uma linha: houve uma anomalia
-real que a rede neural, por construção, não podia enxergar. A regra explícita enxergou.
+O primeiro evento é o argumento deste capítulo em uma linha: houve uma anomalia
+real que a rede neural, ainda sem treinamento, não podia enxergar. A regra explícita enxergou.
 
-Um sistema apenas aprendido teria perdido esse evento. Um sistema apenas analítico teria
-perdido a classificação mais fina que a rede oferece em outros casos. A redundância não
-é conservadorismo --- é a única configuração em que a janela cega de um componente é
-coberta pelo outro.
+Um sistema apenas aprendido teria perdido esse evento. O papel inverso, o de sinalizar o
+que as regras deixam passar, aparece no ganho agregado da \cref{tab:dual-componentes}. A
+redundância não é conservadorismo: é ela que permite cobrir, com um componente, o período
+cego do outro.
 \end{destaque}
 
 \begin{figure}[htbp]
@@ -493,33 +522,35 @@ começo, meio e fim documentados.
 
 Trata-se de um injetor de água e gás alternados (WAG) em lâmina d'água de
 \SI{1946}{\meter}. Às \textbf{02:10} de 18 de outubro de 2022, DHSV e M1 fecharam sem
-comando. O sistema sinalizou o desvio com SMAPE de pico de $23{,}390\,\%$. As válvulas
-foram reabertas às \textbf{07:14}, e o poço retornou à condição normal às
-\textbf{08:29}.
+comando. O sistema sinalizou o desvio com SMAPE de pico de $23{,}390\,\%$. A reabertura
+terminou às \textbf{07:14}, quando a \ing{choke} voltou à posição original, e o diagrama de
+decisão voltou a informar condição normal às \textbf{08:29}.
 
 Dois pontos merecem atenção. Primeiro, o SMAPE de pico deste caso é o menor dos quatro
 --- cerca de metade do observado no segundo evento do poço 1 --- e ainda assim
-suficiente para ultrapassar o limiar com folga. Isso indica que $\tau = \mu + 3\sigma$
-é sensível o bastante para eventos de assinatura mais discreta.
+ultrapassou o limiar daquele poço. É um indício de que $\tau = \mu + 3\sigma$ responde
+também a eventos de assinatura mais discreta.
 
-Segundo, o sistema acompanhou corretamente o \emph{retorno} à normalidade, com uma hora
-e quinze minutos de defasagem em relação à reabertura das válvulas --- o tempo físico
-de reestabilização do poço, não um atraso do algoritmo.
+Segundo, o \emph{retorno} à normalidade só é informado uma hora e quinze minutos depois da
+reabertura. É a espera por estabilização que o diagrama impõe após a última mudança de
+válvula. O autoencoder demora mais: precisa ainda acumular dados e treinar, e só volta a
+opinar perto das 09:55.
 \end{exemplo}
 
 \begin{exemplo}{O poço 2 e o valor de detectar o não catalogado}
 O evento do poço 2 foi uma comunicação indevida de pressão através da válvula
 reguladora de gás de elevação. \emph{Esse evento não pertence a nenhuma das nove classes
-do 3W}, não estava programado no diagrama de decisão e não teria sido detectado por
-nenhum classificador supervisionado treinado no catálogo padrão.
+do 3W} e não tinha diagnóstico programado no diagrama de decisão. Um classificador
+supervisionado treinado só no catálogo padrão não teria como nomeá-lo.
 
-Foi detectado pelo autoencoder, com $\text{ACC}_b = 0{,}9998$, simplesmente porque não
-se parecia com a normalidade daquele poço. A \cref{fig:dual-poco2} mostra a retroanálise:
-o desvio é visível nos três sensores muito antes de a intervenção ter sido decidida em
-campo.
+O sistema o detectou, com $\text{ACC}_b = 0{,}9998$, simplesmente porque ele não se parecia
+com a normalidade daquele poço. A \cref{fig:dual-poco2} mostra a retroanálise: às 14:37 a
+pressão P-PT muda de patamar, enquanto os outros quatro sinais permanecem estáveis, e as
+respostas dos dois componentes passam juntas a \emph{Anomalous}. Nenhuma delas diz qual é o
+evento.
 
-É a demonstração mais direta do argumento deste livro: o componente que não sabe o nome
-de nada é o único capaz de reagir ao que ainda não tem nome. O que lhe falta ---
+É uma demonstração direta do argumento deste livro: para reagir ao que ainda não tem nome,
+é preciso um critério de normalidade, não uma lista de eventos. O que falta ---
 dizer \emph{o que} está acontecendo --- é o que os \cref{cap:binarios,cap:mundoaberto}
 e, em outro registro, a \cref{parte:explicabilidade} vão perseguir.
 \end{exemplo}
@@ -535,19 +566,22 @@ um evento inédito.
 \item \textbf{Período cego.} São necessárias aproximadamente quinhentas janelas normais,
 com passo de \SI{10}{\second}
 --- cerca de uma hora e vinte e três minutos --- antes que o modelo esteja disponível. E
-o relógio reinicia a cada mudança de válvula. O \cref{cap:segmentacao} troca esse ciclo por um
-modelo que não precisa de retreinamento.
+o relógio reinicia a cada mudança de válvula, depois da espera por estabilização. Somadas as
+duas etapas, nas figuras dos poços 1 e 3 a rede volta a opinar cerca de duas horas e quarenta
+minutos após a última manobra, e durante a espera nem o diagrama emite veredito. O
+\cref{cap:segmentacao} evita esse ciclo com um modelo treinado uma única vez, ao custo de
+exigir eventos anotados.
 
-\item \textbf{Limiar único e global.} Um único $\tau$ para todos os sensores e todos os
-regimes. Um evento que afete fortemente um sensor e pouco os demais pode ser diluído no
-erro agregado.
+\item \textbf{Limiar único sobre o erro agregado.} Em cada poço, um só $\tau$ vale para os
+cinco sinais em conjunto. Um evento que afete fortemente um sensor e pouco os demais pode
+ser diluído no agregado.
 
 \item \textbf{Hipótese de normalidade sobre o erro.} A regra $\mu + 3\sigma$ pressupõe
 uma distribuição que os dados não seguem exatamente. Na prática funciona, mas a taxa de
 falso positivo nominal de $0{,}135\,\%$ (unilateral) não deve ser levada ao pé da letra.
 
-\item \textbf{Avaliação limitada.} Três poços e quatro eventos. É evidência forte de
-funcionamento e evidência fraca de generalização.
+\item \textbf{Avaliação limitada.} Três poços e quatro eventos. É evidência de que o
+sistema funcionou nesses casos e evidência fraca de generalização.
 
 \end{enumerate}
 
@@ -564,12 +598,12 @@ anomalia --- com um autoencoder LSTM que comprime janelas de quinhentos segundos
 sensores em quatro dimensões latentes. A relação entre os componentes é de mão dupla: o
 diagrama seleciona os dados normais que treinam o autoencoder, e o autoencoder cobre os
 eventos que o diagrama não enumera. O limiar de detecção é $\mu + 3\sigma$ sobre o SMAPE
-de reconstrução, convertido em três níveis de risco. O sistema opera em mais de vinte
-unidades flutuantes e mais de duzentos e cinquenta poços. O acréscimo do autoencoder ao
+de reconstrução, e o alerta é graduado em três níveis de risco. O artigo que descreve o
+sistema reporta mais de vinte unidades flutuantes e mais de duzentos e cinquenta poços. O acréscimo do autoencoder ao
 diagrama eleva a acurácia de $0{,}9727$ para $0{,}9894$ e a medida $F_1$ de $0{,}9758$
-para $0{,}9917$, resultado competitivo com o estado da arte na detecção de fechamento
-espúrio de DHSV. Quatro eventos reais em três poços confirmam o funcionamento em campo,
-inclusive para um evento fora do catálogo. A limitação decisiva é que o sistema detecta
+para $0{,}9917$, na mesma faixa dos valores publicados para o fechamento espúrio
+de DHSV em outros conjuntos. Quatro eventos reais em três poços ilustram o funcionamento, inclusive
+para um evento fora do catálogo. A limitação decisiva é que o sistema detecta
 sem classificar --- e é essa lacuna que o restante da Parte II ataca.}
 
 \begin{exercicios}
@@ -612,9 +646,10 @@ sem classificar --- e é essa lacuna que o restante da Parte II ataca.}
       adicional do diagrama de decisão.
 \item \citet{Machado2022}, \citet{Marins2021} e \citet{Turan2021} --- os trabalhos
       comparados na \cref{tab:dual-literatura}.
-\item \citet{aranha2023system} e \citet{Aranha2024} --- descrição de sistemas de
-      monitoramento em operação, com os requisitos de campo que motivaram a arquitetura
-      dual.
-\item \citet{Malhotra2015LongST} --- referência clássica sobre autoencoders LSTM para
-      detecção de anomalias em séries temporais.
+\item \citet{aranha2023system} --- o artigo que descreve o sistema deste capítulo, com os
+      requisitos de campo que motivaram a arquitetura dual. \citet{Aranha2024} tratam da
+      previsão de anomalias em válvulas de segurança de subsuperfície.
+\item \citet{Malhotra2015LongST} --- referência clássica de LSTM para detecção de anomalias
+      por erro de predição; a variante codificador-decodificador, com erro de reconstrução,
+      está em \citet{Malhotra2016EncDec}.
 \end{leituras}
