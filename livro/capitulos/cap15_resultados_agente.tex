@@ -407,8 +407,8 @@ apresentada ao operador como hipótese.
 
 \subsection{O achado incômodo}
 
-Quatro das sete classes --- 2, 6, 7 e 8 --- receberam nomes contendo
-\emph{telemetry loss}, perda de telemetria.
+Três das sete classes --- 6, 7 e 8 --- receberam nomes consolidados contendo
+\emph{telemetry loss}, perda de telemetria (\cref{tab:ag-nomes}).
 
 Isso não é uma característica física dos eventos. É um artefato do 3W: em muitas
 instâncias, o início da anomalia coincide com sensores de fundo reportando NaN ou zero.
@@ -418,7 +418,7 @@ inclui uma correlação espúria entre anomalia e falha de telemetria.
 \begin{destaque}[Quando o modelo revela o conjunto de dados]
 O \cref{cap:dados} já havia alertado, na \cref{sec:dados-telemetria}, para essa
 correlação. O que este resultado acrescenta é que ela é \textbf{forte o bastante para
-dominar a descrição gerada} de quatro classes distintas.
+dominar a descrição gerada} de três classes distintas.
 
 A implicação é séria: qualquer modelo treinado no 3W pode estar aprendendo, em parte, a
 detectar falha de telemetria em vez de detectar a anomalia. Os resultados de todos os
@@ -440,7 +440,7 @@ confusão dos capítulos anteriores tornou esse artefato visível.
   \item \textbf{Passagem única de inferência.} Sem agregação de múltiplas amostragens,
         que tipicamente melhora consistência.
   \item \textbf{Apenas dados públicos.} Somente o 3W, com todos os seus artefatos.
-  \item \textbf{Confundimento de telemetria.} Discutido acima; afeta quatro das sete
+  \item \textbf{Confundimento de telemetria.} Discutido acima; aparece nos nomes de três das sete
         classes avaliadas.
   \item \textbf{Amostras pequenas por classe.} A classe 9 tem $n = 11$ no Estudo 2. Os
         intervalos de confiança correspondentes são largos.
@@ -477,7 +477,7 @@ um padrão a testar em avaliações controladas. Os nomes gerados convergem para
 consideradas fisicamente plausíveis na análise qualitativa
 em cinco das sete classes, com destaque para a classe 2 --- \emph{Downhole Isolation
 Event with Wellhead Depressurization} ---, e a taxa de convergência é proposta como
-métrica de confiança não supervisionada. Quatro classes receberam nomes contendo
+métrica de confiança não supervisionada. Três classes receberam nomes contendo
 ``perda de telemetria'', levantando a hipótese de um artefato do 3W forte o bastante para
 dominar a descrição e exigir ressalva sobre os resultados que usam esse conjunto.}
 
