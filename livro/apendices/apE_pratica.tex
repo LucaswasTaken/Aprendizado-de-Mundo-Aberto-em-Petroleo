@@ -12,8 +12,8 @@ duas aulas que vieram logo depois do minicurso do 3W Toolkit, e é destinado a e
 cursos, oficinas e disciplinas de aprendizado de máquina aplicado a séries temporais
 multivariadas. Ele substitui uma versão anterior, apresentada no 4th Workshop on 3W, em
 outubro de 2025, e escrita antes da adoção do toolkit, com um autoencoder em
-TensorFlow \citep{Lopes2025IntroMTS}. As gravações desse workshop cobrem a versão
-anterior; por isso, números e código diferem dos descritos aqui.
+TensorFlow \citep{Lopes2025IntroMTS}. As gravações disponíveis são as do 4th Workshop e cobrem a
+versão anterior; por isso, números e código diferem dos descritos aqui.
 
 \begin{destaque}[O papel do 3W Toolkit]
 O 3W Toolkit é o pacote Python mantido no mesmo repositório que o conjunto de dados. Nos
@@ -23,7 +23,7 @@ cadernos, ele é chamado diretamente, sempre primeiro: carga dos arquivos Parque
 \texttt{Windowing}, atributos estatísticos com \texttt{StatisticalFeatures},
 classificadores com \texttt{SklearnModelsConfig}, métricas, matriz de confusão e
 agrupamento hierárquico por DTW. O que o toolkit ainda não oferece --- autoencoder
-recorrente, OCSVM, t-SNE e UMAP, balanceamento de classes, $K$-médias, MeanShift e
+recorrente, OCSVM, t-SNE e UMAP, balanceamento de classes, K-means, MeanShift e
 DBSCAN --- fica em \texttt{src/}, depois da parte do toolkit, e é marcado como
 extensão. O toolkit não é o foco deste livro, mas usá-lo torna o caminho mais curto e
 mais fácil de comparar com outros trabalhos sobre o 3W.
@@ -68,7 +68,7 @@ Autoencoder LSTM, limiar de reconstrução e OCSVM &
 \cref{cap:aprendizado,cap:binarios} \\
 \addlinespace
 \texttt{5\_clustering\_methods} &
-DTW hierárquico do toolkit; $K$-médias, DBSCAN e MeanShift &
+DTW hierárquico do toolkit; K-means, DBSCAN e MeanShift &
 \cref{cap:novidades,cap:mundoaberto} \\
 \bottomrule
 \end{tabular}
@@ -161,7 +161,7 @@ Executa quatro etapas.
   \item \textbf{Partição por evento} com \texttt{KFoldSplitter} sobre os eventos reais,
         com o escalonador ajustado apenas nos eventos de treino de cada dobra.
   \item \textbf{Janelamento} com \texttt{Windowing}, produzindo janelas de forma
-        $(300, 3)$, salvas em \texttt{processed\_data/} para os demais cadernos.
+        $(300, 3)$. Elas ficam salvas para os demais cadernos, em \texttt{processed\_data/}.
 \end{enumerate}
 
 Com a configuração padrão, o caderno mantém 434 eventos. A classe 6 fica com apenas
@@ -177,12 +177,14 @@ O caderno 1 implementa uma política explícita:
 apenas dados reais.}
 \end{quote}
 
+Na configuração padrão, as instâncias desenhadas entram no treinamento junto com as simuladas.
+
 \begin{destaque}[Uma política diferente da adotada no livro]
 O \cref{cap:reproducao} descreve outra escolha: incluir instâncias simuladas apenas nas
 classes com menos de trinta instâncias reais, e excluir sempre as desenhadas.
 
 As duas políticas são defensáveis e respondem a preocupações distintas. A do recurso
-maximiza o volume de treinamento e preserva a honestidade da avaliação; a do livro
+maximiza o volume de treinamento e mantém o teste só com dados reais; a do livro
 minimiza a contaminação do treinamento por idealizações.
 
 O que \emph{não} é defensável --- e é comum na literatura --- é misturar as três
@@ -231,7 +233,7 @@ se aplica às figuras de espaço latente dos \cref{cap:mundoaberto,cap:mahalanob
 
 \section{Caderno 3: aprendizado não supervisionado}
 
-Corresponde aos \cref{cap:profundo,cap:dual}. Treina sobre janelas da classe 0 e testa
+Corresponde aos \cref{cap:profundo,cap:novidades,cap:dual}. Treina sobre janelas da classe 0 e testa
 sobre janelas normais e das classes 3, 4 e 8, dobra a dobra. Primeiro, uma OCSVM do
 scikit-learn; depois, um autoencoder LSTM, escrito em PyTorch, cujo erro de reconstrução
 é o escore de anomalia.
@@ -264,13 +266,13 @@ evita divergência do estado interno \\
 Inicialização ortogonal nos pesos recorrentes & Preserva a norma do estado ao longo dos
 300 passos \\
 \addlinespace
-Recorte de gradiente (\texttt{clipnorm=1{,}0}) & Contém o gradiente explosivo típico de
+Recorte de gradiente, com norma máxima $1{,}0$ & Contém o gradiente explosivo típico de
 sequências longas \\
 \addlinespace
 Taxa de aprendizado \num{0.0005} & Conservadora; troca velocidade por convergência
 confiável \\
 \addlinespace
-Saída sigmoide & Casa com o intervalo $[0,1]$ produzido pelo escalonamento Min-Max \\
+Saída sigmoide & Limita a reconstrução a $[0,1]$; supõe entradas nesse intervalo, como as do escalonamento Min-Max \\
 \addlinespace
 Semente fixa antes de criar o modelo & Mesmos pesos iniciais e mesma ordem de lotes
 em cada execução \\
@@ -279,14 +281,14 @@ em cada execução \\
 \end{table}
 
 \begin{destaque}[Estabilidade não é detalhe de implementação]
-Todas as linhas da \cref{tab:pratica-ae} existem porque a alternativa falha. Um
+Várias linhas da \cref{tab:pratica-ae} existem porque a alternativa pode falhar. Um
 autoencoder LSTM sobre 300 passos com ativação ReLU e sem recorte de gradiente diverge
 com frequência, e a falha se manifesta como perda que vira NaN no meio do treinamento ---
 sintoma que o iniciante costuma atribuir aos dados.
 
-O sistema do \cref{cap:dual}, que opera em campo, adotou ReLU e funcionou por trabalhar
-com um gargalo muito mais estreito, de apenas quatro dimensões. A lição é que essas
-escolhas interagem, e nenhuma delas é universalmente correta.
+O sistema do \cref{cap:dual}, que opera em campo, adotou ReLU com camadas bem menores: 16
+unidades e um gargalo de quatro dimensões. Não se testou se é isso que evita a divergência. A
+lição é que essas escolhas interagem, e nenhuma delas é universalmente correta.
 \end{destaque}
 
 \subsection{O limiar}
@@ -308,8 +310,8 @@ metrics = detector.evaluate_detection()
 Duas políticas estão implementadas: percentil dos erros normais, e $\mu + 2\sigma$. São
 exatamente as duas alternativas discutidas nos \cref{cap:dual,cap:mahalanobis} --- ali com
 $k = 3$ e com o percentil 95, respectivamente. Comparar as duas sobre os mesmos erros é
-uma forma direta de ver que a escolha do limiar move o compromisso entre detecção e
-alarme falso muito mais do que a escolha da arquitetura. O limiar é calculado sobre as
+uma forma direta de ver que a escolha do limiar, sozinha, move o compromisso entre detecção e
+alarme falso, sem mudar nada na arquitetura. O limiar é calculado sobre as
 janelas normais de \emph{treino}, nunca sobre as de teste.
 
 \begin{destaque}[Uma AUC boa demais]
@@ -323,7 +325,7 @@ dados, o tornou fácil.
 
 \subsection{A alternativa geométrica}
 
-O caderno começa, na verdade, pela máquina de vetores de suporte de uma classe, usada
+O caderno começa pela máquina de vetores de suporte de uma classe, usada
 diretamente do scikit-learn. O \texttt{SklearnModelsConfig} do toolkit não a aceita,
 porque o estimador não tem o método \texttt{score} exigido pelo protocolo do toolkit:
 
@@ -388,9 +390,9 @@ existe em operação. Como o \cref{cap:aprendizado} argumenta, é a acurácia ba
 e não a reamostragem do teste --- o instrumento correto para lidar com desbalanceamento
 na avaliação.
 
-Note ainda que a classe 4 está entre as selecionadas. É a classe sintomática que aparece
-no fundo de todas as tabelas do livro. Ver isso acontecer com uma floresta aleatória, em
-uma execução de poucos minutos, é a forma mais econômica de entender o argumento do
+Note ainda que a classe 4 está entre as selecionadas. É uma das duas classes sintomáticas, e a
+mais fraca do ensemble binário no \cref{cap:binarios}. Ver se isso se repete com uma floresta
+aleatória, em uma execução de poucos minutos, é a forma mais econômica de examinar o argumento do
 \cref{cap:sintese} sobre taxonomia.
 \end{destaque}
 
@@ -399,9 +401,11 @@ A última seção do caderno faz uma pergunta incômoda: uma floresta aleatória
 dizer de que poço vem uma janela? Com o \texttt{Normalize}, que preserva o nível absoluto
 dos sensores, acerta em cerca de $96\,\%$ das janelas; com Min-Max por evento, em cerca
 de $57\,\%$. E a acurácia balanceada da classificação de falhas cai de cerca de $0{,}90$,
-com dobras por evento, para cerca de $0{,}30$, com dobras por poço. A amostra é pequena,
-mas o recado é o do \cref{cap:dados}: sem partição por poço, parte do que o modelo
-aprende é o poço, e não a falha.
+com dobras por evento, para cerca de $0{,}30$, com dobras por poço. Fica perto do acaso entre três
+classes. Parte da queda pode vir da própria divisão: a amostra é pequena, e uma classe
+concentrada em poucos poços quase some do treino quando eles vão para o teste. Ainda assim, o
+recado é o do \cref{cap:dados}: sem partição por poço, parte do que o modelo aprende pode ser o
+poço, e não a falha.
 \end{destaque}
 
 \section{Caderno 5: métodos de agrupamento}
@@ -422,7 +426,7 @@ scikit-learn.
 \toprule
 \textbf{Algoritmo} & \textbf{Seleção de parâmetros} & \textbf{Observação} \\
 \midrule
-$K$-médias & Cotovelo e silhueta sobre uma faixa de $K$ &
+K-means & Cotovelo e silhueta sobre uma faixa de $K$ &
 Comparado em espaço escalonado e em 50 componentes principais \\
 \addlinespace
 MeanShift & Largura de banda estimada dos dados &
@@ -435,20 +439,19 @@ DBSCAN & Varredura de $\varepsilon$ com curva de $k$-distância, $k = 4$ &
 \end{table}
 
 A avaliação usa silhueta, índice de Rand ajustado e a acurácia do melhor pareamento entre
-grupos e classes, pelo método húngaro. Com a configuração padrão, os grupos são
-compactos, mas nenhum método recupera as três classes: o índice de Rand ajustado fica
-em torno de $0{,}5$.
+grupos e classes, pelo método húngaro. Com a configuração padrão, nenhum método recupera as três
+classes: o índice de Rand ajustado fica em torno de $0{,}5$.
 
 \begin{destaque}[Reconhecendo o \cref{cap:mundoaberto} em escala reduzida]
 O caderno 5 é o ciclo de mundo aberto sem a etapa de rejeição: agrupa, avalia a coesão e
 tenta interpretar cada grupo.
 
-Ao executá-lo, o leitor encontra --- em minutos, e por conta própria --- os dois achados
-que estruturam o \cref{cap:mundoaberto}: a silhueta é baixa no espaço bruto, e o número
-de grupos que os índices sugerem raramente coincide com o número de classes.
+Ao executá-lo, o leitor encontra --- em minutos, e por conta própria --- a dificuldade central do
+\cref{cap:mundoaberto}: os grupos que um algoritmo acha não coincidem com as classes, e o número
+de grupos que os índices sugerem pode não ser o número de classes.
 
-O \cref{cap:mahalanobis} explica por quê. Executar antes de ler torna a explicação bem
-mais convincente.
+O \cref{cap:mahalanobis} propõe uma explicação: a falta de estrutura de classe no espaço em que se
+agrupa. Executar antes de ler torna a leitura bem mais concreta.
 \end{destaque}
 
 \section{Diferenças em relação às configurações do livro}
@@ -464,19 +467,19 @@ mais convincente.
 \textbf{Aspecto} & \textbf{Recurso} & \textbf{Livro} \\
 \midrule
 Sensores & Três (P-PDG, P-TPT, T-TPT) &
-Quatro ou cinco, conforme o capítulo \\
+Quatro, cinco ou oito, conforme o capítulo \\
 \addlinespace
 Janela & 300 pontos, subamostrados a 1:5 &
-200 a 500 pontos na frequência original \\
+150 a \num{7500} amostras, conforme o capítulo (\cref{tab:dados-janelas}) \\
 \addlinespace
 Instâncias por classe & Até 50 arquivos &
 Todas as disponíveis \\
 \addlinespace
 Partição & Três dobras por evento; treino com real, simulado e desenhado, teste só com real &
-Partição temporal $80/20$; simulado só em classes escassas \\
+Temporal $80/20$ nos \cref{cap:binarios,cap:closedworld}; simulado só em classes escassas \\
 \addlinespace
 Escalonamento & \texttt{Normalize} do toolkit, ajustado no treino de cada dobra &
-Min-Max onde o autoencoder tem saída sigmoide; $z$-score para Mahalanobis \\
+Min-Max no sistema dual; padronização por escore-$z$ na segmentação \\
 \addlinespace
 Latente do autoencoder & 16 a 32 dimensões, 64 unidades LSTM &
 4 a 128 dimensões, conforme o capítulo \\

@@ -12,6 +12,16 @@ implementar à parte o que é específico de cada capítulo. O \cref{cap:pratica
 essa divisão de trabalho em escala de aula, e a Seção~\ref{sec:rep-implementacoes} descreve
 uma implementação de cada técnica feita assim.
 
+\begin{destaque}[Limites de reprodução desta edição]
+O repositório desta edição não contém os scripts originais de treinamento e avaliação, as tabelas
+derivadas em formato legível por máquina, as sementes das execuções, os ambientes
+congelados nem os registros completos das chamadas ao serviço de linguagem. O
+identificador exato do endpoint NIM e sua revisão também não estão documentados nas
+fontes disponíveis. Assim, os parâmetros deste apêndice permitem reconstrução aproximada, mas
+não repetição bit a bit nem auditoria independente de todos os números. Esses itens são
+lacunas de evidência, não valores a serem inferidos.
+\end{destaque}
+
 \section{Dados}
 
 \subsection{O 3W}
@@ -45,9 +55,9 @@ Sempre excluído \\
 Instâncias \emph{DRAWN} são construções idealizadas do especialista. Elas representam o
 que o evento \emph{deveria} parecer, não o que os sensores registraram.
 
-Incluí-las eleva artificialmente as métricas, porque o modelo aprende a reconhecer a
+Incluí-las pode elevar artificialmente as métricas, porque o modelo aprende a reconhecer a
 idealização em vez do fenômeno. A exclusão é uma decisão de honestidade metodológica, e
-custa desempenho reportado.
+pode custar desempenho reportado.
 \end{destaque}
 
 \subsection{Dados operacionais}
@@ -93,7 +103,9 @@ ambiciosa. É deliberado: um sistema destinado a operar em unidade flutuante pre
 caber em infraestrutura disponível a bordo ou em nuvem de custo controlado.
 
 O ensemble completo ocupa \SI{21}{\mega\byte} e responde em \SI{405}{\milli\second}
-(\cref{cap:closedworld}). Nenhum resultado do livro depende de escala computacional.
+(\cref{cap:closedworld}). Os resultados dos métodos numéricos não dependem de escala
+computacional. A exceção é a camada de linguagem: o modelo do \cref{cap:resultados-agente} roda em
+serviço externo e não cabe nesse hardware.
 \end{destaque}
 
 \section{Hiperparâmetros}
@@ -120,7 +132,7 @@ Tamanho de lote & 100 \\
 Ativação & ReLU \\
 Normalização & Min-Max \\
 Ruído de aumento & 0 a $0{,}5\,\%$ \\
-Amostras de treinamento & $\approx 500$ janelas normais (passo de \SI{10}{\second}, $\approx \SI{5000}{\second}$) \\
+Amostras de treinamento & $\approx 500$ janelas normais (uma a cada \SI{10}{\second}, $\approx \SI{5000}{\second}$) \\
 Limiar & $\mu + 3\sigma$ sobre o SMAPE de treinamento \\
 Níveis de risco & baixo $< 30\,\%$; médio $30$--$70\,\%$; alto $> 70\,\%$ \\
 \bottomrule
@@ -138,14 +150,15 @@ Níveis de risco & baixo $< 30\,\%$; médio $30$--$70\,\%$; alto $> 70\,\%$ \\
 \toprule
 \textbf{Item} & \textbf{Valor} \\
 \midrule
-Arquitetura & Entrada $(T,S)$ $\to$ LSTM 32--128 $\to$ Dropout 0,1--0,5 $\to$
+Entrada & $(T,S)$, com os valores da \cref{tab:dados-janelas} \\
+Arquitetura & LSTM 32--128 $\to$ Dropout 0,1--0,5 $\to$
 Dense 32--64 ReLU $\to$ Dense 1 sigmoide \\
 Busca de hiperparâmetros & Busca aleatória, 100 combinações por classe \\
 Épocas & 25, com parada antecipada e paciência 5 \\
 Tamanho de lote & 64 \\
 Otimizador & Adam \\
 Perda & Entropia cruzada binária \\
-Partição & Temporal, $80/20$ \\
+Partição & Temporal, $80/20$, dentro de cada instância \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -156,8 +169,11 @@ sobrepõem, e uma janela do conjunto de teste pode compartilhar amostras com uma
 treinamento.
 
 A partição temporal --- primeiros $80\,\%$ para treinamento, últimos $20\,\%$ para teste
---- elimina o vazamento e produz números menores e honestos. Comparações com trabalhos
-que usam partição aleatória são, por isso, desfavoráveis a este.
+--- evita essa sobreposição e tende a produzir números menores. Comparações com trabalhos que usam partição aleatória tendem, por isso,
+a ser desfavoráveis a este.
+
+Ela não separa poços: o teste é o fim das mesmas instâncias usadas no treinamento. Para medir a
+generalização a um poço novo, é preciso separar também por poço.
 \end{destaque}
 
 \subsection{Ciclo de mundo aberto (\cref{cap:mundoaberto})}
@@ -173,12 +189,12 @@ que usam partição aleatória são, por isso, desfavoráveis a este.
 \midrule
 Autoencoder & Entrada $(200,4)$ $\to$ LSTM 32 $\to$ LSTM 8 $\to$ Dense 16 (latente)
 $\to$ LSTM 8 $\to$ LSTM 32 $\to$ Dense$(4 \times 200)$ \\
-Compressão & $800 \to 16$, fator $50$ \\
+Compressão & $800 \to 16$, fator $50$; o ponto mais estreito, na segunda LSTM, tem 8 valores \\
 Classificador latente & Dense 64 $\to$ Dropout 0,3 $\to$ Dense 32 $\to$ Dropout 0,2
 $\to$ Dense 1 sigmoide \\
 Limiar do voto & $\tau = 0{,}65$ \\
 Estimador de $K$ & Floresta aleatória com oito atributos \\
-Salvaguarda & Dois terços \\
+Salvaguarda & No máximo um terço descartado por grupo \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -194,20 +210,20 @@ Salvaguarda & Dois terços \\
 \toprule
 \textbf{Item} & \textbf{Valor} \\
 \midrule
-Entrada & $(L, 1)$, um modelo por sensor \\
+Entrada & $(L, 1)$, com $L = 200$: um sensor por vez \\
 Codificador 1 & Conv1D(32,5) + BN, $\times 2$; MaxPool(2); Dropout 0,2 \\
 Codificador 2 & Conv1D(64,5) + BN, $\times 2$; MaxPool(2); Dropout 0,2 \\
 Gargalo & Conv1D(128,5) + BN, $\times 2$ \\
 Decodificador 1 & UpSampling(2); concatenação com 64; Conv1D(64,5) + BN, $\times 2$ \\
 Decodificador 2 & UpSampling(2); concatenação com 32; Conv1D(32,5) + BN, $\times 2$ \\
 Saída & Conv1D(1,1) sigmoide; limiar 0,5 \\
-Janela & 200 passos $\times$ 4 variáveis; deslizamento de 100 passos, passo
+Janela & 200 passos de cada uma das 4 variáveis; deslizamento de 100 passos, com um passo a cada
 \SI{5}{\second} \\
 Pré-processamento & Imputação; padronização; remoção de ruído por ondaletas \\
 Validação & Cruzada estratificada, cinco dobras, só dentro do conjunto de treinamento \\
 Otimizador & Adam; 30 a 50 épocas \\
-Dados de treinamento & Intervalos de eventos importantes, escolhidos com variação; não incluem
-os dados avaliados nas tabelas por poço \\
+Dados de treinamento & Intervalos de eventos importantes, escolhidos com variação, com dados do
+3W; não incluem os dados avaliados nas tabelas por poço \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -271,50 +287,45 @@ Essas técnicas alterariam custo e desempenho em direções que precisam ser med
 resultados do \cref{cap:resultados-agente} descrevem apenas a configuração documentada.
 \end{destaque}
 
-\begin{destaque}[Limites de reprodução desta edição]
-O repositório desta edição não contém os scripts de treinamento e avaliação, as tabelas
-derivadas em formato legível por máquina, as sementes das execuções, os ambientes
-congelados nem os registros completos das chamadas ao serviço de linguagem. O
-identificador exato do endpoint NIM e sua revisão também não estão documentados nas
-fontes disponíveis. Assim, os parâmetros deste apêndice permitem reconstrução aproximada, mas
-não repetição bit a bit nem auditoria independente de todos os números. Esses itens são
-lacunas de evidência, não valores a serem inferidos.
-\end{destaque}
-
 \section{Valores a confirmar em nova rodada}
 \label{sec:rep-pendencias}
 
-Alguns números do livro foram conferidos entre si nesta versão e corrigidos por conta, sem
-refazer o experimento. Outros continuam sem um dado que o texto não registra. A
-\cref{tab:rep-pendencias} lista os dois casos.
+Alguns números do livro foram calculados a partir de outros do próprio livro, sem refazer o
+experimento. Outros dependem de um dado que as fontes não registram. A \cref{tab:rep-pendencias}
+lista os dois tipos.
 
 \begin{table}[htbp]
 \centering
-\caption{Valores calculados ou incompletos nesta versão, e o que falta para confirmá-los.}
+\caption{Valores calculados ou incompletos, e o que falta para confirmá-los.}
 \label{tab:rep-pendencias}
 \small
 \begin{tabular}{p{2.0cm}p{5.6cm}p{5.6cm}}
 \toprule
 \textbf{Capítulo} & \textbf{O que se sabe} & \textbf{O que falta} \\
 \midrule
+\cref{cap:binarios,cap:mahalanobis} & Classificadores binários no espaço bruto: $0{,}87$ no
+primeiro e $0{,}691$ no segundo, em protocolos diferentes & O que mudou de um protocolo para o
+outro \\
+\addlinespace
 \cref{cap:closedworld} & Falsos negativos do critério analítico: $27{,}0\,\%$, calculados
 supondo o mesmo conjunto do classificador & Refazer a avaliação com as contagens dos dois
 métodos \\
 \addlinespace
 \cref{cap:closedworld} & $89\,\%$ de rejeição da classe 8, sobre instâncias reais &
-Número de instâncias, limiar e intervalo de confiança \\
+Número de instâncias, limiar, intervalo de confiança e a taxa de rejeição errada nas classes conhecidas \\
 \addlinespace
 \cref{cap:segmentacao} & Acurácia e IoU da U-Net vêm da mesma avaliação; o $F_1$ é calculado a
 partir da IoU & Predições originais por poço, para medir o $F_1$ e registrar a agregação
 global \\
 \addlinespace
-\cref{cap:segmentacao} & O autoencoder foi treinado uma vez, com o conjunto da U-Net, e
-quase não reconheceu o normal em sete poços & Confirmar como a acurácia dele foi contada, se o
-limiar foi calibrado e o propósito do teste. Avaliar os dois métodos nas mesmas
+\cref{cap:segmentacao} & O autoencoder foi treinado uma vez, com os trechos normais do
+conjunto da U-Net; em sete poços, uma das duas classes quase não foi reconhecida & Confirmar como a acurácia dele foi contada, se o
+limiar foi calibrado, qual é a classe positiva do $F_1$ e o propósito do teste. Avaliar os dois métodos nas mesmas
 amostras e na mesma unidade, com o autoencoder retreinado e o limiar calibrado; pode ser feito no 3W, como resultado novo \\
 \addlinespace
-\cref{cap:segmentacao} & A U-Net foi treinada uma vez, sem os dados avaliados nas tabelas & O
-desempenho em separado para poços sem nenhum trecho no treinamento \\
+\cref{cap:segmentacao} & A U-Net foi treinada uma vez, com dados do 3W e sem os dados avaliados
+nas tabelas & Se outros trechos dos dez poços entraram no treinamento; em caso afirmativo, o
+desempenho em separado para os que ficaram de fora \\
 \addlinespace
 \cref{cap:segmentacao} & Revocação SoftED do poço A3: zero, por coerência com a precisão e
 com a média & Os dados originais do A3, para contar os eventos anotados que chegam à
@@ -323,8 +334,15 @@ métrica \\
 \cref{cap:mahalanobis} & $4{,}5\,\%$ de falsos alarmes com limiar no percentil 95 & Medir a
 taxa em poços fora da calibração \\
 \addlinespace
+\cref{cap:mahalanobis} & Taxas de detecção de cada classe escondida & A unidade avaliada (janela ou
+segmento), o conjunto de referência, a regularização da covariância e o espaço em que os
+classificadores binários foram aplicados \\
+\addlinespace
 \cref{cap:resultados-agente} & 191 segmentos, com simuladas permitidas nas classes com menos
 de trinta instâncias reais & A lista dos segmentos, com a procedência de cada um \\
+\addlinespace
+\cref{cap:resultados-agente} & $89{,}7\,\%$ de novidade reconhecida em 611 avaliações & A taxa com
+que o agente declara incompatível um segmento de classe conhecida \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -338,8 +356,9 @@ para carregar, imputar, escalar, janelar, particionar e medir; o que o toolkit a
 oferece está implementado à parte e marcado como tal. Os modelos estão em PyTorch, que
 já vem com o toolkit. O arquivo \texttt{implementacoes/indice.json} lista cada técnica
 com capítulo, seção, arquivo e comando, e cada pasta tem o seu README com o que difere
-do livro. O exemplo do \cref{cap:aprendizado} usa o SoftED do toolkit, disponível nas
-versões posteriores à 3.4.1.
+do livro. A pasta usa o toolkit 3.4.1; a exceção é o exemplo do \cref{cap:aprendizado}, que usa o
+SoftED do toolkit, disponível só em versões posteriores. O recurso do \cref{cap:pratica} usa a
+3.2.1, em uma instalação separada.
 
 \begin{table}[htbp]
 \centering
@@ -389,10 +408,11 @@ protocolo, mesma métrica; varia-se apenas o gerador da representação.
 partição para comprimentos de janela de \SI{150}{\second} a \SI{7500}{\second}.
 
 \item[Validação (\cref{cap:resultados-agente}).] Apresentam-se ao agente decisões
-corretas e incorretas de um classificador; mede-se precisão e revocação no julgamento.
+de classe corretas e incorretas; mede-se precisão e revocação no julgamento.
 
-\item[Novidade com agente (\cref{cap:resultados-agente}).] Apresentam-se os perfis de
-todas as classes exceto a do segmento; acerto significa declarar incompatibilidade.
+\item[Novidade com agente (\cref{cap:resultados-agente}).] Apresenta-se um segmento sem o perfil
+da classe dele; acerto significa declarar incompatibilidade. As classes 1, 2, 3, 6, 7 e 8 são
+ocultadas aos pares, e a 9, sozinha.
 
 \item[Intervalos de confiança.] Wilson a $95\,\%$ (\cref{eq:for-wilson}) quando as
 contagens necessárias estão disponíveis; tabelas herdadas sem $n$ não permitem
@@ -403,11 +423,11 @@ padrão entre poços, e não apenas a média agregada.
 
 \end{description}
 
-\begin{destaque}[O item mais fácil de esquecer]
+\begin{destaque}[Média e desvio não bastam: publique a tabela por poço]
 Reportar a tabela completa por poço, e não só a média e o desvio padrão, foi o que permitiu
-conferir os números do \cref{cap:segmentacao}. A acurácia média de $0{,}500$ do autoencoder
-parecia o desempenho de uma moeda; poço a poço, ela mostra que em sete dos dez quase nada de
-normal foi reconhecido.
+conferir os números do \cref{cap:segmentacao}. A acurácia média de $0{,}498$ do autoencoder
+parecia o desempenho de uma moeda; poço a poço, ao lado do $F_1$, ela mostra que em sete dos dez uma
+das duas classes quase não foi reconhecida.
 
 Um sistema com desvio alto entre poços exige investigação por poço antes de uma decisão de
 implantação, ainda que sua média seja aceitável.
@@ -419,12 +439,14 @@ implantação, ainda que sua média seja aceitável.
   \item Obter o 3W e verificar a versão utilizada.
   \item Excluir instâncias \emph{DRAWN}; incluir \emph{SIMULATED} apenas nas classes com
         menos de trinta instâncias reais.
-  \item Usar partição temporal, nunca aleatória, sobre janelas deslizantes.
+  \item Usar partição temporal, nunca aleatória, sobre janelas deslizantes, e separar também por
+        poço quando a pergunta for a generalização a poços novos.
   \item Normalizar por poço, não globalmente.
   \item Fixar sementes e registrá-las.
   \item Reportar métricas por classe, não apenas a média global.
   \item Reportar desvio padrão entre poços.
-  \item Usar intervalo de Wilson para todas as proporções.
+  \item Usar intervalo de Wilson para todas as proporções, contando instâncias ou poços; janelas
+        sobrepostas não são casos independentes, e deixam o intervalo estreito demais.
   \item Registrar entradas e saídas da camada de linguagem, dado que o modelo servido por
         interface externa não é estritamente reprodutível.
   \item Documentar o prompt como código versionado.
