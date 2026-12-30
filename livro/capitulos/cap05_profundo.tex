@@ -8,8 +8,8 @@ do livro. Ao final, você será capaz de:
 \begin{itemize}[leftmargin=*,itemsep=0.2em]
   \item descrever a estrutura de um perceptron de múltiplas camadas e explicar por que
         ele é inadequado a séries temporais longas;
-  \item explicar, no nível das equações de estado, o que as células LSTM e GRU fazem e
-        que problema de gradiente elas atenuam;
+  \item explicar, no nível das equações de estado, o que a célula LSTM faz e que problema
+        de gradiente ela atenua, e situar a GRU como sua variante mais leve;
   \item aplicar convoluções unidimensionais a sinais e calcular o campo receptivo de uma
         pilha convolucional;
   \item descrever a estrutura de um autoencoder, interpretar seu espaço latente e usar o
@@ -36,7 +36,9 @@ Uma camada densa aplica uma transformação afim seguida de não linearidade:
 com $\vect{h}^{(0)} = \vect{x}$. Empilhando $L$ camadas obtém-se o \termo{perceptron de
 múltiplas camadas}{multilayer perceptron} (MLP). As não linearidades usadas neste livro
 são a ReLU, $\sigma(z) = \max(0, z)$, nas camadas ocultas, e a sigmoide,
-$\sigma(z) = 1/(1 + e^{-z})$, nas saídas binárias.
+$\sigma(z) = 1/(1 + e^{-z})$, nas saídas binárias. Nas saídas multiclasse usa-se a
+\ing{softmax}, $\operatorname{softmax}(\vect{z})_k = e^{z_k} / \sum_j e^{z_j}$, que
+transforma um vetor qualquer em valores positivos que somam um.
 
 Aplicar um MLP a uma série temporal exige achatá-la em um vetor de dimensão $T \cdot S$.
 Para $T = 200$ e $S = 4$, isso resulta em \num{800} entradas --- exatamente a
@@ -54,8 +56,8 @@ bruta de \num{800} dimensões atingem $0{,}691 \pm 0{,}162$ de acurácia, contra
 $0{,}755 \pm 0{,}171$ sobre a representação latente de um classificador multiclasse. A
 diferença observada é modesta e, sem uma análise pareada, não estabelece superioridade
 estatística. O fato de a representação bruta chegar tão perto ainda é informativo: as
-assinaturas dessas anomalias são, em boa medida, capturáveis por
-estatísticas de primeira ordem.
+assinaturas dessas anomalias são, em boa medida, capturáveis sem que se aprenda antes uma
+representação.
 \end{destaque}
 
 \subsection{Regularização}
@@ -72,7 +74,7 @@ Três mecanismos são usados de forma recorrente:
         \cref{cap:segmentacao}.
   \item \textbf{Parada antecipada} (\ing{early stopping}): interrompe o treinamento
         quando a perda de validação deixa de melhorar por um número fixo de épocas.
-        O \cref{cap:closedworld} usa paciência de cinco épocas.
+        O \cref{cap:binarios} usa paciência de cinco épocas.
 \end{itemize}
 
 \section{Redes recorrentes}
@@ -84,7 +86,7 @@ Uma rede recorrente processa a sequência mantendo um estado oculto:
   \vect{h}_t = \sigma\big( \mat{W}_{hh}\vect{h}_{t-1} + \mat{W}_{xh}\vect{x}_t + \vect{b} \big).
   \label{eq:rnn}
 \end{equation}
-A retropropagação através do tempo desdobra essa recorrência em $T$ passos, e o
+em que $\sigma$ é, tipicamente, a tangente hiperbólica. A retropropagação através do tempo desdobra essa recorrência em $T$ passos, e o
 gradiente em relação a $\vect{h}_1$ envolve o produto de $T$ jacobianas. Se os autovalores
 dominantes dessas matrizes forem menores que um, o gradiente decai exponencialmente e a
 rede não aprende dependências longas; se forem maiores, ele explode. É o
@@ -95,9 +97,10 @@ Para $T = 500$, como no \cref{cap:dual}, uma RNN simples é inviável.
 
 \subsection{A célula LSTM}
 
-A \termo{memória de curto prazo longa}{long short-term memory} (LSTM)
+A \termo{memória longa de curto prazo}{long short-term memory} (LSTM)
 \citep{Hochreiter1997} introduz um estado de célula $\vect{c}_t$ que se propaga por
-soma, não por produto matricial, e três portas que regulam o fluxo de informação:
+soma, não por produto matricial, e portas que regulam o fluxo de informação. Na forma
+usual hoje são três (a de esquecimento foi acrescentada depois do artigo original):
 
 \begin{align}
 \vect{f}_t &= \sigma\big(\mat{W}_f [\vect{h}_{t-1}, \vect{x}_t] + \vect{b}_f\big)
@@ -114,18 +117,13 @@ soma, não por produto matricial, e três portas que regulam o fluxo de informa�
   && \text{(estado oculto)} \label{eq:lstm-h}
 \end{align}
 
-onde $\odot$ denota produto elemento a elemento. A \cref{eq:lstm-cell} é o coração do
-mecanismo: quando $\vect{f}_t \approx \vect{1}$ e $\vect{i}_t \approx \vect{0}$, o
-estado de célula é copiado inalterado, e o gradiente flui sem atenuação.
-
-\begin{destaque}[A LSTM ao longo das Partes II e III]
-O \cref{cap:dual} usa uma pilha LSTM(16)--LSTM(4) como codificador e o espelho como
-decodificador. O \cref{cap:mundoaberto} usa LSTM(32)--LSTM(8) com camada densa latente
-de dimensão 16. O \cref{cap:mahalanobis} usa LSTM(256)--LSTM(128) com latente de
-dimensão 128. A tendência de crescimento não é acidental: reflete o aumento da
-quantidade de dados e a mudança de objetivo, de reconstrução para representação
-discriminativa.
-\end{destaque}
+onde $\odot$ denota produto elemento a elemento, $[\vect{h}_{t-1}, \vect{x}_t]$ é a
+concatenação dos dois vetores e, nestas equações, $\sigma$ é sempre a sigmoide. É isso que
+faz de $\vect{f}_t$, $\vect{i}_t$ e $\vect{o}_t$ \emph{portas}: cada componente vale entre
+$0$ (fechada) e $1$ (aberta) e multiplica o que passa por ela. A \cref{eq:lstm-cell} é o
+coração do mecanismo: quando $\vect{f}_t \approx \vect{1}$ e
+$\vect{i}_t \approx \vect{0}$, o estado de célula é copiado inalterado, e o gradiente
+flui por ele sem atenuação.
 
 \subsection{GRU}
 
@@ -161,11 +159,15 @@ seguidos de subamostragem por 2, e um gargalo com mais duas convoluções de nú
 Partindo de campo $r=1$ e salto $j=1$, cada convolução atualiza
 $r\leftarrow r+4j$; cada \ing{pooling} de núcleo e passo 2 atualiza
 $r\leftarrow r+j$ e $j\leftarrow2j$. Os valores após os dois blocos são
-$(r,j)=(28,4)$; as duas convoluções do gargalo levam a $r=60$ amostras. O valor depende
-da convenção de borda, mas não ultrapassa oitenta nessa arquitetura.
+$(r,j)=(28,4)$; as duas convoluções do gargalo levam a $r=60$ amostras. As convoluções do
+caminho de expansão ainda ampliam esse contexto, e cada amostra da saída depende de 84
+amostras da entrada.
 
-O cálculo importa: se o campo receptivo fosse menor que a duração característica do
-evento, a rede não poderia, em princípio, reconhecê-lo.
+O cálculo diz quanto de contexto a rede enxerga ao decidir o rótulo de uma amostra: menos
+da metade da janela de 200. Isso basta para reconhecer uma \emph{transição} que caiba
+nesse trecho, como um degrau de pressão, e achar onde o evento começa. Não basta para
+reconhecer, só pela forma, uma deriva lenta que leve muito mais tempo para se tornar
+visível: nesses casos a rede depende do nível dos sinais, e não da dinâmica.
 \end{exemplo}
 
 \subsection{Convolução \emph{versus} recorrência}
@@ -199,25 +201,39 @@ de reconstrução
   \mathcal{D}\big( \mat{X}_i,\; h_{\psi}(g_{\phi}(\mat{X}_i)) \big),
   \label{eq:ae}
 \end{equation}
-com $d \ll T \cdot S$. O vetor $\vect{z} = g_{\phi}(\mat{X})$ é a
+com $d \ll T \cdot S$ e $\mathcal{D}$ uma medida de discrepância entre a janela e sua
+reconstrução, como o erro quadrático médio ou o SMAPE (\cref{eq:smape}). O vetor $\vect{z} = g_{\phi}(\mat{X})$ é a
 \termo{representação latente}{latent representation}.
 \end{definicao}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{autoencoder.png}
-\caption{Estrutura de um autoencoder: o codificador comprime a entrada até uma
-representação latente de baixa dimensão e o decodificador tenta reconstruí-la. A
-restrição $d \ll T\cdot S$ força a rede a reter apenas os fatores de variação mais
-relevantes.}
+\caption{Um autoencoder LSTM do tipo usado no \cref{cap:dual}, como o Keras o desenha.
+Lê-se de cima para baixo; em cada caixa estão as formas de entrada e de saída da camada
+(\texttt{None} é o tamanho do lote, e a janela aparece como $5 \times 500$, sensores por
+instantes). As duas primeiras LSTM são o codificador e comprimem a janela em um vetor
+latente de dimensão $d = 4$. \texttt{RepeatVector} repete esse vetor para alimentar o
+decodificador, que tenta reconstruir a entrada.}
 \label{fig:profundo-ae}
 \end{figure}
 
-A restrição dimensional é o que dá poder ao mecanismo. Como $\vect{z}$ não tem
+A \cref{fig:profundo-ae} mostra um exemplo. A restrição dimensional é o que dá poder ao
+mecanismo. Como $\vect{z}$ não tem
 capacidade para armazenar a entrada integralmente, o treinamento força a retenção dos
 fatores de variação mais frequentes. Se o treinamento usa apenas dados normais, esses
-fatores são os da normalidade, e a reconstrução de uma entrada anômala é ruim por
-construção.
+fatores são os da normalidade, e espera-se que uma entrada anômala seja mal reconstruída.
+É uma expectativa, não uma garantia: nada no treinamento obriga a rede a reconstruir mal o
+que não viu.
+
+\begin{destaque}[A LSTM ao longo das Partes II e III]
+Autoencoders LSTM aparecem adiante com três arquiteturas. O \cref{cap:dual} usa LSTM(16)--LSTM(4) como
+codificador, com latente de dimensão 4 e ReLU no lugar da tangente hiperbólica. O
+\cref{cap:mundoaberto} usa LSTM(32)--LSTM(8) com camada densa latente de dimensão 16. O
+\cref{cap:mahalanobis} usa LSTM(256)--LSTM(128) com latente de dimensão 128, mas como termo
+de comparação: o espaço que aquele capítulo defende vem de outra rede, um classificador
+multiclasse. O \cref{cap:segmentacao} volta ao autoencoder, ao lado da U-Net.
+\end{destaque}
 
 \begin{definicao}{Escore de anomalia por reconstrução}
 Dado um autoencoder treinado sobre dados normais,
@@ -247,10 +263,17 @@ Kullback-Leibler que puxa a posterior aproximada para uma normal padrão:
   + \beta\, \underbrace{D_{\mathrm{KL}}\big( q(\vect{z}\mid\mat{X}) \,\|\, \mathcal{N}(\vect{0}, \mat{I}) \big)}_{\text{regularização}}.
   \label{eq:vae}
 \end{equation}
+Aqui $q(\vect{z}\mid\mat{X})$ é a distribuição que o codificador produz para a janela,
+$p(\mat{X}\mid\vect{z})$ é a que o decodificador atribui à janela dado o código, e
+$\beta \ge 0$ pesa a regularização; com $\beta = 1$ tem-se o VAE original. O primeiro termo
+faz o papel do erro de reconstrução da \cref{eq:ae}.
 
-O efeito é um espaço latente contínuo e suave. A expectativa natural seria que isso
-melhorasse o agrupamento subsequente; o \cref{cap:mundoaberto} mostra que não melhorou:
-$0{,}727$ contra $0{,}730$ do autoencoder determinístico, diferença sem significância.
+O efeito é um espaço latente contínuo e suave. No \cref{cap:mundoaberto}, o latente é o
+espaço em que as janelas rejeitadas são agrupadas em classes candidatas, e a expectativa
+natural seria que um latente mais regular melhorasse esse agrupamento. Não melhorou: a
+acurácia do ciclo completo foi de $0{,}727$, contra $0{,}730$ do autoencoder
+determinístico, uma diferença de $0{,}3$ ponto percentual, sem intervalo de confiança que
+permita separar os dois.
 
 \subsection{Rede de agrupamento profundo}
 
@@ -268,48 +291,51 @@ $0{,}725$ --- também sem ganho.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.72\textwidth]{DCN_latent.png}
-\caption{Projeção t-SNE do espaço latente produzido por uma DCN. Cada cor é uma classe
-conhecida; o polígono destaca a região ocupada pelas janelas da falha de ICV, uma classe
-que a rede nunca viu. Os pontos novos são absorvidos pelos agrupamentos existentes em vez
-de formar um agrupamento próprio.}
+\caption{Projeção t-SNE do espaço latente produzido por uma DCN. Cada cor é uma classe do
+3W. Os pontos pretos são janelas da falha de ICV, uma classe que a rede nunca viu, e o
+polígono é o menor contorno convexo que os contém: eles se espalham por boa parte do mapa,
+sobre pontos de classes existentes, em vez de formar um agrupamento próprio.}
 \label{fig:profundo-dcn}
 \end{figure}
 
-A \cref{fig:profundo-dcn} mostra por que o ganho não aparece --- e o motivo é mais
-interessante que a ausência de ganho. A perda de agrupamento da \cref{eq:dcn} pune
-explicitamente pontos distantes de qualquer centroide. Diante de uma classe nunca vista,
-a rede faz exatamente o que foi instruída a fazer: puxa os pontos novos para dentro dos
-agrupamentos que já conhece.
+A \cref{fig:profundo-dcn} ilustra o problema: as janelas da classe nova caem sobre
+regiões já ocupadas. Uma hipótese é que a perda de agrupamento da \cref{eq:dcn} favoreça
+isso, porque treina a rede para aproximar cada ponto de algum centroide. Mas ela age sobre
+os dados de treinamento, não sobre a classe nova, e as três variantes tiveram desempenho
+equivalente. A figura mostra, portanto, uma dificuldade que pode ser comum às três, e não
+uma desvantagem demonstrada da DCN.
 
 \begin{destaque}[Regularizar o latente pode ser contraproducente]
 Autoencoder, VAE e DCN diferem justamente em quanto impõem estrutura ao espaço latente ---
-nenhuma, gaussiana e por agrupamentos, respectivamente. Para reconstruir, mais estrutura
-ajuda. Para \emph{detectar o desconhecido}, ela atrapalha.
+nenhuma, gaussiana e por agrupamentos, respectivamente. Essa estrutura é aprendida com as
+classes conhecidas, e nada no treinamento diz onde uma classe nova deve cair. Se a
+regularização a empurrar para junto do que já é conhecido, apaga o sinal que se queria
+capturar.
 
-O autoencoder simples reconstrói mal o que nunca viu, e essa incompetência é útil: joga
-os pontos novos para as bordas do latente, onde são fáceis de isolar. O VAE os
-regulariza para junto dos conhecidos; a DCN os absorve nos agrupamentos. Ambos apagam o
-sinal que se queria capturar.
-
-É um caso raro em que a propriedade desejável de um modelo é a sua fragilidade.
+É um risco a verificar, não um efeito medido aqui. O que os números deste livro mostram é
+mais modesto: a estrutura adicional não ajudou.
 \end{destaque}
 
 \begin{destaque}[Um resultado negativo instrutivo]
 Três variantes de autoencoder, três resultados indistinguíveis: $0{,}730$, $0{,}727$ e
 $0{,}725$. A conclusão do \cref{cap:mundoaberto} é que a escolha da variante não era o
-gargalo. O gargalo estava no \emph{objetivo}: todas as três otimizam reconstrução, e
-reconstrução não é discriminação.
+gargalo. Uma explicação possível está no \emph{objetivo}: as três aprendem reconstruindo,
+e reconstrução não é discriminação.
 
-O \cref{cap:mahalanobis} testa a hipótese oposta --- extrair a representação da camada
-penúltima de um classificador multiclasse, treinado com objetivo discriminativo --- e
-obtém uma melhora de outra ordem de grandeza: índice de silhueta de $0{,}2299$ contra
-$-0{,}0149$, e razão de separação de até 186,5 vezes contra menos de 2,5.
+O \cref{cap:mahalanobis} explora essa explicação: extrai a representação da camada
+penúltima de um classificador multiclasse, treinado com objetivo discriminativo. O índice
+de silhueta, que mede de $-1$ a $1$ quão separados estão os grupos (\cref{cap:novidades}),
+passa a $0{,}2299$, contra $-0{,}0149$ do autoencoder daquele capítulo. E a razão de
+separação, a distância média das amostras desconhecidas dividida pela das conhecidas, fica
+entre 12 e 18 vezes na maioria das classes ($186{,}5$ na classe 8), contra cerca de 2 no
+espaço bruto.
 \end{destaque}
 
 \section{A U-Net unidimensional}
 
 A U-Net \citep{Ronneberger2015} foi proposta para segmentação de imagens biomédicas e
-adaptada aqui para segmentação de séries temporais. Sua estrutura tem três partes.
+adaptada aqui para segmentação de séries temporais. Sua estrutura, em forma de U
+(\cref{fig:profundo-unet}), tem três partes.
 
 \begin{description}[leftmargin=0pt,style=nextline,itemsep=0.4em]
 
@@ -325,13 +351,36 @@ mapa de ativação do nível correspondente do caminho de contração.
 
 \end{description}
 
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small, >=stealth,
+  bloco/.style={draw, minimum height=0.95cm, align=center}]
+  \node[bloco, minimum width=3.4cm] (e1) at (0,0)       {200 amostras\\32 canais};
+  \node[bloco, minimum width=2.6cm] (e2) at (1.6,-1.9)  {100 amostras\\64 canais};
+  \node[bloco, minimum width=2.2cm] (g)  at (5.2,-3.8)  {50 amostras\\128 canais};
+  \node[bloco, minimum width=2.6cm] (d1) at (8.8,-1.9)  {100 amostras\\64 canais};
+  \node[bloco, minimum width=3.4cm] (d2) at (10.4,0)    {200 amostras\\32 canais};
+  \draw[->] ([xshift=1.0cm]e1.south) -- node[left]{$\div 2$} ([xshift=1.0cm]e1.south |- e2.north);
+  \draw[->] (e2.south) |- node[pos=0.25,left]{$\div 2$} (g.west);
+  \draw[->] (g.east) -| node[pos=0.75,right]{$\times 2$} (d1.south);
+  \draw[->] ([xshift=-1.0cm]d2.south |- d1.north) -- node[right]{$\times 2$} ([xshift=-1.0cm]d2.south);
+  \draw[->, dashed] (e1) -- node[above]{atalho} (d2);
+  \draw[->, dashed] (e2) -- node[above]{atalho} (d1);
+\end{tikzpicture}
+\caption{Esquema da U-Net do \cref{cap:segmentacao} para uma janela de 200 amostras. À
+esquerda, a contração: cada nível reduz a resolução temporal à metade e dobra os canais. À
+direita, a expansão, que devolve a resolução original. As setas tracejadas são as conexões
+de atalho, que levam ao decodificador o mapa de mesma resolução do codificador.}
+\label{fig:profundo-unet}
+\end{figure}
+
 \begin{destaque}[Por que as conexões de atalho são o ponto principal]
-Sem elas, a informação de localização precisa seria destruída pelas subamostragens
+Sem elas, boa parte da informação de localização precisa se perderia nas subamostragens
 sucessivas: a rede saberia \emph{que} há uma anomalia na janela, mas não \emph{onde} ela
 começa. As conexões de atalho reinjetam, em alta resolução, exatamente essa informação.
 
 Para segmentação temporal de eventos de poço, isso é a diferença entre ``esta janela de
-duzentos segundos contém um evento'' e ``o evento começa no segundo 137''. A segunda
+duzentas amostras contém um evento'' e ``o evento começa na amostra 137''. A segunda
 resposta é a que o operador precisa.
 \end{destaque}
 
@@ -340,17 +389,21 @@ detalhada no \cref{cap:segmentacao}.
 
 \section{Atenção e Transformers}
 
-O mecanismo de \termo{atenção}{attention} \citep{Vaswani2017} calcula, para cada
-posição, uma combinação ponderada de todas as posições da sequência:
+A \termo{atenção}{attention}, na forma usada pelo Transformer \citep{Vaswani2017}, calcula,
+para cada posição, uma combinação ponderada de todas as posições da sequência:
 \begin{equation}
   \text{Atenção}(\mat{Q}, \mat{K}, \mat{V}) =
   \operatorname{softmax}\!\left( \frac{\mat{Q}\mat{K}^{\top}}{\sqrt{d_k}} \right) \mat{V},
   \label{eq:atencao}
 \end{equation}
 onde $\mat{Q}$, $\mat{K}$ e $\mat{V}$ --- consultas, chaves e valores --- são projeções
-lineares da entrada. Ao contrário da recorrência, o caminho entre duas posições
-quaisquer tem comprimento constante, o que elimina o problema do gradiente evanescente
-por outra via. O custo é quadrático em $T$.
+lineares da entrada, com uma linha por posição da sequência, e $d_k$ é a dimensão das
+chaves. O produto $\mat{Q}\mat{K}^{\top}$ dá, para cada par de posições, um número que mede
+quanto uma importa para a outra; a \ing{softmax}, aplicada a cada linha, transforma esses
+números em pesos que somam um; e o produto por $\mat{V}$ faz a média ponderada. Ao
+contrário da recorrência, o caminho entre duas posições quaisquer tem comprimento
+constante, o que contorna por outra via o problema do gradiente evanescente. O custo é
+quadrático em $T$: a tabela de pesos tem $T \times T$ entradas.
 
 Nenhum dos modelos treinados neste livro é um Transformer. Ele aparece, contudo, de
 forma decisiva: o modelo de linguagem da \cref{parte:explicabilidade} é um Transformer
@@ -369,7 +422,7 @@ cuidados que redes densas dispensam.
 
 \resumocapitulo{%
 As arquiteturas empregadas neste livro formam um repertório pequeno e bem delimitado.
-Camadas densas fornecem os classificadores binários. Células LSTM, com seu estado de
+Camadas densas, com saída sigmoide, fecham os classificadores binários. Células LSTM, com seu estado de
 célula propagado por soma, tornam viável o processamento de janelas de centenas de
 amostras e sustentam os autoencoders recorrentes dos
 \cref{cap:dual,cap:mundoaberto,cap:mahalanobis}. Convoluções unidimensionais, com pesos
@@ -378,8 +431,8 @@ subamostragem, sustentam a U-Net de segmentação do \cref{cap:segmentacao}, cuj
 conexões de atalho preservam a informação de localização temporal. Autoencoders
 comprimem a entrada em uma representação latente e permitem detectar anomalias por erro
 de reconstrução; suas variantes variacional e de agrupamento profundo não produziram
-ganho mensurável, o que indica que o gargalo estava no objetivo de reconstrução e não na
-arquitetura. O mecanismo de atenção, embora não treinado aqui, é a base dos modelos de
+ganho mensurável, o que sugere que a escolha da variante não era o gargalo e leva a
+suspeitar do objetivo de reconstrução. O mecanismo de atenção, embora não treinado aqui, é a base dos modelos de
 linguagem da Parte IV.}
 
 \begin{exercicios}
