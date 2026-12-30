@@ -187,10 +187,11 @@ razão de separação --- distância média das instâncias desconhecidas dividi
 distância média das conhecidas --- de menos de $1{,}0$ no espaço bruto e de
 $186{,}5$ no espaço latente do classificador multiclasse.
 
-Não é um ganho incremental. No espaço bruto, as instâncias desconhecidas estão
-\emph{mais próximas} do centro da distribuição que as conhecidas: o escore é
-anti-informativo. No espaço latente, a separação é tão grande que qualquer limiar
-razoável funciona.
+No espaço bruto, as instâncias desconhecidas estão, \emph{em média}, mais próximas do centro
+da distribuição que as conhecidas: comparar médias não as separa, embora o limiar no
+percentil 95 ainda sinalize $91{,}1\,\%$ delas. No espaço latente, a distância média também
+as separa, e com folga. O mesmo escore conta histórias diferentes conforme o espaço e
+conforme o resumo que se faz dele.
 \end{exemplo}
 
 \subsection{Rejeição por ensemble binário}

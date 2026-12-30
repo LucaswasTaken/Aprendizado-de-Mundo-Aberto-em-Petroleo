@@ -187,16 +187,22 @@ dividida pela das conhecidas, nos espaços bruto e latente.}
 \begin{destaque}[A linha da classe 8]
 No espaço bruto, a razão de separação da classe 8 é \emph{menor que um}: as amostras de
 hidrato estão, em média, \textbf{mais próximas} do centro dos dados conhecidos do que as
-próprias amostras conhecidas. Qualquer detector de novidade baseado em distância
-falharia --- não por má calibração, mas porque no espaço bruto a informação simplesmente
-não está disponível de forma acessível a uma métrica de distância.
+próprias amostras conhecidas. Mesmo assim, a \cref{tab:mahal-deteccao} mostra que o limiar
+identifica $91{,}1\,\%$ delas como novidade nesse mesmo espaço.
+
+As duas medidas não se contradizem. A média é sensível a extremos: basta que uma pequena
+parte das amostras conhecidas esteja muito longe do centro para elevar a distância média das
+conhecidas sem mover o percentil 95. Uma razão de médias, sozinha, não diz se a novidade é
+detectável.
 
 No espaço latente, a mesma classe atinge $186{,}5\times$. É o maior valor da tabela por
-uma ordem de grandeza.
+uma ordem de grandeza, embora o ganho em detecção seja de só oito pontos percentuais, de
+$91{,}1\,\%$ para $99{,}0\,\%$.
 
-A inversão é a demonstração mais forte da tese deste capítulo. Nenhum ajuste de limiar,
-nenhuma escolha de escore, nenhuma sofisticação algorítmica recuperaria o desempenho no
-espaço bruto. \textbf{A representação não é um detalhe de pré-processamento; ela
+A demonstração mais forte da tese deste capítulo está em outras linhas. Com o mesmo escore e
+o mesmo critério de limiar, a troca de espaço leva a classe 1 de $41{,}5\,\%$ a
+$99{,}0\,\%$, a classe 6 de $47{,}6\,\%$ a $99{,}0\,\%$ e a classe 3 de $61{,}0\,\%$ a
+$99{,}0\,\%$. \textbf{A representação não é um detalhe de pré-processamento; ela
 determina o que é detectável.}
 \end{destaque}
 
@@ -308,6 +314,9 @@ vistas com $\bm{4{,}5\,\%}$ de falsos alarmes, contra $63{,}1\,\%$ da melhor alt
 anterior, a mesma distância no espaço bruto.
 \end{resultadochave}
 
+Os $4{,}5\,\%$ ficam perto dos $5\,\%$ que o limiar no percentil 95 fixa por construção sobre
+os dados conhecidos. Eles não dizem, sozinhos, qual seria a taxa em poços novos.
+
 A \cref{tab:mahal-evolucao} resume o percurso da \cref{parte:evolucao}.
 
 \begin{table}[htbp]
@@ -391,10 +400,11 @@ classificador multiclasse detecta, em média, $90{,}6\,\%$ das falhas não vista
 $4{,}5\,\%$ de falsos alarmes, contra $63{,}1\,\%$ no espaço bruto. Sobre a anomalia de ICV, a detecção salta de $52\,\%$ para
 $98{,}2\,\%$. A razão é geométrica e mensurável: a silhueta do latente do autoencoder é
 negativa ($-0{,}0149$), indicando ausência de estrutura de classe, enquanto a do
-multiclasse é $0{,}2299$, com Calinski-Harabasz quatro vezes maior e Davies-Bouldin dois
-pontos e meio menor. A razão de separação entre desconhecidos e conhecidos passa de
+multiclasse é $0{,}2299$, com Calinski-Harabasz quatro vezes maior e Davies-Bouldin cerca
+de $2{,}6$ vezes menor. A razão de separação entre desconhecidos e conhecidos passa de
 cerca de $2\times$ no bruto para $12$ a $18\times$ no latente, e atinge $186{,}5\times$
-para a classe 8 --- que no espaço bruto tinha razão \emph{menor que um}. A qualidade da
+para a classe 8. O ganho de detecção mais claro está nas classes 1, 3 e 6, que passam de
+$41{,}5\,\%$, $61{,}0\,\%$ e $47{,}6\,\%$ no bruto para $99\,\%$ no latente. A qualidade da
 representação importa muito mais para detectar o desconhecido do que para classificar o
 conhecido: seis pontos percentuais de acurácia de classificação contra dezenas de pontos
 de detecção de novidade. Isso explica retroativamente por que autoencoder, VAE e DCN
@@ -409,7 +419,8 @@ classes 5 e 7, a antecedência de detecção e --- sobretudo --- a explicação.
 \item A razão de separação da classe 8 é menor que $1{,}0$ no espaço bruto. Construa um
       exemplo bidimensional em que amostras de uma classe ausente do treinamento fiquem,
       em média, mais próximas do centroide dos dados de treinamento do que os próprios
-      dados de treinamento. Que geometria produz esse efeito?
+      dados de treinamento e, ainda assim, mais de $90\,\%$ delas ultrapassem o percentil 95
+      das distâncias conhecidas. Que geometria produz esse efeito?
 
 \item \textbf{Projeto de reprodução e extensão.} Com acesso aos dados, implemente os três
       espaços e busque reproduzir a \cref{tab:mahal-qualidade}, registrando protocolo e
