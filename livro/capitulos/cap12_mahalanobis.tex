@@ -9,7 +9,8 @@ Ao final deste capítulo, você será capaz de:
   \item comparar espaços de representação --- bruto, latente de autoencoder e penúltima
         camada de classificador --- por índices internos de qualidade;
   \item explicar por que, nos experimentos apresentados, uma representação treinada
-        para discriminar supera uma treinada para reconstruir na detecção do desconhecido;
+        para discriminar supera o espaço bruto na detecção do desconhecido e separa melhor as
+        classes que uma treinada para reconstruir;
   \item interpretar razões de separação entre classes conhecidas e desconhecidas;
   \item reconhecer as hipóteses estatísticas embutidas no método e as situações em que
         elas falham.
@@ -23,8 +24,8 @@ VAE e DCN produziram acurácias de $0{,}730$, $0{,}727$ e $0{,}725$. Três arqui
 sofisticação crescente, desempenho indistinguível.
 
 A interpretação oferecida na ocasião foi que o gargalo estava em outro lugar. Os
-experimentos deste capítulo sustentam uma explicação mais específica para este conjunto:
-o problema não é \emph{qual} autoencoder, mas usar uma representação otimizada para
+experimentos deste capítulo são compatíveis com uma explicação mais específica para este conjunto:
+o problema não seria \emph{qual} autoencoder, mas usar uma representação otimizada para
 reconstrução na tarefa de separar classes.
 
 \begin{destaque}[A hipótese deste capítulo]
@@ -57,19 +58,22 @@ observada. Em um espaço latente onde algumas dimensões variam muito naturalmen
 outras quase nada, essa correção é o que separa um escore útil de um escore dominado
 pelas direções de maior escala.
 
+Em alta dimensão, $\mat{\Sigma}$ costuma ser mal condicionada, e a inversa pede a regularização da
+\cref{eq:sigma-reg}. O valor de $\lambda$ influi na distância e deve ser registrado junto com ela.
+
 \subsection{Calibração do limiar}
 
 O limiar é fixado no \textbf{percentil 95} da distribuição de $d_M$ sobre os dados
-conhecidos. A escolha é operacional, não estatística: aceita-se, por construção, uma
-taxa de falso alarme de aproximadamente $5\,\%$ em troca de sensibilidade.
+conhecidos. A escolha é operacional, não estatística: aceita-se uma
+taxa de falso alarme de $5\,\%$ nos dados de calibração em troca de sensibilidade.
 
 \begin{destaque}[Por que percentil e não $\chi^2$]
 Sob normalidade multivariada, $d_M^2$ segue distribuição $\chi^2$ com graus de liberdade
 iguais à dimensão, e o limiar poderia ser lido diretamente de uma tabela.
 
-Os dados não são normais. Calibrar por percentil empírico dispensa a hipótese e produz a
-taxa de falso alarme desejada \emph{por construção}, qualquer que seja a distribuição
-real. É um exemplo geral: quando a hipótese paramétrica é duvidosa e há dados
+Os dados não são normais. Calibrar por percentil empírico dispensa a hipótese e produz,
+\emph{por construção}, a taxa de falso alarme desejada nos dados de calibração, qualquer que seja
+a distribuição real. Em dados novos, a taxa precisa ser medida. É um exemplo geral: quando a hipótese paramétrica é duvidosa e há dados
 suficientes, o quantil empírico é preferível ao valor teórico.
 \end{destaque}
 
@@ -84,31 +88,27 @@ suficientes, o quantil empírico é preferível ao valor teórico.
         Treinada para discriminar entre as classes conhecidas.
 \end{enumerate}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{binary_classifiers.png}
-\caption{Cabeça classificadora aplicada sobre a representação latente: duas camadas
-densas com ativação ReLU seguidas da camada de saída. É a mesma cabeça para os três
-espaços comparados, o que isola o efeito da representação.}
-\label{fig:mahal-cabeca}
-\end{figure}
-
-O controle experimental importa: a arquitetura da cabeça classificadora é idêntica nos
-três casos. Qualquer diferença de desempenho é atribuível à representação, não ao
-classificador.
+Os três espaços entram em duas comparações. Na detecção de novidade, a distância de
+Mahalanobis é medida no espaço bruto e no latente do multiclasse
+(\cref{tab:mahal-deteccao}); a mesma distância no latente do autoencoder não foi incluída. Na
+classificação do que já se conhece, a mesma cabeça classificadora é treinada sobre cada um dos
+três (\cref{tab:mahal-classificacao}).
 
 \section{Resultados}
 
 \subsection{Detecção de novidade}
 
 A \cref{tab:mahal-deteccao} apresenta o resultado central. Cada linha corresponde a uma
-classe tratada como \emph{desconhecida} --- removida do treinamento --- e reporta a
-fração de suas amostras corretamente identificadas como novidade por três métodos.
+classe tratada como \emph{desconhecida} --- removida do treinamento ou, no caso da ICV, ausente
+do 3W --- e reporta a fração de suas amostras corretamente identificadas como novidade por três
+métodos.
 
 \begin{table}[htbp]
 \centering
-\caption{Acurácia de detecção de novidade (\%) por classe tratada como desconhecida,
-sob três abordagens.}
+\caption{Taxa de detecção de novidade (\%): fração das amostras da classe omitida que cada
+método marca como desconhecidas. Class.\ bin.: ensemble de classificadores binários; Mahal.\
+bruto e Mahal.\ latente: distância de Mahalanobis, com limiar no percentil 95, no espaço bruto e no
+latente do classificador multiclasse.}
 \label{tab:mahal-deteccao}
 \small
 \begin{tabular}{lccc}
@@ -120,9 +120,9 @@ sob três abordagens.}
 2 --- Fechamento de DHSV       & $76{,}9$ & $77{,}1$ & $\bm{96{,}5}$ \\
 3 --- Golfadas severas         & $48{,}1$ & $61{,}0$ & $\bm{99{,}0}$ \\
 4 --- Instabilidade de fluxo   & $44{,}7$ & $57{,}8$ & $\bm{96{,}0}$ \\
-5 --- Perda rápida de produtiv.& $\bm{0{,}1}$ & $62{,}3$ & $67{,}5$ \\
+5 --- Perda rápida de produtiv.& $0{,}1$ & $62{,}3$ & $\bm{67{,}5}$ \\
 6 --- Restrição rápida no PCK  & $47{,}6$ & $47{,}6$ & $\bm{99{,}0}$ \\
-7 --- Incrustação no PCK       & $36{,}5$ & $36{,}7$ & $52{,}3$ \\
+7 --- Incrustação no PCK       & $36{,}5$ & $36{,}7$ & $\bm{52{,}3}$ \\
 8 --- Hidrato na produção      & $50{,}5$ & $91{,}1$ & $\bm{99{,}0}$ \\
 9 --- Hidrato no serviço       & $51{,}9$ & $88{,}7$ & $\bm{99{,}0}$ \\
 Falha de ICV                   & $37{,}0$ & $67{,}5$ & $\bm{98{,}2}$ \\
@@ -133,34 +133,38 @@ Falha de ICV                   & $37{,}0$ & $67{,}5$ & $\bm{98{,}2}$ \\
 \begin{resultadochave}
 Aplicar a distância de Mahalanobis no espaço latente do classificador multiclasse eleva
 a detecção de novidade a $99\,\%$ em cinco das dez classes, e a mais de $96\,\%$ em sete
-delas. Sobre a anomalia de ICV --- a única genuinamente inédita --- o salto é de
-$52\,\%$ (\cref{cap:mundoaberto}) para $\bm{98{,}2\,\%}$.
+delas. Sobre a anomalia de ICV --- a única que não pertence ao 3W ---, a taxa é de
+$37{,}0\,\%$ com os classificadores binários, $67{,}5\,\%$ no espaço bruto e
+$\bm{98{,}2\,\%}$ no latente.
 \end{resultadochave}
 
 \subsection{Três observações}
 
-\paragraph{A progressão é sistemática.} Em nove das dez linhas, o Mahalanobis no espaço
-bruto supera os classificadores binários, e o Mahalanobis latente supera o bruto. Não é
-um ganho concentrado em poucos casos favoráveis: é um padrão consistente neste
-protocolo. Essa consistência, sozinha, não exclui seleção de hiperparâmetros, vazamento ou
-ajuste ao conjunto; uma ablação controlada deve separar objetivo de treino, arquitetura
-e dimensão da representação.
+\paragraph{A progressão é sistemática.} O Mahalanobis no espaço
+bruto supera os classificadores binários em nove das dez linhas (a classe 6 empata), e o
+Mahalanobis latente supera o bruto nas dez. É um padrão consistente neste protocolo, embora por
+margens que vão de cinco pontos percentuais, na classe 5, a mais de cinquenta e sete, na classe 1. Essa consistência, sozinha, não exclui seleção de hiperparâmetros, vazamento ou
+ajuste ao conjunto; uma ablação controlada deve incluir a mesma distância no latente do
+autoencoder e separar objetivo de treino, arquitetura e dimensão da representação.
 
 \paragraph{A classe 5 e o valor de $0{,}1\,\%$.} Um detector que identifica um décimo de
-um por cento das novidades de uma classe está, para todos os efeitos, cego a ela. Ainda
-assim, o Mahalanobis latente eleva o número a $67{,}5\,\%$ --- o segundo pior resultado
-da coluna, à frente só da classe 7, e um ganho de seiscentas vezes. A classe 5 continua sendo o ponto fraco do
-sistema em todos os capítulos deste livro.
+um por cento das novidades de uma classe está, para todos os efeitos, cego a ela. A
+troca do escore muda isso já no espaço bruto, com $62{,}3\,\%$; o latente acrescenta pouco e chega
+a $67{,}5\,\%$, o segundo pior resultado da coluna, à frente só da classe 7. As duas são os pontos
+fracos da detecção de novidade neste capítulo.
 
 \paragraph{A classe 7 e o limite físico.} A incrustação no PCK atinge apenas $52{,}3\,\%$
-mesmo no melhor espaço. A explicação é a escala temporal: incrustação se desenvolve ao
-longo de semanas, e uma janela de duzentos passos não contém a evidência necessária.
-Essa é uma hipótese física plausível, a ser testada variando o horizonte; o resultado
+mesmo no melhor espaço. Uma explicação possível é a escala temporal: incrustação se desenvolve ao
+longo de semanas, e uma janela de duzentos passos não conteria a evidência necessária.
+A hipótese é plausível e pode ser testada variando o horizonte; o resultado
 atual não exclui limitações da representação ou da amostra.
 
 \subsection{Quanto o desconhecido se afasta}
 
-A acurácia diz se o limiar foi ultrapassado. A \cref{tab:mahal-separacao} diz por quanto.
+A taxa de detecção diz quantas amostras passaram do limiar. A \cref{tab:mahal-separacao} diz
+quanto o desconhecido se afasta em média, o que não é a mesma coisa: no latente, a classe 5 tem
+razão de $14{,}7\times$ e detecção de $67{,}5\,\%$, e a classe 2, com a menor razão,
+$12{,}4\times$, tem $96{,}5\,\%$. A classe 7 e a ICV não têm razão de separação reportada.
 
 \begin{table}[htbp]
 \centering
@@ -207,14 +211,16 @@ determina o que é detectável.}
 \end{destaque}
 
 Vale ainda notar a uniformidade das demais linhas: entre $12{,}4\times$ e $18{,}2\times$
-no latente, contra $1{,}8\times$ a $2{,}4\times$ no bruto. O ganho é de aproximadamente
-uma ordem de grandeza, de forma consistente.
+no latente, contra $1{,}8\times$ a $2{,}4\times$ no bruto. O latente multiplica a razão por seis a oito
+nessas sete classes.
 
-\subsection{Por que o latente é melhor: a evidência direta}
+\subsection{Por que o latente é melhor: uma evidência a mais}
 
 Até aqui o argumento foi indireto --- o desempenho é melhor, logo o espaço é melhor. A
-\cref{tab:mahal-qualidade} mede a qualidade dos espaços diretamente, pelos índices
-internos do \cref{cap:novidades}.
+\cref{tab:mahal-qualidade} mede os espaços por outro caminho, pelos índices internos do
+\cref{cap:novidades}, aqui lidos com cada classe como um grupo. A comparação é com o latente do
+autoencoder, e trata das classes conhecidas: como o multiclasse foi treinado com os rótulos delas,
+alguma vantagem é esperada, e os índices não medem a separação do que é novo.
 
 \begin{table}[htbp]
 \centering
@@ -235,33 +241,49 @@ Davies-Bouldin      & $4{,}5592$    & $\bm{1{,}746}$ \\
 
 \begin{resultadochave}
 A silhueta do latente do autoencoder é \textbf{negativa} ($-0{,}0149$): em média, as
-amostras estão mais próximas de um agrupamento vizinho do que do seu próprio. O latente
-do multiclasse atinge $0{,}2299$. O índice Calinski-Harabasz é quatro vezes maior e o
+amostras estão tão próximas de um agrupamento vizinho quanto do seu próprio, ou um pouco mais. O
+latente do multiclasse atinge $0{,}2299$, valor positivo, mas ainda modesto. O índice Calinski-Harabasz é quatro vezes maior e o
 Davies-Bouldin, cerca de $2{,}6$ vezes menor.
 \end{resultadochave}
 
-\begin{destaque}[A explicação retroativa do \cref{cap:mundoaberto}]
+\begin{destaque}[Uma explicação possível para o \cref{cap:mundoaberto}]
 Silhueta negativa e próxima de zero significa que, em média, \textbf{não há
-separação entre as classes} no latente do autoencoder. Isso explica, de uma vez, três observações anteriores:
+separação entre as classes} no latente deste autoencoder. O do \cref{cap:mundoaberto} é outro, com
+latente de 16 dimensões em vez de 128. Se nele ocorrer o mesmo, três observações anteriores ganham
+uma explicação comum:
 
-por que autoencoder, VAE e DCN produziram desempenho equivalente --- todos otimizavam
-reconstrução, e nenhum criava separação;
+por que autoencoder, VAE e DCN produziram desempenho equivalente --- todos partem da
+reconstrução, que não incentiva a separação das classes;
 
-por que o agrupamento sobre o material rejeitado alcançou apenas $80{,}8\,\%$ --- não há
+por que o agrupamento sobre o material rejeitado alcançou apenas $80{,}8\,\%$ --- haveria poucos
 agrupamentos bem definidos para encontrar;
 
-e por que o refinamento por limiar adaptativo precisou de tanta engenharia --- ele estava
-compensando a ausência de estrutura no espaço subjacente.
+e por que o refinamento por limiar adaptativo precisou de tanta engenharia --- ele estaria
+compensando a falta de estrutura no espaço subjacente.
 
-O esforço do \cref{cap:mundoaberto} foi, em boa medida, gasto tentando extrair estrutura
-de um espaço que não a tinha.
+Medir a silhueta naquele espaço confirmaria ou derrubaria essa leitura.
 \end{destaque}
 
 \subsection{Efeito sobre a classificação}
 
 O ganho não se restringe à detecção de novidade. A \cref{tab:mahal-classificacao} mostra
-o desempenho dos classificadores binários --- arquitetura idêntica --- sobre os três
+o desempenho dos classificadores binários, com a cabeça da \cref{fig:mahal-cabeca}, sobre os três
 espaços.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{binary_classifiers.png}
+\caption{Cabeça classificadora aplicada sobre a representação: duas camadas
+densas com ativação ReLU seguidas da camada de saída. A figura mostra a entrada de 128 dimensões
+do latente do autoencoder; as camadas são as mesmas para os três espaços comparados.}
+\label{fig:mahal-cabeca}
+\end{figure}
+
+O controle experimental importa: as camadas da cabeça classificadora são idênticas nos
+três casos. As diferenças de desempenho vêm, portanto, da representação e da dimensão da entrada,
+e não de uma arquitetura diferente. No \cref{cap:binarios}, os classificadores binários têm acurácia
+média de $0{,}87$ no espaço bruto, em outro protocolo; os números da tabela se comparam entre si, e
+não com aquele.
 
 \begin{table}[htbp]
 \centering
@@ -283,27 +305,28 @@ Espaço bruto           & $0{,}691 \pm 0{,}162$ & $0{,}642 \pm 0{,}329$ &
 \end{tabular}
 \end{table}
 
-A ordem se mantém, mas as diferenças são bem menores --- seis pontos percentuais de
-acurácia entre o melhor e o pior espaço, contra dezenas de pontos na detecção de
-novidade.
+O latente do multiclasse fica à frente nas quatro métricas, mas por diferenças menores que as da
+detecção de novidade: seis pontos percentuais de acurácia e doze de $F_1$ sobre o espaço bruto. O
+latente do autoencoder e o espaço bruto quase empatam, e na revocação a ordem dos dois se inverte.
+Todas essas diferenças são menores que os desvios entre classes.
 
 \begin{destaque}[Uma assimetria reveladora]
-A qualidade do espaço importa muito mais para \emph{detectar o desconhecido} do que para
+Nestes experimentos, a troca de espaço pesou mais para \emph{detectar o desconhecido} do que para
 \emph{classificar o conhecido}.
 
-A razão é que um classificador suficientemente expressivo pode compensar uma
+Uma explicação possível é que um classificador suficientemente expressivo compensa, em parte, uma
 representação ruim: ele aprende a fronteira onde quer que ela esteja. Um escore de
 distância não pode --- ele depende inteiramente da geometria que lhe é dada.
 
-Corolário prático: se o objetivo é classificar bem o que se conhece, invista no
+Uma regra prática a verificar em cada caso: se o objetivo é classificar bem o que se conhece, invista no
 classificador. Se o objetivo é reconhecer o que não se conhece, invista na
 representação.
 \end{destaque}
 
 Note também os desvios padrão elevados --- revocação de $0{,}685 \pm 0{,}384$. Um desvio
 maior que metade da média indica que o desempenho varia enormemente entre classes, o que
-as tabelas por classe dos capítulos anteriores já mostraram: excelente para as classes
-2, 3 e 9, ruim para as classes 4 e 5.
+as tabelas por classe dos capítulos anteriores já mostraram: no ensemble do \cref{cap:binarios},
+as classes 2, 3 e 9 têm os melhores valores, e as classes 4 e 5, os piores.
 
 \section{Balanço da evolução}
 
@@ -321,14 +344,16 @@ A \cref{tab:mahal-evolucao} resume o percurso da \cref{parte:evolucao}.
 
 \begin{table}[htbp]
 \centering
-\caption{Evolução da detecção de novidade sobre a anomalia de ICV ao longo do livro.}
+\caption{Evolução da detecção de novidade sobre a anomalia de ICV ao longo do livro. Os
+$52{,}0\,\%$ vêm de outro experimento; no protocolo deste capítulo, os classificadores binários têm
+$37{,}0\,\%$.}
 \label{tab:mahal-evolucao}
 \small
 \begin{tabular}{lll}
 \toprule
 \textbf{Capítulo} & \textbf{Método} & \textbf{Detecção} \\
 \midrule
-\cref{cap:dual}         & Erro de reconstrução, limiar $\mu + 3\sigma$ & apenas binária \\
+\cref{cap:dual}         & Erro de reconstrução, limiar $\mu + 3\sigma$ & não medida (só normal ou anômalo) \\
 \cref{cap:mundoaberto}  & Ensemble binário no latente do autoencoder   & $52{,}0\,\%$ \\
 \cref{cap:mahalanobis}  & Mahalanobis no espaço bruto                  & $67{,}5\,\%$ \\
 \cref{cap:mahalanobis}  & Mahalanobis no latente do multiclasse        & $\bm{98{,}2\,\%}$ \\
@@ -345,7 +370,7 @@ Mahalanobis. Os dois experimentos também não usam exatamente os mesmos dados. 
 espaço bruto ($67{,}5\,\%$) ajuda a separar parte desses efeitos: só a troca de
 representação, com o mesmo escore, leva de $67{,}5\,\%$ a $98{,}2\,\%$.
 
-As duas mudanças conceituais custam pouco em implementação. Ambas exigiram identificar corretamente onde estava
+As mudanças custam pouco em implementação. Elas exigiram identificar onde estava
 o gargalo --- e, no caso da representação, foi um resultado \emph{negativo} do
 \cref{cap:mundoaberto} que apontou o caminho. Resultados negativos, quando reportados,
 são informação.
@@ -363,53 +388,57 @@ estimativa por vizinhança seria mais adequada.
 \item \textbf{Ausência de tratamento de deriva.} $\bm{\mu}$ e $\mat{\Sigma}$ são
 estimados uma vez. Poços mudam ao longo de anos, e o método não prevê atualização.
 
-\item \textbf{Dependência da segmentação.} Todo o desempenho pressupõe segmentos bem
-delimitados. Nos poços em que a U-Net vai mal --- B1, com IoU de $56\,\%$ ---, o escore
-de novidade é calculado sobre um segmento contaminado.
+\item \textbf{Dependência da segmentação.} Em uso, o método pressupõe segmentos bem
+delimitados. Em um poço em que a U-Net vai mal --- B1, com IoU de $56\,\%$ ---, o escore
+de novidade seria calculado sobre um segmento contaminado.
 
-\item \textbf{Variabilidade entre poços.} Persistente, como os desvios padrão da
-\cref{tab:mahal-classificacao} mostram.
+\item \textbf{Variabilidade entre classes.} Persistente, como os desvios padrão da
+\cref{tab:mahal-classificacao} mostram. A variação entre poços não foi medida neste capítulo.
 
 \item \textbf{Possível confundimento de telemetria.} As representações e os limiares
 foram aprendidos sobre dados em que valores ausentes, zerados ou congelados podem
 coincidir com os rótulos. Sem a ablação proposta no \cref{cap:futuro}, os resultados
 medem o protocolo observado, mas não isolam quanto da separação decorre da assinatura
-física e quanto decorre do processo de aquisição.
+física e quanto decorre do processo de aquisição. A ICV pede um cuidado a mais: seus dados vêm de
+poços fora do 3W, e só a mesma medida em trechos normais desses poços diria quanto da distância vem
+da falha e quanto vem da mudança de poço.
 
-\item \textbf{Revocação e antecedência.} SoftED de $0{,}678$ e antecedência de $0{,}222$
-permanecem inalteradas por este capítulo, que atua sobre a natureza da decisão e não
+\item \textbf{Revocação e antecipação.} A revocação SoftED de $0{,}68$ e a detecção antecipada de
+$0{,}22$ do \cref{cap:segmentacao} permanecem inalteradas por este capítulo, que atua sobre a natureza da decisão e não
 sobre o instante em que ela é tomada.
 
 \item \textbf{Classes 5 e 7.} $67{,}5\,\%$ e $52{,}3\,\%$ mesmo no melhor espaço, por
-razões que, como hipótese, são de rótulo e de escala temporal, respectivamente.
+razões que, como hipótese, são de rótulo (a classe 5 é sintomática, \cref{cap:dominio}) e de escala
+temporal, respectivamente.
 
-\item \textbf{Ainda não há explicação.} O sistema agora detecta o desconhecido com
-$98{,}2\,\%$ de acerto e continua incapaz de dizer uma palavra sobre o que ele é.
+\item \textbf{Ainda não há explicação.} O sistema agora detecta, em média,
+$90{,}6\,\%$ do que nunca viu e continua incapaz de dizer uma palavra sobre o que ele é.
 
 \end{enumerate}
 
 \begin{destaque}[O que a \cref{parte:evolucao} deixa para a seguinte]
-Ao final desta parte, o sistema sabe \emph{onde} está o evento, sabe \emph{que} ele é
-desconhecido, e sabe com alta confiança. A única pergunta do \cref{cap:introducao} que
+Ao final desta parte, o sistema tem meios de dizer \emph{onde} está o evento e,
+na maior parte das classes, \emph{que} ele é desconhecido. A única pergunta do \cref{cap:introducao} que
 permanece inteiramente sem resposta é a terceira: \emph{por quê?}
 \end{destaque}
 
 \resumocapitulo{%
 A distância de Mahalanobis aplicada ao espaço latente extraído da penúltima camada de um
 classificador multiclasse detecta, em média, $90{,}6\,\%$ das falhas não vistas com
-$4{,}5\,\%$ de falsos alarmes, contra $63{,}1\,\%$ no espaço bruto. Sobre a anomalia de ICV, a detecção salta de $52\,\%$ para
-$98{,}2\,\%$. A razão é geométrica e mensurável: a silhueta do latente do autoencoder é
-negativa ($-0{,}0149$), indicando ausência de estrutura de classe, enquanto a do
+$4{,}5\,\%$ de falsos alarmes, contra $63{,}1\,\%$ no espaço bruto. Sobre a anomalia de ICV, a mesma
+troca de espaço leva a detecção de $67{,}5\,\%$ para $98{,}2\,\%$. Os índices internos apontam na
+mesma direção: a silhueta do latente do autoencoder é
+negativa ($-0{,}0149$), sem separação entre as classes, enquanto a do
 multiclasse é $0{,}2299$, com Calinski-Harabasz quatro vezes maior e Davies-Bouldin cerca
 de $2{,}6$ vezes menor. A razão de separação entre desconhecidos e conhecidos passa de
 cerca de $2\times$ no bruto para $12$ a $18\times$ no latente, e atinge $186{,}5\times$
-para a classe 8. O ganho de detecção mais claro está nas classes 1, 3 e 6, que passam de
-$41{,}5\,\%$, $61{,}0\,\%$ e $47{,}6\,\%$ no bruto para $99\,\%$ no latente. A qualidade da
-representação importa muito mais para detectar o desconhecido do que para classificar o
-conhecido: seis pontos percentuais de acurácia de classificação contra dezenas de pontos
-de detecção de novidade. Isso explica retroativamente por que autoencoder, VAE e DCN
-produziram desempenho indistinguível no \cref{cap:mundoaberto}. Permanecem em aberto as
-classes 5 e 7, a antecedência de detecção e --- sobretudo --- a explicação.}
+para a classe 8, mas essa razão de médias não diz, sozinha, se a novidade é detectável. O ganho de detecção mais claro está nas classes 1, 3 e 6, que passam de
+$41{,}5\,\%$, $61{,}0\,\%$ e $47{,}6\,\%$ no bruto para $99\,\%$ no latente. A
+representação pesou mais para detectar o desconhecido do que para classificar o
+conhecido: em média, vinte e sete pontos percentuais na detecção de novidade contra seis na
+acurácia de classificação. A falta de separação no latente do autoencoder é uma explicação
+possível para o desempenho equivalente de autoencoder, VAE e DCN no \cref{cap:mundoaberto}.
+Permanecem em aberto as classes 5 e 7, a detecção antecipada e --- sobretudo --- a explicação.}
 
 \begin{exercicios}
 \item Demonstre que a distância de Mahalanobis é invariante a transformações lineares
