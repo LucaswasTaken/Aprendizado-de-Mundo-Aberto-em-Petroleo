@@ -19,13 +19,13 @@ Ao final deste capítulo, você será capaz de:
 \section{Três estudos, três perguntas}
 
 O \cref{cap:agente} descreveu como o agente é construído. Este capítulo mede o que ele
-faz, por meio de três estudos independentes que respondem a três perguntas distintas.
+faz, por meio de três estudos sobre segmentos do 3W, que respondem a três perguntas distintas.
 
 \begin{enumerate}[leftmargin=*,itemsep=0.3em]
   \item \textbf{Estudo 0 --- classificação.} O agente consegue nomear a classe correta a
         partir apenas das estatísticas?
-  \item \textbf{Estudo 1 --- validação.} O agente consegue julgar se a decisão de um
-        classificador numérico está correta?
+  \item \textbf{Estudo 1 --- validação.} O agente consegue julgar se uma classe proposta para
+        o segmento está correta?
   \item \textbf{Estudo 2 --- novidade.} O agente consegue reconhecer que um segmento não
         corresponde a nenhuma classe conhecida?
 \end{enumerate}
@@ -54,50 +54,55 @@ confiança de $95\,\%$ são de Wilson (\cref{eq:wilson}).
 \begin{table}[htbp]
 \centering
 \caption{Acurácia global do agente na tarefa de classificação, com intervalos de
-confiança de Wilson a $95\,\%$. As linhas de acaso correspondem a escolha aleatória
-entre nove classes.}
+confiança de Wilson a $95\,\%$. A coluna ``Acaso'' corresponde à escolha aleatória entre nove
+classes; a coluna ``Mais comuns'', a responder sempre as classes com mais segmentos na amostra
+(7, 3 e 4, nesta ordem).}
 \label{tab:ag-global}
-\begin{tabular}{lccc}
+\begin{tabular}{lcccc}
 \toprule
-\textbf{Nível} & \textbf{Acurácia} & \textbf{IC $95\,\%$} & \textbf{Acaso} \\
+\textbf{Nível} & \textbf{Acurácia} & \textbf{IC $95\,\%$} & \textbf{Acaso} & \textbf{Mais comuns} \\
 \midrule
-Top-1 & $35{,}1\,\%$ & $[28{,}7;\ 42{,}1]$ & $11{,}1\,\%$ \\
-Top-2 & $53{,}4\,\%$ & $[46{,}3;\ 60{,}3]$ & $22{,}2\,\%$ \\
-Top-3 & $63{,}9\,\%$ & $[56{,}9;\ 70{,}4]$ & $33{,}3\,\%$ \\
+Top-1 & $35{,}1\,\%$ & $[28{,}7;\ 42{,}1]$ & $11{,}1\,\%$ & $18{,}8\,\%$ \\
+Top-2 & $53{,}4\,\%$ & $[46{,}3;\ 60{,}3]$ & $22{,}2\,\%$ & $35{,}6\,\%$ \\
+Top-3 & $63{,}9\,\%$ & $[56{,}9;\ 70{,}4]$ & $33{,}3\,\%$ & $49{,}7\,\%$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{resultadochave}
 O agente acerta a classe na primeira tentativa em $35{,}1\,\%$ dos casos --- três vezes o
-acaso --- e a inclui entre as três primeiras em $63{,}9\,\%$, quase o dobro do acaso.
-Nenhum desses números é competitivo com os classificadores numéricos, que atingem
-$0{,}87$ de acurácia (\cref{cap:binarios}).
+acaso --- e a inclui entre as três primeiras em $63{,}9\,\%$, contra $33{,}3\,\%$ do sorteio e
+$49{,}7\,\%$ de quem respondesse sempre as três classes mais comuns. Nenhum desses números é
+competitivo com os classificadores numéricos, que atingem $0{,}87$ de acurácia média
+(\cref{cap:binarios}).
 \end{resultadochave}
 
 \subsection{Como não ler estes números}
 
 Duas leituras erradas são tentadoras, e ambas devem ser afastadas.
 
-\textbf{``O agente é inútil.''} Ele opera em condições incomparavelmente mais duras:
-recebe treze métricas por sensor em vez de duzentas amostras por sensor, nunca foi
-treinado nesta tarefa, e não viu um único exemplo rotulado. Três vezes o acaso, sob essas
-condições, indica que a linguagem intermediária do \cref{cap:agente} de fato carrega
-informação diagnóstica.
+\textbf{``O agente é inútil.''} Ele opera em condições mais duras: recebe treze métricas por
+sensor em vez das janelas de amostras dos classificadores, não foi treinado nesta tarefa e
+conhece as classes apenas pelos perfis estatísticos do \cref{cap:agente}, sem exemplos
+individuais. Três vezes o acaso, e quase o dobro da classe mais comum, indica que a linguagem
+intermediária de fato carrega informação diagnóstica.
 
-\textbf{``O agente vai substituir os classificadores.''} $35{,}1\,\%$ contra $87\,\%$
-encerra o assunto.
+\textbf{``O agente vai substituir os classificadores.''} As medidas não são idênticas ---
+uma escolha entre nove classes aqui, a média de decisões por classe lá ---, mas a distância
+entre $35{,}1\,\%$ e $87\,\%$ é grande demais para sustentar essa ideia.
 
 \begin{destaque}[A informação está na diferença entre os níveis]
 De top-1 para top-3, a acurácia quase dobra: $35{,}1\,\%$ para $63{,}9\,\%$.
 
-Isso significa que, em cerca de $29\,\%$ dos casos, o agente \emph{tem} a resposta certa
-em mãos e a coloca em segundo ou terceiro lugar. Ele identifica o conjunto plausível de
-hipóteses e falha em ordená-lo.
+Parte desse aumento viria de graça: errada a primeira escolha, duas candidatas sorteadas
+entre as oito classes restantes incluiriam a correta em $25\,\%$ das vezes. O agente a inclui
+em $44\,\%$ ($55$ de $124$ casos). Ele muitas vezes identifica o conjunto plausível de
+hipóteses e falha em ordená-lo; em pouco mais de um terço dos segmentos, a classe correta fica
+fora da lista.
 
-É exatamente o perfil de um sistema que deve ser usado como \textbf{gerador de
-hipóteses}, e não como decisor. E é a justificativa empírica da decisão de projeto ---
-tomada antes de conhecer estes resultados --- de exigir três candidatas em vez de uma.
+É o perfil de um sistema que deve ser usado como \textbf{gerador de hipóteses}, e não como
+decisor. E é a justificativa empírica da decisão de projeto de exigir três candidatas em vez
+de uma.
 \end{destaque}
 
 \subsection{Por classe}
@@ -130,54 +135,75 @@ extremos são instrutivos.
 \paragraph{Classe 2, o melhor caso.} $86{,}4\,\%$ na primeira escolha e $100\,\%$ nas
 três primeiras. O fechamento de DHSV tem assinatura inequívoca: divergência
 abrupta entre a pressão de fundo, que sobe, e a pressão na cabeça, que cai --- uma
-combinação que nenhuma outra classe reproduz. Quando a assinatura é distintiva, treze métricas bastam.
+combinação que nenhuma outra classe reproduz. Quem carrega essa informação é a métrica entre
+sensores do \cref{cap:agente}, que registra as duas pressões como divergentes.
 
 \paragraph{Classe 6, o caso rígido.} $66{,}7\,\%$ nos três níveis --- valor idêntico. O
 agente ou acerta de primeira, ou não considera a classe correta em lugar algum. Não há
-hesitação nem gradação. É o comportamento de um critério determinístico embutido no
-perfil da classe, que ou é satisfeito ou não é.
+hesitação nem gradação. Duas explicações são possíveis: um traço do perfil que ou é satisfeito
+ou não é, ou uma diferença entre os segmentos reais e os simulados, já que a classe tem apenas
+seis instâncias reais.
 
-\paragraph{Classe 9, o pior caso.} $7{,}1\,\%$ na primeira escolha, $42{,}9\,\%$ nas três
-primeiras. Hidrato na linha de serviço é sistematicamente confundido com hidrato na linha
-de produção (classe 8) --- e não poderia ser diferente: o mecanismo físico é o mesmo,
-apenas a localização difere, e nenhuma das treze métricas codifica localização.
+\paragraph{Classe 9, o pior caso.} $7{,}1\,\%$ na primeira escolha ($1$ de $14$),
+$42{,}9\,\%$ nas três primeiras. Seria natural esperar que o hidrato na linha de serviço
+fosse tomado por hidrato na linha de produção (classe 8), já que o mecanismo físico é o mesmo.
+Os números não mostram isso: se a confusão fosse só com a classe 8, a 9 viria logo atrás dela,
+e em doze dos catorze segmentos ela não está sequer entre as duas primeiras candidatas. No
+Estudo 2, adiante, os cinco segmentos da classe 9 que o agente não reconheceu como novidade
+foram atribuídos às classes 2 (três) e 5 (dois), nenhum à 8. Uma explicação compatível é a
+heterogeneidade: o perfil da classe 9 descreve o caso em que todos os sensores caem, e os
+segmentos reais variam muito mais do que isso.
 
-\begin{destaque}[Um erro que não é do modelo]
-A confusão entre as classes 8 e 9 não é uma falha de raciocínio. É uma consequência
-direta da escolha de métricas do \cref{cap:agente}, que foi apresentada lá como ``a
-decisão de projeto mais consequente desta parte do livro''.
-
-O que as métricas não capturam, o modelo não pode inferir. Distinguir 8 de 9 exigiria
-informação de qual conjunto de sensores está afetado --- informação disponível, mas não
-codificada.
+\begin{destaque}[Um limite que pode não ser do modelo]
+O que as métricas não capturam, o modelo não pode inferir --- por isso a escolha delas foi
+apresentada no \cref{cap:agente} como ``a decisão de projeto mais consequente desta parte do
+livro''. As métricas vêm de quatro sensores, de fundo e da árvore de natal, e nenhum deles está
+na linha de serviço. O evento da classe 9 só aparece neles por reflexo sobre a linha de produção
+(\cref{cap:dominio}). Reconhecê-lo provavelmente exigiria métricas de sensores daquela linha.
 
 \emph{Este é um problema corrigível.} Vários dos números baixos desta tabela podem estar
 medindo a linguagem intermediária, não o agente.
 \end{destaque}
 
-\paragraph{Classes 4 e 5.} $18{,}5\,\%$ e $26{,}7\,\%$. Pela quarta vez neste livro, as
-classes sintomáticas aparecem no fundo da tabela. A consistência do padrão --- em
-métodos completamente distintos, de ensembles binários a modelos de linguagem --- é a
-evidência mais forte, neste conjunto de dados, de que a taxonomia contribui para a
-dificuldade; ela não isola essa causa de limitações de representação ou amostragem.
+\paragraph{Classes 4 e 5.} $18{,}5\,\%$ e $26{,}7\,\%$. A classe 4, também a mais fraca nos
+classificadores binários do \cref{cap:binarios}, tem aqui o menor acerto depois da 9, ao lado
+da 3. A classe 5 fica no nível das classes 1 e 8 na primeira escolha, e só a 2 e a 7 a superam
+nas três primeiras. As duas são \emph{sintomáticas}: descrevem o que se observa, não o que
+causou, e um mesmo rótulo pode reunir causas diferentes (\cref{cap:dominio}). Isso pode
+contribuir para a dificuldade; os números não separam essa causa de limitações de
+representação ou amostragem.
 
-Por essa razão, \textbf{as classes 4 e 5 foram excluídas dos Estudos 1 e 2}. Avaliar
-capacidade de validação sobre rótulos internamente incoerentes mediria a incoerência,
-não a capacidade.
+Por serem sintomáticas, \textbf{as classes 4 e 5 foram excluídas dos Estudos 1 e 2}. Avaliar
+capacidade de validação sobre elas misturaria essa dificuldade com a do agente.
 
 \section{Estudo 1: validação}
 
 \subsection{Uma tarefa diferente}
 
-Aqui o agente não classifica. Ele recebe a decisão de um classificador numérico e julga
-se ela é válida, dadas as estatísticas.
+Aqui o agente recebe um segmento e uma classe proposta, e julga se ela é válida, dadas as
+estatísticas. No sistema em operação, a proposta viria do classificador numérico.
 
-A tarefa é intrinsecamente mais fácil --- verificar é mais fácil que gerar --- e
+A tarefa é, em princípio, mais fácil --- verificar costuma ser mais fácil que gerar --- e
 operacionalmente mais valiosa: um sistema que sinaliza quando o classificador
 provavelmente errou permite ao operador calibrar sua confiança caso a caso.
 
-O conjunto tem 187 casos, sendo 149 decisões corretas e 38 incorretas, distribuídos
-pelas sete classes não sintomáticas (1, 2, 3, 6, 7, 8 e 9).
+O conjunto tem 187 casos, sendo 149 propostas corretas e 38 incorretas, distribuídos
+pelas sete classes não sintomáticas (1, 2, 3, 6, 7, 8 e 9). As propostas não vieram de um
+classificador: a correta é a própria classe do segmento, e a incorreta foi sorteada, com
+probabilidade igual, entre as outras seis. Um erro sorteado tende a ser mais fácil de
+rejeitar que o erro de um classificador, que costuma cair em uma classe parecida. A taxa de
+rejeição medida aqui é, por isso, provavelmente otimista.
+
+Em cada caso o agente devolve duas coisas, das quais saem dois critérios de avaliação:
+
+\begin{itemize}[leftmargin=*,itemsep=0.3em]
+  \item \textbf{a lista}: as duas classes que ele considera mais prováveis (top-2). A proposta
+        é \emph{confirmada} se está na lista e \emph{rejeitada} se não está;
+  \item \textbf{o veredito}: VÁLIDA ou INVÁLIDA. Precisão e revocação referem-se a ele, com
+        ``proposta correta'' como caso positivo. A precisão é a fração das propostas julgadas
+        VÁLIDAS que estavam corretas; a revocação, a fração das propostas corretas que
+        receberam VÁLIDA.
+\end{itemize}
 
 \subsection{Resultados}
 
@@ -190,23 +216,24 @@ pelas sete classes não sintomáticas (1, 2, 3, 6, 7, 8 e 9).
 \toprule
 \textbf{Métrica} & \textbf{Valor} & \textbf{IC $95\,\%$} \\
 \midrule
-Acurácia top-2 global                & $71{,}7\,\%$ ($134/187$) & $[64{,}8;\ 77{,}6]$ \\
-\quad confirmação de decisões corretas & $71{,}8\,\%$ ($107/149$) & --- \\
-\quad rejeição de decisões incorretas  & $71{,}1\,\%$ ($27/38$)   & --- \\
+\multicolumn{3}{l}{\emph{Pela lista}} \\
+Acerto global                        & $71{,}7\,\%$ ($134/187$) & $[64{,}8;\ 77{,}6]$ \\
+\quad corretas confirmadas           & $71{,}8\,\%$ ($107/149$) & $[64{,}1;\ 78{,}4]$ \\
+\quad incorretas rejeitadas          & $71{,}1\,\%$ ($27/38$)   & $[55{,}2;\ 83{,}0]$ \\
 \midrule
-Corretas julgadas VÁLIDAS            & $67{,}1\,\%$ ($100/149$) & --- \\
-Incorretas julgadas INVÁLIDAS        & $73{,}7\,\%$ ($28/38$)   & --- \\
-\midrule
+\multicolumn{3}{l}{\emph{Pelo veredito}} \\
+Corretas julgadas VÁLIDAS            & $67{,}1\,\%$ ($100/149$) & $[59{,}2;\ 74{,}1]$ \\
+Incorretas julgadas INVÁLIDAS        & $73{,}7\,\%$ ($28/38$)   & $[58{,}0;\ 85{,}0]$ \\
 \textbf{Precisão}                    & $\bm{0{,}909}$ ($100/110$) & $[0{,}841;\ 0{,}950]$ \\
-Revocação                            & $0{,}671$ & --- \\
+Revocação                            & $0{,}671$ ($100/149$) & $[0{,}592;\ 0{,}741]$ \\
 Medida $F_1$                         & $0{,}772$ & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{resultadochave}
-Quando o agente declara uma classificação VÁLIDA, ele está certo em $\bm{90{,}9\,\%}$ dos
-casos. E ele rejeita $73{,}7\,\%$ das classificações efetivamente erradas.
+Nesta amostra, quando o agente declara uma classificação VÁLIDA, ela está correta em
+$\bm{90{,}9\,\%}$ dos casos. E ele julga INVÁLIDAS $73{,}7\,\%$ das classificações erradas.
 \end{resultadochave}
 
 \subsection{Por que a precisão é o número que importa}
@@ -216,14 +243,26 @@ correto.
 
 \begin{description}[leftmargin=0pt,style=nextline,itemsep=0.4em]
 
-\item[Um selo de VÁLIDO é confiável.] Nove em cada dez são corretos. O operador pode
-tratá-lo como forte evidência a favor da classificação.
+\item[Um selo de VÁLIDO é evidência a favor.] Nove em cada dez são corretos, contra oito em
+cada dez sem consultar o agente.
 
 \item[A ausência do selo não é evidência contra.] Cerca de um terço das classificações
 corretas não recebe confirmação. Um caso não confirmado exige exame; não deve ser
 descartado.
 
 \end{description}
+
+A comparação com uma resposta trivial situa esses números. Um validador que dissesse sempre
+VÁLIDA teria precisão de $0{,}797$ ($149/187$), revocação de $1$ e $F_1$ de $0{,}887$, e
+acertaria $79{,}7\,\%$ dos vereditos, contra $68{,}4\,\%$ do agente ($128/187$). Essa resposta
+ganha em $F_1$ e em acerto, e não aponta erro nenhum. O que o agente acrescenta é a precisão,
+que sobe de $0{,}797$ para $0{,}909$, e o veredito INVÁLIDA para cerca de três em cada quatro
+propostas erradas.
+
+A precisão depende ainda da mistura montada, em que $80\,\%$ das propostas estavam corretas.
+O que se pode levar a outra mistura, com cautela, são as duas taxas do veredito: $67{,}1\,\%$
+das corretas e $73{,}7\,\%$ das incorretas. Se só metade das propostas estivesse correta, as
+mesmas taxas dariam precisão de $0{,}72$.
 
 \begin{destaque}[O uso correto]
 Este perfil sustenta uma política concreta de triagem. Segmentos com selo de VÁLIDO
@@ -241,9 +280,12 @@ proposta de triagem mensurável, diferente de ``a IA classifica os eventos''.
 
 \begin{table}[htbp]
 \centering
-\caption{Desempenho do agente na validação, por classe (\%). ``Val.\ OK'' é a fração de
-decisões corretas julgadas válidas; ``Val.\ Rej.'' é a fração de decisões incorretas
-julgadas inválidas.}
+\caption{Desempenho do agente na validação, por classe (\%). Pela lista: ``Conf.\ top-1'' e
+``Conf.\ top-2'' são as frações de propostas corretas em que a classe proposta é a primeira
+candidata ou está entre as duas primeiras; ``Erradas rejeitadas'' é a fração de propostas
+incorretas fora das duas primeiras. Pelo veredito: ``Val.\ OK'' é a fração de propostas
+corretas julgadas VÁLIDAS; ``Val.\ Rej.'', a de incorretas julgadas INVÁLIDAS. São cinco
+propostas incorretas por linha, e oito na classe 9.}
 \label{tab:ag-validacao-classe}
 \small
 \begin{tabular}{lccccc}
@@ -264,17 +306,18 @@ julgadas inválidas.}
 
 Duas linhas merecem comentário.
 
-\paragraph{Classe 7.} Rejeita $100\,\%$ das classificações erradas e confirma $81\,\%$
-das corretas. É o melhor validador da tabela --- notavelmente, para uma classe cuja
+\paragraph{Classe 7.} Julga INVÁLIDAS as cinco propostas erradas e VÁLIDAS $81\,\%$
+das corretas. Ao lado da classe 2, é onde o agente valida melhor --- notavelmente, para uma classe cuja
 detecção de novidade atingia apenas $52{,}3\,\%$ no \cref{cap:mahalanobis}. As
 competências não são as mesmas.
 
-\paragraph{Classe 9.} Confirma apenas $29\,\%$ das corretas, mas rejeita $88\,\%$ das
-erradas. O agente é um péssimo confirmador e um excelente cético para essa classe.
+\paragraph{Classe 9.} Julga VÁLIDAS apenas $29\,\%$ das corretas, e INVÁLIDAS $75\,\%$ das
+erradas ($88\,\%$ pelo critério da lista). O agente é um péssimo confirmador e um cético
+razoável para essa classe.
 
-\begin{destaque}[Especialização por classe, medida e não postulada]
-As \cref{tab:ag-porclasse,tab:ag-validacao-classe} juntas permitem atribuir a cada classe
-o papel em que o agente é efetivamente bom:
+\begin{destaque}[Um papel por classe, como hipótese de trabalho]
+As \cref{tab:ag-porclasse,tab:ag-validacao-classe} juntas sugerem um papel para o agente em
+cada classe:
 
 classes 2 e 7 --- confirmar, justificar e validar;
 
@@ -282,20 +325,27 @@ classes 1, 3, 6 e 8 --- segunda opinião e nomeação de novidades;
 
 classe 9 --- cético, acionado apenas para rejeitar;
 
-classes 4 e 5 --- sinalizador sintomático, com reordenação das três candidatas para o
-operador.
+classes 4 e 5 --- fora dos Estudos 1 e 2; para elas resta entregar ao operador as três
+candidatas do Estudo 0, sem veredito.
 
-Essa atribuição não foi decidida a priori. Ela foi extraída dos dados, e o
-\cref{cap:sintese} a incorporará à arquitetura de referência.
+A atribuição não foi decidida a priori, mas apoia-se em poucas propostas incorretas por
+classe. É uma hipótese de trabalho, que o \cref{cap:sintese} incorporará à arquitetura de
+referência.
 \end{destaque}
 
 \section{Estudo 2: detecção de novidade}
 
 \subsection{Protocolo}
 
-Para cada classe, o agente recebe os perfis das \emph{demais} classes --- nunca o da
-classe do segmento --- e deve reconhecer que nenhuma delas se aplica, além de propor um
-nome e uma descrição. São 611 segmentos.
+O agente recebe um segmento sem o perfil da classe a que ele pertence, e deve reconhecer que
+nenhuma das classes visíveis se aplica, além de propor um nome e uma descrição. As classes 1,
+2, 3, 6, 7 e 8 são ocultadas aos pares, nas quinze combinações possíveis de duas entre seis; a
+classe 9 é ocultada sozinha. São, ao todo, 611 avaliações.
+
+Cada uma das seis classes fica, portanto, oculta em cinco das quinze configurações, e um mesmo
+segmento pode ser avaliado mais de uma vez. Avaliações repetidas do mesmo segmento não são
+independentes, e os intervalos de confiança calculados sobre as 611 podem, por isso, ser
+estreitos demais.
 
 \subsection{Resultados}
 
@@ -307,7 +357,7 @@ sintomáticas avaliadas.}
 \small
 \begin{tabular}{lrc}
 \toprule
-\textbf{Classe ocultada} & \textbf{Acertos} & \textbf{Taxa} \\
+\textbf{Classe do segmento} & \textbf{Acertos} & \textbf{Taxa} \\
 \midrule
 1 & $51/72$   & $70{,}8\,\%$ \\
 2 & $99/99$   & $\bm{100{,}0\,\%}$ \\
@@ -322,7 +372,8 @@ sintomáticas avaliadas.}
 \end{tabular}
 \end{table}
 
-Intervalo de confiança de Wilson a $95\,\%$: $[87{,}0;\ 91{,}9]$.
+Intervalo de confiança de Wilson a $95\,\%$, como se as avaliações fossem independentes:
+$[87{,}0;\ 91{,}9]$. A média simples das sete classes é $84{,}5\,\%$.
 
 \begin{resultadochave}
 Nas sete classes não sintomáticas, o agente reconhece corretamente que um segmento não
@@ -331,12 +382,17 @@ $35{,}1\,\%$ de acerto quando
 precisa nomear a classe correta.
 \end{resultadochave}
 
+Falta a esse número um controle: o estudo não mede quantas vezes o agente declara novidade
+quando o perfil correto \emph{está} entre os apresentados. Sem a taxa de rejeição errada, não
+se separa o agente que reconhece o desconhecido do que apenas rejeita com facilidade.
+
 \begin{destaque}[A assimetria central deste livro]
 $35{,}1\,\%$ para dizer o que algo é. $89{,}7\,\%$ para dizer que não é nada conhecido.
 
-A mesma assimetria apareceu no \cref{cap:mundoaberto}, quando o peso ótimo da OCSVM na
-decisão de rejeição ($0{,}74$) inverteu-se em relação às decisões de reconhecimento. Ela
-reaparece aqui, em um sistema de natureza completamente diferente.
+Uma assimetria parecida apareceu no \cref{cap:mundoaberto}. Para reconhecer cada classe, o
+maior peso ia para o classificador binário; para decidir que uma janela não pertencia a
+nenhuma, o maior peso ($0{,}74$) passava à OCSVM, o modelo que só diz ``isto não se parece com
+o que conheço''. Ela reaparece aqui, em um sistema de natureza completamente diferente.
 
 Isso levanta a hipótese de que reconhecer incompatibilidade seja mais fácil que
 estabelecer identidade: uma evidência contraditória pode descartar uma classe, enquanto
@@ -347,7 +403,8 @@ comparação não demonstra que a assimetria seja propriedade universal do probl
 \section{Os nomes gerados}
 
 Ao rejeitar, o agente propõe um nome. A \cref{tab:ag-nomes} apresenta os nomes
-consolidados por classe.
+consolidados por classe. Em cinco das sete classes (2, 3, 6, 7 e 8) as saídas tenderam a um
+nome comum; nas classes 1 e 9, não.
 
 \begin{table}[htbp]
 \centering
@@ -372,18 +429,18 @@ desconhecida.}
 
 \subsection{O acerto notável}
 
-Para a classe 2, o agente --- que nunca viu o rótulo ``fechamento espúrio de DHSV'' ---
-produziu \emph{Downhole Isolation Event with Wellhead Depressurization}.
+Para a classe 2, sem receber o perfil do fechamento espúrio de DHSV, o agente chegou a
+\emph{Downhole Isolation Event with Wellhead Depressurization}.
 
 Traduzindo: ``evento de isolamento de fundo com despressurização na cabeça''. É uma
-descrição fisicamente correta do fechamento espúrio da DHSV. O agente não recuperou o
-nome; ele o \emph{reconstruiu} a partir do comportamento dos sensores.
+descrição fisicamente correta do fechamento espúrio da DHSV. O agente não usou o nome do
+catálogo; ele \emph{descreveu} o evento a partir do comportamento dos sensores.
 
 \begin{destaque}[Por que isso importa mais que a taxa de acerto]
 Um sistema que rejeita produz um balde de segmentos sem nome --- foi a limitação com que
 o \cref{cap:mundoaberto} terminou. Um sistema que rejeita \emph{e propõe uma descrição
-fisicamente plausível} produz uma hipótese que o especialista pode confirmar ou corrigir
-em minutos, em vez de horas de análise.
+fisicamente plausível} produz uma hipótese que o especialista pode confirmar ou corrigir, em
+vez de partir do zero.
 
 É a diferença entre ``grupo 11, $n = 340$'' e ``possível evento de isolamento de fundo
 com despressurização na cabeça''. A segunda saída é acionável.
@@ -391,22 +448,24 @@ com despressurização na cabeça''. A segunda saída é acionável.
 
 \subsection{A não convergência}
 
-A classe 1 produziu \textbf{51 nomes únicos} em suas 51 rejeições. A análise dos termos
-mostra dispersão: \emph{thermal} aparece 16 vezes, \emph{pressure} 13, \emph{wellhead}
-10, \emph{surge} 10. O nome consolidado da \cref{tab:ag-nomes} é uma síntese posterior,
-não um consenso do agente.
+A classe 1 produziu \textbf{51 nomes diferentes} em suas 51 rejeições. Nenhum se repete
+palavra por palavra, embora alguns termos voltem: \emph{thermal} aparece 16 vezes,
+\emph{pressure} 13, \emph{wellhead} 10, \emph{surge} 10. O nome consolidado da
+\cref{tab:ag-nomes} é uma síntese posterior, feita a partir dessas frequências, não um
+consenso do agente.
 
 A classe 9 produziu seis nomes distintos em seis rejeições.
 
 \begin{destaque}[A não convergência é um sinal útil]
-Quando o agente converge para um nome, há estrutura reconhecível. Quando cada segmento
-gera um nome diferente, o agente está confabulando --- e isso pode ser \textbf{medido}
+Quando o agente converge para um nome, há estrutura repetida nos dados. Quando cada avaliação
+gera um nome diferente, a saída é instável --- e isso pode ser \textbf{medido}
 automaticamente, sem rótulos.
 
 Propõe-se, portanto, a taxa de convergência de nomes como \emph{métrica de confiança não
-supervisionada}: agrupar as descrições geradas e medir sua concentração. Alta
-concentração indica descoberta genuína; alta dispersão indica que a saída não deve ser
-apresentada ao operador como hipótese.
+supervisionada}: agrupar as descrições geradas e medir sua concentração. Alta dispersão
+indica que a saída não deve ser apresentada ao operador como hipótese. Alta concentração
+indica um padrão que se repete, o que ainda não garante descoberta genuína: o padrão pode ser
+físico ou pode ser um artefato, como mostra a próxima subseção.
 \end{destaque}
 
 \subsection{O achado incômodo}
@@ -414,10 +473,11 @@ apresentada ao operador como hipótese.
 Três das sete classes --- 6, 7 e 8 --- receberam nomes consolidados contendo
 \emph{telemetry loss}, perda de telemetria (\cref{tab:ag-nomes}).
 
-Isso não é uma característica física dos eventos. É um artefato do 3W: em muitas
-instâncias, o início da anomalia coincide com sensores de fundo reportando NaN ou zero.
-O agente descreveu corretamente o que \emph{está nos dados}, e o que está nos dados
-inclui uma correlação espúria entre anomalia e falha de telemetria.
+Isso não é uma característica física dos eventos. A explicação mais provável é um artefato do
+3W: em muitas instâncias, o início da anomalia coincide com sensores de fundo reportando NaN
+ou zero. O agente descreveu o que \emph{está nos dados}, e o que está nos dados inclui uma
+correlação espúria entre anomalia e falha de telemetria. O tratamento de ausentes do
+\cref{cap:agente} pode reforçá-la, porque leva a zero o sensor que não tem nenhuma leitura.
 
 \begin{destaque}[Quando o modelo revela o conjunto de dados]
 O \cref{cap:dados} já havia alertado, na \cref{sec:dados-telemetria}, para essa
@@ -425,8 +485,8 @@ correlação. O que este resultado acrescenta é que ela é \textbf{forte o bast
 dominar a descrição gerada} de três classes distintas.
 
 A implicação é séria: qualquer modelo treinado no 3W pode estar aprendendo, em parte, a
-detectar falha de telemetria em vez de detectar a anomalia. Os resultados de todos os
-capítulos anteriores deste livro devem ser lidos com essa ressalva.
+detectar falha de telemetria em vez de detectar a anomalia. Todos os resultados deste livro
+obtidos sobre o 3W devem ser lidos com essa ressalva.
 
 E há uma lição metodológica geral: um sistema que descreve o que vê em linguagem natural
 funciona como instrumento de auditoria do conjunto de dados. Nenhuma das matrizes de
@@ -436,9 +496,18 @@ confusão dos capítulos anteriores tornou esse artefato visível.
 \section{Limitações}
 
 \begin{enumerate}[leftmargin=*,itemsep=0.4em]
-  \item \textbf{Ausência de estudos de ablação.} Não se avaliou a contribuição individual
-        de cada métrica, nem se comparou com métodos de atribuição como SHAP ou
-        gradientes integrados.
+  \item \textbf{Ausência de ablação e de linha de base.} Não se avaliou a contribuição
+        individual de cada métrica, nem se comparou com métodos de atribuição como SHAP ou
+        gradientes integrados. Falta também um classificador simples, sem modelo de linguagem,
+        que escolha o perfil mais próximo nas mesmas métricas: ele diria quanto o modelo de
+        linguagem acrescenta.
+  \item \textbf{Justificativas não auditadas.} Nenhum dos três estudos mede se as
+        justificativas citam valores presentes na entrada, nem cruza a confiança declarada com
+        o acerto.
+  \item \textbf{Perfis e avaliação no mesmo conjunto.} Os perfis resumem segmentos rotulados
+        do 3W, e não está documentado que os segmentos avaliados tenham ficado fora deles. O
+        perfil da classe 2, por exemplo, reúne 38 segmentos, e 22 da mesma classe foram
+        avaliados no Estudo 0.
   \item \textbf{Ausência de ajuste fino.} Modelo de propósito geral, sem adaptação ao
         domínio.
   \item \textbf{Passagem única de inferência.} Sem agregação de múltiplas amostragens,
@@ -446,21 +515,20 @@ confusão dos capítulos anteriores tornou esse artefato visível.
   \item \textbf{Apenas dados públicos.} Somente o 3W, com todos os seus artefatos.
   \item \textbf{Confundimento de telemetria.} Discutido acima; aparece nos nomes de três das sete
         classes avaliadas.
-  \item \textbf{Amostras pequenas por classe.} A classe 9 tem $n = 11$ no Estudo 2. Os
-        intervalos de confiança correspondentes são largos.
+  \item \textbf{Amostras pequenas por classe.} A classe 9 tem $n = 11$ no Estudo 2, e cada
+        classe tem de cinco a oito propostas incorretas no Estudo 1. Os intervalos de confiança
+        correspondentes são largos.
   \item \textbf{Possível contaminação.} O 3W é público desde 2019.
 \end{enumerate}
 
-\begin{destaque}[Por que os resultados ainda sustentam a conclusão]
-A objeção mais séria é a contaminação: o modelo poderia estar recuperando conhecimento
+\begin{destaque}[A memorização explicaria os resultados?]
+Uma objeção séria é a contaminação: o modelo poderia estar recuperando conhecimento
 memorizado sobre o 3W, e não raciocinando.
 
-Três observações tornam a memorização pura uma explicação incompleta. Primeiro, se ela
+Duas observações tornam a memorização pura uma explicação incompleta. Primeiro, se ela
 dominasse o resultado, seria razoável esperar acurácia de classificação alta, não
-$35{,}1\,\%$. Segundo, os erros seguem
-padrões fisicamente coerentes --- a confusão entre as classes 8 e 9 corresponde a
-mecanismos idênticos, o que memorização de rótulos não produziria. Terceiro, os nomes
-gerados não reproduzem a nomenclatura do 3W; eles a reconstroem em vocabulário próprio.
+$35{,}1\,\%$. Segundo, os nomes gerados não reproduzem a nomenclatura do 3W; descrevem os
+eventos em vocabulário próprio.
 
 Essas observações não medem contaminação nem excluem sua contribuição. Sustentam apenas
 que ela, isoladamente, não explica todos os padrões observados.
@@ -468,21 +536,20 @@ que ela, isoladamente, não explica todos os padrões observados.
 
 \resumocapitulo{%
 Três estudos medem o agente. Na classificação, ele acerta $35{,}1\,\%$ na primeira
-escolha e $63{,}9\,\%$ nas três primeiras --- três vezes o acaso, e muito abaixo dos
-$87\,\%$ dos classificadores numéricos; a diferença entre os níveis mostra que ele
-identifica o conjunto plausível de hipóteses e falha em ordená-lo, o que o caracteriza
-como gerador de hipóteses. Na validação, obtém precisão de $0{,}909$ com revocação de
-$0{,}671$: um selo de VÁLIDO é confiável, sua ausência não é evidência contra, e isso
-sustenta uma política de triagem que reduz à metade o volume de revisão humana. Na
-detecção de novidade, atinge $89{,}7\,\%$ --- a assimetria entre $35{,}1\,\%$ para
-afirmar identidade e $89{,}7\,\%$ para reconhecer incompatibilidade reaparece aqui em um
-sistema completamente distinto daquele do \cref{cap:mundoaberto}, sugerindo tratar-se de
-um padrão a testar em avaliações controladas. Os nomes gerados convergem para descrições
-consideradas fisicamente plausíveis na análise qualitativa
-em cinco das sete classes, com destaque para a classe 2 --- \emph{Downhole Isolation
-Event with Wellhead Depressurization} ---, e a taxa de convergência é proposta como
-métrica de confiança não supervisionada. Três classes receberam nomes contendo
-``perda de telemetria'', levantando a hipótese de um artefato do 3W forte o bastante para
+escolha, três vezes o acaso, e $63{,}9\,\%$ nas três primeiras, muito abaixo dos
+$87\,\%$ dos classificadores numéricos. Errada a primeira escolha, a classe correta está em
+segundo ou terceiro lugar em $44\,\%$ dos casos, contra $25\,\%$ por sorteio, o que o
+caracteriza como gerador de hipóteses. Na validação de propostas, com erros sorteados, obtém
+precisão de $0{,}909$ com revocação de $0{,}671$: um selo de VÁLIDO é evidência a favor, sua
+ausência não é evidência contra, e isso sustenta uma política de triagem que, nesta amostra,
+tira da revisão detalhada pouco mais da metade dos casos, com cerca de $9\,\%$ de confirmações
+erradas. Na detecção de novidade, em sete classes, atinge $89{,}7\,\%$ das avaliações, sem
+medida de rejeição errada. A assimetria entre afirmar identidade e reconhecer
+incompatibilidade lembra a do \cref{cap:mundoaberto} e é um padrão a testar em avaliações
+controladas. Os nomes gerados convergem em cinco das sete classes, com destaque para a
+classe 2 --- \emph{Downhole Isolation Event with Wellhead Depressurization} ---, e a taxa de
+convergência é proposta como métrica de confiança não supervisionada. Em três dessas cinco, o
+nome descreve perda de telemetria, provavelmente um artefato do 3W forte o bastante para
 dominar a descrição e exigir ressalva sobre os resultados que usam esse conjunto.}
 
 \begin{exercicios}
