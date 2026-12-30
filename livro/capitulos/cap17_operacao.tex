@@ -400,34 +400,61 @@ economicamente viável se for acionada apenas sobre segmentos já filtrados: em 
 com custos assimétricos, o componente caro deve vir depois do barato.}
 
 \begin{exercicios}
-\item Estime o volume diário de janelas processadas em duzentos e cinquenta poços com
-      inferência a cada minuto, e o número esperado de segmentos anômalos com taxa de
-      falso alarme de $5\,\%$. Quantas chamadas ao agente isso representa por dia?
+\item Considere duzentos e cinquenta poços com uma inferência por minuto em cada um.
+      (a) Quantas janelas são processadas por dia? (b) Se $5\,\%$ das janelas normais gerarem
+      alarme falso e cada alarme acionar o agente, quantas chamadas são por dia, e quantos
+      alarmes falsos por poço em um turno de oito horas? Considere que quase todas as janelas
+      são normais, e compare com os três alarmes falsos por turno do início do capítulo.
+      (c) Que taxa de alarme falso por janela levaria às cinquenta chamadas por dia do exemplo
+      de custo? (d) Alarmes em janelas vizinhas costumam pertencer ao mesmo episódio. Como
+      juntá-los em segmentos muda as respostas de (b)?
 
-\item Projete a interface do operador de turno com os quatro objetos produzidos pelo
-      sistema. Justifique cada elemento visual em termos de carga cognitiva e de risco de
-      fadiga de alarme.
+\item Classifique cada situação em uma das três formas de deriva e diga se algum dos quatro
+      indicadores sem rótulo poderia acusá-la: (a) o BSW do poço sobe de $20\,\%$ para
+      $60\,\%$ em dois anos; (b) depois de uma intervenção, a mesma queda de pressão que antes
+      indicava restrição passa a fazer parte da operação normal; (c) o autoencoder é
+      retreinado toda semana com os dados que ele próprio considerou normais, enquanto uma
+      incrustação avança; (d) um transmissor é recalibrado e passa a ler dois bar a mais.
 
-\item Implemente os cinco indicadores de deriva propostos. Simule uma deriva de dados
-      lenta sobre um poço do 3W e verifique quais indicadores a detectam e com quanta
-      antecedência.
-
-\item Construa um cenário concreto de deriva induzida pelo próprio sistema e demonstre,
-      por simulação, que a salvaguarda de exclusão de dados anômalos a impede. O que
-      acontece se a salvaguarda tiver falsos negativos?
+\item Use o exemplo de dimensionamento deste capítulo com preços hipotéticos:
+      $p_{\mathrm{in}} = 0{,}50$ e $p_{\mathrm{out}} = 2{,}00$ dólares por milhão de
+      \ing{tokens} e $c_h = 60$ dólares por hora. (a) Calcule os termos de API e de revisão
+      humana da \cref{eq:oper-tco} para um mês. Qual domina, e por que fator? (b) Refaça o
+      termo de API supondo que o agente fosse acionado a cada janela, com uma inferência por
+      minuto em duzentos e cinquenta poços. (c) À luz de (a) e (b), em que variável mais vale
+      a pena agir para reduzir o custo: o preço do modelo, o número de segmentos ou a fração
+      que vai à revisão?
 
 \item A \cref{fig:oper-validacao} exibe uma variação percentual de mais de quinze mil por
-      cento. Proponha três formas de apresentar esse valor ao especialista --- exibir sem
-      tratamento, limitar a uma faixa, ou substituir por uma marca de artefato --- e
-      discuta os riscos de cada uma.
+      cento. Compare três formas de apresentar esse valor ao especialista: exibir sem
+      tratamento, limitar a uma faixa ou substituir por uma marca de artefato. Para cada uma,
+      dê um caso em que ela leva o especialista a errar.
 
-\item Redija a política de governança de classes virtuais como documento operacional,
-      com critérios numéricos concretos, prazos e responsáveis. Aplique-a
-      retrospectivamente aos agrupamentos do \cref{cap:mundoaberto}.
+\item Projete a interface do operador de turno com os quatro objetos produzidos pelo
+      sistema. Entregue um esboço e uma tabela que diga, para cada elemento visual, que objeto
+      ele mostra e como ajuda a evitar a fadiga de alarme.
 
 \item Percorra a lista de verificação para um sistema de aprendizado de máquina com que
       você tenha trabalhado. Quantos itens ele satisfaz? Para cada item não satisfeito,
       estime o custo de corrigi-lo.
+
+\item Redija a política de governança de classes virtuais como documento operacional, com
+      critérios numéricos concretos, prazos e responsáveis. Aplique aos agrupamentos do
+      \cref{cap:mundoaberto} os critérios que não dependem do agente, e diga quais ficam sem
+      poder ser avaliados e por quê.
+
+\item Construa um cenário concreto de deriva induzida pelo próprio sistema e verifique, por
+      simulação, em que condições a salvaguarda de exclusão de dados anômalos a impede.
+      Sugestão de cenário: um sinal com ruído cuja média sobe $0{,}1\,\%$ por dia, um detector
+      que alarma a mais de $3\sigma$ da média e retreinamento semanal sobre os últimos trinta
+      dias. Compare com e sem a salvaguarda, variando o desvio do ruído de $0{,}2\,\%$ a
+      $3\,\%$ da média. O que acontece quando a parte inicial da deriva não é detectada?
+
+\item \textbf{Projeto.} Implemente os dois indicadores de deriva que só dependem do modelo
+      numérico: a distribuição do escore de Mahalanobis e a taxa de rejeição. Simule uma
+      deriva de dados lenta sobre um poço do 3W, somando a um sensor uma rampa que cresce ao
+      longo da instância, e verifique qual dos dois a acusa primeiro. Para os outros três
+      indicadores, descreva o que seria preciso para medi-los.
 \end{exercicios}
 
 \begin{leituras}

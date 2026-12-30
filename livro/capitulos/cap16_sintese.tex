@@ -495,37 +495,58 @@ verificáveis, e ainda não foi executada de ponta a ponta. Sete princípios, a 
 domínios, encerram o capítulo.}
 
 \begin{exercicios}
+\item Na \cref{tab:sint-novidade}, o valor global do Mahalanobis latente é uma média simples de
+      dez linhas, e o do agente é uma taxa sobre 611 avaliações de sete classes. (a) Confira a
+      média simples dos dois métodos nas sete classes em que ambos foram avaliados.
+      (b) Calcule a taxa dos dois ponderando cada classe pelo número de avaliações da
+      \cref{tab:ag-novidade}. Para o Mahalanobis isso é uma suposição, porque o número de
+      amostras de cada classe não foi publicado. (c) Qual método fica à frente em cada conta, e
+      que classe explica a mudança?
+
 \item A \cref{tab:sint-novidade} mostra que a classe 7 é o pior caso do método geométrico
       e um dos melhores do agente, enquanto a classe 9 apresenta a relação inversa.
-      Formule uma regra de seleção de método por classe e estime o desempenho global de
-      um sistema que a aplique.
+      (a) Suponha que alguém informasse a classe de cada segmento e que o sistema usasse, em
+      cada classe, o método de maior taxa. Calcule a taxa global nas sete classes comuns,
+      ponderando pelas avaliações da \cref{tab:ag-novidade}. (b) Explique por que essa regra
+      não pode ser usada em operação e por que o valor de (a) é otimista. (c) Considere uma
+      regra que pode ser usada: ``é novidade se pelo menos um dos dois métodos disser que é''.
+      Supondo erros independentes, estime a taxa nas classes 7 e 9. O que acontece com a
+      rejeição indevida do que é conhecido, e que número falta no livro para calculá-la?
 
-\item \textbf{Projeto integrador.} Especifique e implemente uma versão da arquitetura de
-      referência de oito camadas e meça o desempenho fim a fim sobre o 3W. Como os
-      artefatos completos dos estudos originais não acompanham esta edição, registre as
-      decisões que precisou reconstruir. Compare com cada componente isolado. O ganho da
-      integração é aditivo, subaditivo ou superaditivo?
+\item A arquitetura é sequencial e erros se propagam. Use como aproximação os números do livro:
+      revocação SoftED da segmentação, $0{,}68$; detecção de novidade, $90{,}6\,\%$; rejeição
+      indevida do conhecido, $4{,}5\,\%$; classificação no latente, $0{,}755$. Supondo
+      independência entre as camadas, estime a probabilidade de (a) um evento novo ser
+      delimitado e sinalizado como novidade; (b) um evento conhecido ser delimitado, aceito
+      como conhecido e classificado corretamente. (c) Por que a acurácia por amostra da
+      segmentação, $0{,}939$, não é o número certo para a camada 2 nessas contas? (d) Os
+      quatro números vêm de dados e protocolos diferentes. Cite duas razões para o valor real
+      diferir do produto.
 
-\item O princípio 5 afirma que reduzir a variância pode ser tão importante quanto
-      aumentar a média. Formalize
-      essa intuição: sob que função de utilidade do operador ela é verdadeira? Construa um
-      contraexemplo em que ela seja falsa.
+\item O princípio 5 afirma que reduzir a variância pode ser tão importante quanto aumentar a
+      média. Formalize essa intuição: sob que função de utilidade do operador ela é
+      verdadeira? Construa um contraexemplo em que ela seja falsa. Dica: escreva a utilidade
+      como função da acurácia em cada poço e compare a utilidade esperada de dois sistemas.
 
 \item Proponha uma redefinição das classes 4 e 5 do 3W baseada em mecanismo em vez de
       sintoma. Que informação adicional seria necessária para rotular as instâncias
       existentes sob a nova definição?
 
-\item A arquitetura é sequencial e erros se propagam. Estime a acurácia fim-a-fim em
-      função das acurácias das camadas 2, 4 e 6, sob independência. Compare com o valor
-      medido no exercício 2 e discuta a diferença.
-
 \item Projete um mecanismo de realimentação em que as correções do operador sobre as
       classes virtuais melhorem as camadas 3 e 5. Que riscos de deriva esse laço
-      introduz?
+      introduz? As três formas de deriva do \cref{cap:operacao} ajudam a organizar a resposta.
 
 \item Escolha um dos sete princípios e teste-o em um domínio completamente diferente ---
       diagnóstico médico, detecção de fraude, manutenção de equipamentos rotativos.
       Ele se sustenta? Que adaptação exige?
+
+\item \textbf{Projeto integrador.} Implemente sobre o 3W as camadas 2 a 5 da arquitetura de
+      referência, partindo da pasta \texttt{implementacoes/} do repositório do livro
+      (Seção~\ref{sec:rep-implementacoes}), e meça de ponta a ponta as duas probabilidades do
+      exercício 3, com divisão por poço. Deixe as camadas 1 e 6 a 8 especificadas, sem
+      implementar. Registre cada decisão que precisou tomar, a começar pela regra que leva um
+      segmento de comprimento variável à janela que o classificador recebe. O resultado da
+      integração fica acima ou abaixo do produto estimado no exercício 3?
 \end{exercicios}
 
 \begin{leituras}

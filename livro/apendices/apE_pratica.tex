@@ -504,34 +504,62 @@ parametrização em um único arquivo.
 
 \begin{exercicios}
 \item Execute o caderno 1 com os quatro métodos de escalonamento disponíveis
-      (\texttt{normalizer}, \texttt{standard}, \texttt{minmax} e \texttt{robust}) e
-      compare a distribuição resultante de cada sensor. Qual método preserva melhor os valores
-      extremos que caracterizam as anomalias?
+      (\texttt{normalizer}, \texttt{standard}, \texttt{minmax} e \texttt{robust}). Para um evento
+      da classe 8, compare em cada sensor a amplitude do trecho anômalo com a do trecho normal,
+      antes e depois de escalar. Que métodos preservam a razão entre as duas amplitudes? Como um
+      único valor extremo afeta a escala de cada um?
 
-\item Altere \texttt{SAMPLING\_RATE} de 5 para 1 e reexecute o caderno 3. O erro de
-      reconstrução melhora ou piora? Separe o efeito do aumento de resolução do efeito da
-      mudança no tempo coberto pela janela.
-
-\item Implemente, no caderno 1, a política de procedência adotada no
-      \cref{cap:reproducao} --- excluir instâncias desenhadas (comece por
-      \texttt{NON\_REAL\_EVENT\_TYPES = ["simulated"]}) e incluir simuladas apenas nas
-      classes escassas --- e compare os resultados do caderno 4 sob as duas políticas.
+\item No caderno 2, fixe os dados e a perplexidade e gere o t-SNE com cinco sementes diferentes.
+      Escolha dois grupos que pareçam vizinhos em uma das figuras e verifique se continuam
+      vizinhos nas outras quatro. Depois calcule, para os mesmos dois grupos, a distância entre
+      os centroides no espaço original. Que afirmações sobre as figuras de espaço latente dos
+      \cref{cap:mundoaberto,cap:mahalanobis} esse teste autoriza, e quais não?
 
 \item Compare, no caderno 3, o limiar por percentil 95 e o limiar $\mu + 2\sigma$ sobre os
       mesmos erros de reconstrução. Construa a curva ROC e localize os dois limiares
       sobre ela.
 
-\item Execute o caderno 4 com \texttt{selected\_classes = None}, que inclui todas as
-      classes de falha, e compare o desempenho das classes 4 e 5 com o das demais. O padrão descrito no \cref{cap:sintese} se
-      reproduz?
+\item Execute o caderno 4 com todas as classes de falha em \texttt{SELECTED\_ANOMALY\_CLASSES},
+      reduzindo \texttt{MAX\_FILES\_PER\_CLASS} se faltar memória. Monte a tabela de desempenho
+      por classe e a ordem das classes, da pior para a melhor. Onde ficam as classes 4 e 5?
+      Compare a ordem com as das colunas da \cref{tab:binarios-porclasse}.
 
-\item Substitua, no caderno 5, o espaço de entrada pelo espaço latente do autoencoder
-      treinado no caderno 3, e recalcule silhueta e índice de Rand ajustado. Compare com
-      os valores da \cref{tab:mahal-qualidade}.
+\item Repita a classificação do caderno 4 com dobras por poço em vez de dobras por evento.
+      (a) Qual é a acurácia balanceada esperada de um classificador que responde ao acaso entre as
+      classes usadas? Compare-a com o valor obtido. (b) Monte a tabela de eventos por classe e por
+      poço. Há classe que vem quase toda de um poço? O que acontece na dobra em que esse poço é o
+      de teste? (c) Com base em (a) e (b), o que a queda mede: que o modelo decora o poço, que a
+      divisão por poço quase não é possível com estes dados, ou as duas coisas?
 
-\item Estenda o caderno 3 para extrair a penúltima camada de um dos classificadores do
-      caderno 4 e calcular a distância de Mahalanobis nesse espaço. Você consegue
-      reproduzir, em escala reduzida, o salto descrito no \cref{cap:mahalanobis}?
+\item Implemente, no caderno 1, a política de procedência adotada no
+      \cref{cap:reproducao} --- excluir instâncias desenhadas (comece por
+      \texttt{NON\_REAL\_EVENT\_TYPES = ["simulated"]}) e incluir simuladas apenas nas
+      classes com menos de trinta reais --- e compare os resultados do caderno 4 sob as duas
+      políticas. Antes, conte as instâncias reais de cada classe usada: em quais as duas
+      políticas de fato diferem?
+
+\item Reexecute o caderno 3 em três configurações: a padrão (\texttt{SAMPLING\_RATE} igual a 5,
+      janela de 300 pontos); taxa 1 com janela de 300 pontos; e taxa 1 com janela de \num{1500}
+      pontos. Reduza \texttt{MAX\_FILES\_PER\_CLASS} para caber na memória e use o mesmo valor nas
+      três. Compare as áreas sob a curva ROC, e não os erros de reconstrução, que não são
+      comparáveis entre janelas de tamanhos diferentes. Que par de configurações isola o efeito
+      da resolução, e que par isola o do tempo coberto?
+
+\item No caderno 5, troque a entrada do agrupamento: em vez das séries redimensionadas por
+      evento, use os vetores latentes que o autoencoder do caderno 3 produz para as janelas das
+      classes 3, 4 e 8. Note que a unidade passa de evento para janela e que o autoencoder só viu
+      a classe normal no treino. Recalcule silhueta e índice de Rand ajustado e discuta se a
+      comparação com a \cref{tab:mahal-qualidade} é justa.
+
+\item \textbf{Projeto.} Reproduza em escala reduzida o experimento do \cref{cap:mahalanobis}.
+      Treine uma das redes densas do caderno 4 com a classe normal e duas das três classes de
+      falha, deixando a terceira fora do treino. Calcule a saída da última camada oculta (no
+      scikit-learn, refazendo o passo direto com \texttt{coefs\_} e \texttt{intercepts\_}), ajuste
+      média e covariância com as janelas de treino, regularizando a covariância
+      (\cref{eq:sigma-reg}), fixe o limiar no percentil 95 das distâncias e meça que fração da
+      classe escondida passa dele. Meça também quanto do que é conhecido passa do limiar em
+      eventos que não entraram no treino. Repita com a distância no espaço bruto e escondendo cada
+      uma das três classes. O salto do livro aparece com tão poucas classes conhecidas?
 \end{exercicios}
 
 \begin{leituras}
