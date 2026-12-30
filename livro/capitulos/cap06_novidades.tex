@@ -35,29 +35,32 @@ recusar-se a classificar, mas não faz nada com o que recusou \citep{Scheirer201
 \begin{definicao}{Aprendizado de mundo aberto}
 Além de recusar, o sistema \emph{agrupa} as instâncias rejeitadas, propõe novas classes,
 submete-as a validação e incorpora as validadas a $\mathcal{K}$, de modo que
-$\mathcal{K}_{t+1} \supseteq \mathcal{K}_{t}$. O ciclo se repete indefinidamente.
+$\mathcal{K}_{t+1} \supseteq \mathcal{K}_{t}$. O ciclo se repete indefinidamente
+\citep{Bendale2015}.
 \end{definicao}
 
-Os três níveis correspondem, quase exatamente, aos capítulos da \cref{parte:base}: o
-\cref{cap:dual} opera em mundo fechado com um mecanismo de detecção acoplado; o
-\cref{cap:binarios} realiza reconhecimento em conjunto aberto; o \cref{cap:mundoaberto}
-fecha o ciclo completo de aprendizado de mundo aberto.
+Os capítulos da \cref{parte:base} percorrem esse caminho: o \cref{cap:dual} detecta sem
+classificar, isto é, diz que algo saiu do normal, mas não o quê; o \cref{cap:binarios}
+realiza reconhecimento em conjunto aberto; o \cref{cap:mundoaberto} fecha o ciclo completo
+de aprendizado de mundo aberto. O mundo fechado propriamente dito é o do classificador
+multiclasse que o \cref{cap:binarios} usa como comparação.
 
 \subsection{Risco de espaço aberto}
 
 \citet{Scheirer2013} formalizam por que classificadores discriminativos falham em
-conjunto aberto. Seja $f$ uma função de decisão para a classe $k$ e seja
-$\mathcal{S}_o$ uma região limitada do espaço de características contendo todos os
-exemplos de treinamento. Define-se o \termo{risco de espaço aberto}{open space risk}
+conjunto aberto. Seja $f$ uma função de decisão para a classe $k$, que vale $1$ onde o
+modelo declara pertinência e $0$ fora, e seja $\mathcal{S}_o$ uma região limitada do espaço
+de características contendo todos os exemplos de treinamento. Define-se o \termo{risco de espaço aberto}{open space risk}
 como
 \begin{equation}
   R_{\mathcal{O}}(f) = \frac{\displaystyle\int_{\mathcal{O}} f(\vect{x})\, d\vect{x}}
                              {\displaystyle\int_{\mathcal{S}_o} f(\vect{x})\, d\vect{x}},
   \label{eq:open-space-risk}
 \end{equation}
-onde $\mathcal{O} = \mathcal{S}_o \setminus \mathcal{S}_{\text{treino}}$ é o espaço
-aberto --- a região do espaço de características arbitrariamente longe de qualquer
-exemplo visto.
+onde $\mathcal{O} = \mathcal{S}_o \setminus \bigcup_i B_r(\vect{x}_i)$ é o espaço aberto: a
+parte de $\mathcal{S}_o$ que fica a mais de uma distância $r$ de qualquer exemplo de
+treinamento $\vect{x}_i$ ($B_r(\vect{x}_i)$ é a bola de raio $r$ em torno dele). O risco é a
+fração do volume declarado como da classe que está longe de tudo o que se viu.
 
 A leitura é simples e devastadora. Um hiperplano separador, como o de uma regressão
 logística ou de uma SVM linear, produz $f(\vect{x}) = 1$ em um semiespaço \emph{de
@@ -70,12 +73,31 @@ Essa conclusão se aplica a funções de decisão cuja região positiva é não 
 como o hiperplano linear deste exemplo; não é uma propriedade automática de todo modelo
 discriminativo, pois arquitetura e regra de decisão podem produzir regiões limitadas.
 
+\begin{exemplo}{O risco de espaço aberto em números}
+No plano, suponha que a região próxima dos exemplos de treinamento seja o disco de raio $1$
+em torno da origem, e tome para $\mathcal{S}_o$ o disco de raio $\rho$ com o mesmo centro.
+
+\emph{Classificador A}: uma reta pela origem, que declara positiva metade do plano. A área
+positiva dentro de $\mathcal{S}_o$ é $\pi\rho^2/2$, da qual $\pi/2$ fica perto dos dados. O
+risco é $1 - 1/\rho^2$: vale $0{,}75$ para $\rho = 2$, $0{,}99$ para $\rho = 10$, e tende
+a $1$.
+
+\emph{Classificador B}: declara positivo o disco de raio $1{,}2$. Para qualquer
+$\rho \ge 1{,}2$, a área positiva é $1{,}44\pi$, da qual $\pi$ fica perto dos dados. O risco
+é $0{,}44/1{,}44 \approx 0{,}31$ e não cresce mais, por maior que seja $\rho$.
+
+Os dois podem ter a mesma acurácia nos dados de teste. A diferença está no que cada um
+afirma sobre regiões em que nunca viu um dado.
+\end{exemplo}
+
 \begin{destaque}[A geometria da rejeição]
 A conclusão prática é que \emph{funções de decisão que declaram pertinência devem ser
-limitadas}. As quatro abordagens da \cref{sec:novidades-escores} são, cada uma à sua
-maneira, formas de impor essa limitação: um elipsoide no espaço latente (Mahalanobis), um
-envelope em torno dos dados (OCSVM), um limiar sobre o erro de reconstrução, ou a
-conjunção de $K$ decisões binárias independentes.
+limitadas}. As quatro abordagens da \cref{sec:novidades-escores} buscam essa limitação com
+garantias diferentes. A distância de Mahalanobis a impõe por construção, com um elipsoide no
+espaço em que é medida. A OCSVM também, quando o núcleo é gaussiano, com um envelope em
+torno dos dados. O limiar sobre o erro de reconstrução e o conjunto de $K$ decisões binárias
+não a garantem: precisam ser testados com uma classe escondida, como faz o
+\cref{cap:closedworld}.
 \end{destaque}
 
 \section{Quatro escores de novidade}
@@ -86,8 +108,8 @@ conjunção de $K$ decisões binárias independentes.
 Já apresentado no \cref{cap:profundo}: treina-se um autoencoder sobre dados normais e
 usa-se $a(\mat{X}) = \mathcal{D}(\mat{X}, h_{\psi}(g_{\phi}(\mat{X})))$ como escore.
 
-\textbf{Vantagem.} Não requer rótulos de anomalia --- é a única das quatro que
-funciona quando não há um único exemplo de anomalia disponível.
+\textbf{Vantagem.} Não requer rótulos de anomalia --- é, com a OCSVM, uma das duas que
+funcionam quando não há um único exemplo de anomalia disponível.
 
 \textbf{Desvantagem.} Depende criticamente da capacidade do modelo. Um autoencoder
 muito expressivo generaliza demais e reconstrói bem entradas anômalas; um autoencoder
@@ -97,24 +119,28 @@ pouco expressivo reconstrói mal tudo. Não há critério simples para acertar o
 \centering
 \includegraphics[width=0.86\textwidth]{distribution_comparison.png}
 \caption{Densidade interpolada do erro de reconstrução para dados normais e para janelas
-de falha de ICV, com o limiar probabilístico assinalado. A área sob cada curva soma um.}
+de falha de ICV, com o limiar de $0{,}27$ assinalado. O eixo horizontal é o erro absoluto
+médio (MAE), outra escolha possível para $\mathcal{D}$. A área sob cada curva soma um.}
 \label{fig:novidades-limiar}
 \end{figure}
 
 A \cref{fig:novidades-limiar} mostra o formato típico do problema. As duas distribuições
-se sobrepõem, e o limiar é uma linha vertical que escolhe onde pagar o custo: mais à
-esquerda, capturam-se quase todas as anomalias ao preço de falsos alarmes; mais à
-direita, o oposto.
+se sobrepõem --- parte dos dados normais forma um segundo morro acima do limiar ---, e o
+limiar é uma linha vertical que escolhe onde pagar o custo: mais à esquerda, capturam-se
+quase todas as anomalias ao preço de falsos alarmes; mais à direita, o oposto.
 
-Essa figura também explica por que a escolha do limiar costuma importar mais que a
-escolha da arquitetura. Deslocar a linha percorre toda a curva ROC; trocar o autoencoder
-move as duas distribuições apenas alguns por cento uma em relação à outra.
+Essa figura também mostra por que a escolha do limiar merece tanto cuidado quanto a da
+arquitetura. Cada posição da linha dá um par (revocação, taxa de falso alarme), em que a
+segunda é a fração dos dados normais marcada como anomalia. O conjunto desses pares, quando
+a linha percorre o eixo, é a \termo{curva ROC}{receiver operating characteristic} do
+detector.
 
 \subsection{Máquina de vetores de suporte de uma classe}
 
-A OCSVM \citep{Smola2004} busca a hiperesfera de raio mínimo (ou o hiperplano de margem
-máxima em relação à origem, no espaço de características induzido pelo núcleo) que
-contenha uma fração $1 - \nu$ dos dados de treinamento:
+A OCSVM \citep{Smola2004} leva os dados a um espaço de características, por uma função
+$\varphi$ definida implicitamente pelo núcleo, e busca ali o hiperplano que os separa da
+origem com a maior margem possível, deixando do lado errado no máximo uma fração $\nu$ dos
+$n$ dados de treinamento:
 \begin{equation}
   \min_{\vect{w}, \rho, \vect{\xi}} \quad
   \frac{1}{2}\|\vect{w}\|^2 + \frac{1}{\nu n}\sum_i \xi_i - \rho
@@ -122,9 +148,14 @@ contenha uma fração $1 - \nu$ dos dados de treinamento:
   \langle \vect{w}, \varphi(\vect{x}_i)\rangle \ge \rho - \xi_i,\ \ \xi_i \ge 0.
   \label{eq:ocsvm}
 \end{equation}
+Aqui $\vect{w}$ e $\rho$ definem o hiperplano, e cada $\xi_i$ mede quanto o ponto $i$ fica do
+lado errado. A função de decisão é
+$f(\vect{x}) = \langle \vect{w}, \varphi(\vect{x})\rangle - \rho$: positiva onde o modelo
+reconhece os dados, negativa onde não reconhece. Com núcleo gaussiano, a região positiva,
+vista no espaço original, é um envelope em torno dos dados.
 
-\textbf{Vantagem.} Fronteira de decisão limitada por construção; risco de espaço aberto
-controlado.
+\textbf{Vantagem.} Com núcleo gaussiano, a fronteira de decisão é limitada, e o risco de
+espaço aberto fica controlado.
 
 \textbf{Desvantagem.} Escala mal com o número de amostras e é sensível à escolha do
 núcleo e de $\nu$. No \cref{cap:binarios}, uma OCSVM aplicada diretamente aos dados
@@ -137,10 +168,10 @@ ponderado --- e ali contribui, porque erra de forma diferente do ensemble.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.86\textwidth]{SVM_Decision.png}
-\caption{Fronteira de decisão de uma OCSVM treinada sobre o espaço latente, projetada por
-t-SNE. O gradiente representa o valor da função de decisão: regiões escuras são
-classificadas com confiança como conhecidas; regiões claras, como não-classe. Os pontos
-sobrepostos distinguem dados de validação, dados de ICV e amostras de não-classe.}
+\caption{Valor da função de decisão de uma OCSVM treinada sobre o espaço latente,
+interpolado sobre uma projeção t-SNE dos dados. O fundo azul indica valores altos, em torno
+de dados reconhecidos; o vermelho, valores baixos ou negativos. Os pontos distinguem dados
+de validação (azul), dados de ICV (verde) e amostras marcadas como anomalia (vermelho).}
 \label{fig:novidades-ocsvm}
 \end{figure}
 
@@ -166,20 +197,21 @@ de alta variância é menos surpreendente que um ponto a duas unidades ao longo 
 direção de baixa variância, e a \cref{eq:mahalanobis} captura exatamente isso.
 
 Em alta dimensão, $\mat{\Sigma}$ é frequentemente mal condicionada ou singular. A
-contramedida padrão, adotada no \cref{cap:mahalanobis}, é a regularização
+contramedida padrão é a regularização
 \begin{equation}
   \mat{\Sigma}_{\text{reg}} = \mat{\Sigma} + \lambda \mat{I}.
   \label{eq:sigma-reg}
 \end{equation}
 
-\textbf{Vantagem.} Fechada, barata, com uma única hipótese explícita (aproximação
-gaussiana por classe) e um limiar natural via quantil da distribuição
-$\chi^2$ --- ou, empiricamente, o percentil 95 dos dados de treinamento.
+\textbf{Vantagem.} Fechada, barata, com uma única hipótese explícita (os dados de
+referência têm forma aproximadamente gaussiana) e um limiar natural: a raiz de um quantil da
+distribuição $\chi^2$, que é a distribuição de $d_M^2$ sob essa hipótese, ou,
+empiricamente, o percentil 95 das distâncias dos dados conhecidos.
 
-\textbf{Desvantagem.} A hipótese gaussiana. Aplicada ao espaço bruto, ela é
-grosseiramente violada, e o desempenho reflete isso. Aplicada a um espaço latente
-discriminativo, torna-se aceitável --- e o desempenho salta. Esse é, em uma frase, o
-achado central do \cref{cap:mahalanobis}.
+\textbf{Desvantagem.} A dependência do espaço. Uma média e uma covariância resumem mal
+dados assimétricos ou formados por grupos misturados, e no espaço bruto o desempenho é
+menor. Em um espaço latente discriminativo, as classes ficam mais compactas e separadas, e
+o desempenho salta. Esse é, em uma frase, o achado central do \cref{cap:mahalanobis}.
 
 \begin{exemplo}{A diferença que o espaço faz}
 O \cref{cap:mahalanobis} reporta, para a classe 8 (hidrato na linha de produção), uma
@@ -188,9 +220,10 @@ distância média das conhecidas --- de menos de $1{,}0$ no espaço bruto e de
 $186{,}5$ no espaço latente do classificador multiclasse.
 
 No espaço bruto, as instâncias desconhecidas estão, \emph{em média}, mais próximas do centro
-da distribuição que as conhecidas: comparar médias não as separa, embora o limiar no
-percentil 95 ainda sinalize $91{,}1\,\%$ delas. No espaço latente, a distância média também
-as separa, e com folga. O mesmo escore conta histórias diferentes conforme o espaço e
+da distribuição que as conhecidas, e mesmo assim o limiar no percentil 95 sinaliza
+$91{,}1\,\%$ delas. Não há contradição: umas poucas amostras conhecidas muito distantes
+bastam para puxar a média das conhecidas para cima sem mover o percentil 95. No espaço
+latente, a distância média também as separa, e com folga. O mesmo escore conta histórias diferentes conforme o espaço e
 conforme o resumo que se faz dele.
 \end{exemplo}
 
@@ -211,15 +244,16 @@ A diferença em relação a aplicar um limiar sobre a \ing{softmax} de um classi
 multiclasse é estrutural, não cosmética. Os escores $s_k$ são produzidos por modelos
 independentes, cada um com sua própria sigmoide, e \emph{não somam um}. Nada impede que
 todos sejam simultaneamente baixos --- e ``todos baixos'' é precisamente a assinatura de
-uma classe desconhecida.
+uma classe desconhecida. Também nada obriga: um classificador binário pode responder alto
+longe de tudo o que viu, e por isso a rejeição precisa ser medida.
 
 \begin{destaque}[O preço da independência]
 Nove modelos custam nove vezes mais em memória e tempo. O \cref{cap:closedworld}
 quantifica: um classificador ocupa cerca de \SI{2,3}{\mega\byte} e leva
 \SI{45}{\milli\second} por inferência; o ensemble de nove ocupa \SI{21}{\mega\byte} e
-leva \SI{405}{\milli\second}. Para um evento cuja escala característica é de horas, esse
-custo é irrelevante --- e é essa observação, e não uma otimização de arquitetura, que
-justifica a escolha.
+leva \SI{405}{\milli\second}. Diante de uma janela de análise que dura minutos, esse custo é
+irrelevante --- e é essa observação, e não uma otimização de arquitetura, que justifica a
+escolha.
 \end{destaque}
 
 \subsection{Comparação}
@@ -233,9 +267,10 @@ justifica a escolha.
 \midrule
 Reconstrução & Não requer & Anomalia reconstrói mal & \cref{cap:dual},
 \cref{cap:mundoaberto} \\
-OCSVM        & Não requer & Normalidade é compacta & \cref{cap:mundoaberto},
-\cref{cap:closedworld} \\
-Mahalanobis  & Requer (por classe) & Gaussiana por classe & \cref{cap:mahalanobis} \\
+OCSVM        & Não requer & Normalidade é compacta & \cref{cap:binarios},
+\cref{cap:mundoaberto} \\
+Mahalanobis  & Requer (classes conhecidas) & Referência aproximadamente gaussiana &
+\cref{cap:mahalanobis} \\
 Ensemble binário & Requer & Classes são separáveis individualmente &
 \cref{cap:binarios}, \cref{cap:closedworld} \\
 \bottomrule
@@ -284,17 +319,27 @@ distinguem: encontra agrupamentos de forma arbitrária, e classifica explicitame
 pontos de baixa densidade como \emph{ruído}.
 
 A segunda propriedade é atraente em mundo aberto --- rejeitar é desejável --- mas tem um
-custo: em espaços de alta dimensão, a noção de densidade se degrada e o DBSCAN tende a
-classificar quase tudo como ruído. É o motivo pelo qual o \cref{cap:mundoaberto} o usa
+custo: em espaços de alta dimensão, a noção de densidade se degrada, e o resultado passa a
+depender muito de $\varepsilon$ e \texttt{minPts}, difíceis de fixar sem inspeção. É o motivo pelo qual o \cref{cap:mundoaberto} o usa
 apenas como comparação, e não como componente do pipeline.
+
+\begin{destaque}[O que cada algoritmo supõe]
+\textbf{K-means}: grupos convexos, de tamanho e dispersão parecidos, em número conhecido.
+\textbf{MeanShift}: cada grupo é um pico de densidade, e uma só largura de banda serve a
+todos. \textbf{DBSCAN}: grupos são regiões densas separadas por regiões ralas, e um só par
+($\varepsilon$, \texttt{minPts}) serve a todos. Grupos alongados ou em anel violam a
+primeira hipótese; grupos de densidades muito diferentes violam as outras duas.
+\end{destaque}
 
 \subsection{Combinação e refinamento}
 
 O \cref{cap:mundoaberto} não escolhe um algoritmo: executa K-means e MeanShift e
-\emph{intersecta} os resultados, mantendo apenas os pontos em que ambos concordam.
-Aplica em seguida um refinamento por limiar adaptativo, no qual pontos distantes do
-centroide são removidos com um multiplicador $k$ que depende da razão
-$R = \mu/\sigma$ das distâncias intra-agrupamento:
+\emph{intersecta} os resultados, mantendo apenas os pontos em que ambos concordam. (A
+numeração dos grupos é arbitrária em cada algoritmo; antes de comparar, é preciso casar os
+grupos de um com os do outro.) Aplica em seguida um refinamento por limiar adaptativo: em
+cada agrupamento, removem-se os pontos cuja distância ao centroide passa de
+$T = \mu + k\sigma$, em que $\mu$ e $\sigma$ são a média e o desvio padrão dessas distâncias
+e o multiplicador $k$ depende da razão $R = \mu/\sigma$:
 \begin{equation}
   k = \begin{cases}
     2, & R \ge 4, \\
@@ -306,15 +351,16 @@ $R = \mu/\sigma$ das distâncias intra-agrupamento:
 
 A intuição: quando as distâncias são concentradas ($R$ alto), o agrupamento é coeso e
 pode-se ser tolerante; quando são dispersas ($R$ baixo), o agrupamento é duvidoso e
-convém ser agressivo na remoção. Uma salvaguarda impede que mais de um terço dos pontos
-seja descartado.
+convém ser agressivo na remoção: com $k = 0$, sai tudo o que está além da distância média.
+Uma salvaguarda impede que mais de um terço dos pontos seja descartado; se o limiar pedir
+isso, mantêm-se os dois terços mais próximos do centroide.
 
 \section{Avaliar agrupamentos sem rótulos}
 
 Três índices internos são usados neste livro.
 
 \begin{definicao}{Índice de silhueta}
-Para cada ponto $i$, sejam $a(i)$ a distância média aos pontos do próprio agrupamento e
+Para cada ponto $i$, sejam $a(i)$ a distância média aos demais pontos do próprio agrupamento e
 $b(i)$ a menor distância média aos pontos de outro agrupamento. Então
 \begin{equation}
   s(i) = \frac{b(i) - a(i)}{\max\{a(i), b(i)\}} \in [-1, 1],
@@ -322,7 +368,7 @@ $b(i)$ a menor distância média aos pontos de outro agrupamento. Então
 \end{equation}
 e o índice global é a média sobre todos os pontos \citep{Rousseeuw1987}. Valores
 próximos de $1$ indicam agrupamentos bem separados; próximos de $0$, sobreposição;
-negativos, atribuição incorreta.
+negativos, pontos mais próximos de outro agrupamento que do seu.
 \end{definicao}
 
 \begin{definicao}{Índice de Davies-Bouldin}
@@ -331,12 +377,14 @@ negativos, atribuição incorreta.
   \frac{\sigma_i + \sigma_j}{d(\vect{c}_i, \vect{c}_j)},
   \label{eq:db}
 \end{equation}
-onde $\sigma_i$ é a dispersão média do agrupamento $i$. \emph{Menor é melhor.}
+onde $\sigma_i$ é a distância média dos pontos do agrupamento $i$ ao seu centroide
+$\vect{c}_i$ e $d$ é a distância entre centroides. \emph{Menor é melhor.}
 \end{definicao}
 
 \begin{definicao}{Índice de Calinski-Harabasz}
 Razão entre dispersão entre agrupamentos e dispersão intra-agrupamento, normalizada
-pelos graus de liberdade \citep{Calinski1974}. \emph{Maior é melhor.}
+pelos graus de liberdade \citep{Calinski1974}; a expressão está na \cref{eq:for-ch}.
+\emph{Maior é melhor.}
 \end{definicao}
 
 \begin{exemplo}{Os três índices concordando}
@@ -350,14 +398,16 @@ classificador multiclasse:
 \textbf{Índice} & \textbf{Latente do AE} & \textbf{Latente multiclasse} \\
 \midrule
 Silhueta (maior é melhor)          & $-0{,}0149$ & $0{,}2299$ \\
-Calinski-Harabasz (maior é melhor) & $687{,}8008$ & $2818{,}2310$ \\
-Davies-Bouldin (menor é melhor)    & $4{,}5592$  & $1{,}7460$ \\
+Calinski-Harabasz (maior é melhor) & $687{,}8008$ & $2818{,}231$ \\
+Davies-Bouldin (menor é melhor)    & $4{,}5592$  & $1{,}746$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Os três índices, que medem coisas diferentes e podem discordar, apontam na mesma
-direção. Quando isso acontece, a conclusão é robusta.
+Os três índices podem discordar, e aqui apontam na mesma direção, o que reforça a
+conclusão. A concordância não é prova independente: os três medem, de formas diferentes, o
+quanto os grupos são compactos e afastados. E os dois espaços têm dimensões diferentes, 128 e
+64, o que pede cautela ao comparar os valores.
 \end{exemplo}
 
 \begin{destaque}[Índices internos não substituem rótulos]
@@ -383,11 +433,19 @@ de similaridade no espaço original e no reduzido \citep{maaten2008visualizing}.
 Excelente para revelar agrupamentos; \emph{as distâncias entre agrupamentos no gráfico
 não têm significado}, e o resultado depende da perplexidade e da semente aleatória.
 
-\item[UMAP.] Baseia-se em geometria riemanniana e topologia algébrica; costuma preservar
-melhor a estrutura global que o t-SNE e é mais rápido. Compartilha, contudo, a mesma limitação:
-é uma ferramenta de inspeção, não de medida.
+\item[UMAP.] Constrói um grafo que liga cada ponto aos seus vizinhos mais próximos no espaço
+original e procura, no plano, uma disposição que preserve esse grafo. O número de vizinhos
+decide o que se vê: poucos realçam detalhe local; muitos, a estrutura geral. Costuma
+preservar melhor a estrutura global que o t-SNE e é mais rápido. Compartilha, contudo, a
+mesma limitação: é uma ferramenta de inspeção, não de medida.
 
 \end{description}
+
+Três perguntas ajudam a ler qualquer uma dessas projeções. Os pontos de mesma cor ficam
+juntos? Isso sugere, sem provar, que a representação separa as classes. Os grupos mudam de
+forma ou de lugar quando se muda a semente ou o parâmetro? Então a forma é do método, não
+dos dados. Há um grupo isolado? Antes de chamá-lo de classe nova, mede-se a separação com um
+índice no espaço original.
 
 \begin{destaque}[Regra de uso]
 Nenhuma conclusão quantitativa deste livro se apoia em uma projeção bidimensional.
@@ -399,16 +457,7 @@ existem --- é um dos erros mais comuns na aplicação de aprendizado não super
 \section{O ciclo completo}
 
 Reunindo as peças, o aprendizado de mundo aberto pode ser enunciado como um ciclo de
-seis estágios, que é exatamente a estrutura do \cref{cap:mundoaberto}:
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.78\textwidth]{general_method.png}
-\caption{O ciclo de aprendizado de mundo aberto aplicado à operação de poços. O fluxo é
-fechado: o conhecimento validado ao fim de uma volta passa a integrar a base de
-classificadores usada na volta seguinte.}
-\label{fig:novidades-ciclo}
-\end{figure}
+seis estágios, a estrutura do \cref{cap:mundoaberto}:
 
 \begin{enumerate}[leftmargin=*,itemsep=0.3em]
   \item \textbf{Representar.} Mapear a janela bruta em um espaço latente
@@ -430,8 +479,20 @@ acrescentar uma classe custa \emph{um} treinamento, e não o retreinamento de to
 sistema. Essa propriedade --- consequência direta da escolha arquitetural do
 \cref{cap:binarios} --- é o que torna o ciclo operacionalmente viável.
 
-A \cref{fig:novidades-ciclo} representa o mesmo processo em forma de diagrama, e a
-representação circular não é ornamental: ela afirma que não existe um estado final. Cada
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{general_method.png}
+\caption{O ciclo de aprendizado de mundo aberto aplicado à operação de poços. O fluxo é
+fechado: o conhecimento validado ao fim de uma volta passa a integrar a base de
+classificadores usada na volta seguinte.}
+\label{fig:novidades-ciclo}
+\end{figure}
+
+A \cref{fig:novidades-ciclo} mostra o mesmo ciclo com outra divisão das etapas. A coleta de
+dados aparece como etapa própria (1); a detecção com autoencoders (2) corresponde a
+\emph{representar}; a classificação binária das conhecidas (3) reúne \emph{classificar} e
+\emph{rejeitar}; as etapas 4, 5 e 6 são \emph{agrupar}, \emph{validar} e \emph{incorporar}.
+A representação circular não é ornamental: ela afirma que não existe um estado final. Cada
 volta amplia o conjunto de classes conhecidas, e o mundo aberto de hoje é o mundo fechado
 de amanhã --- até que a próxima anomalia inédita apareça.
 
@@ -441,22 +502,23 @@ descritos no \cref{cap:pratica}, cobrem os dois estágios centrais deste ciclo
 \citep{Lopes2026Intro3W}. O primeiro mostra, com quatro configurações de t-SNE e quatro
 de UMAP sobre os mesmos dados, por que a projeção é uma escolha e não uma medida. O
 segundo começa pelo agrupamento hierárquico com distância DTW do 3W Toolkit, aplica
-$K$-médias, DBSCAN e MeanShift com silhueta e índice de Rand ajustado, e reproduz em escala reduzida a dificuldade que estrutura o \cref{cap:mundoaberto}.
+K-means, DBSCAN e MeanShift com silhueta e índice de Rand ajustado, e reproduz em escala reduzida a dificuldade que estrutura o \cref{cap:mundoaberto}.
 \end{destaque}
 
 \resumocapitulo{%
 A hipótese de mundo fechado é uma escolha, não uma necessidade. O reconhecimento em
 conjunto aberto permite recusar-se a classificar; o aprendizado de mundo aberto vai
 além e transforma o recusado em novo conhecimento. O risco de espaço aberto explica
-formalmente por que fronteiras de decisão ilimitadas --- hiperplanos, \ing{softmax} ---
-falham nesse cenário: elas declaram pertinência com confiança máxima em regiões
-arbitrariamente distantes de qualquer dado visto. Quatro famílias de escore de novidade
-impõem limitação de formas distintas: erro de reconstrução, OCSVM, distância de
-Mahalanobis e rejeição por ensemble de classificadores binários. O material rejeitado é
+formalmente por que regiões de decisão ilimitadas, como a de um hiperplano, falham nesse
+cenário: elas declaram pertinência com confiança máxima em regiões arbitrariamente
+distantes de qualquer dado visto. Quatro famílias de escore de novidade buscam essa
+limitação: a distância de Mahalanobis e a OCSVM com núcleo gaussiano a impõem; o erro de
+reconstrução e a rejeição por ensemble de classificadores binários só a aproximam, e
+precisam ser testados. O material rejeitado é
 organizado por agrupamento --- K-means, MeanShift, DBSCAN --- cuja qualidade se avalia
-por índices internos de silhueta, Davies-Bouldin e Calinski-Harabasz. Índices internos e
-projeções bidimensionais medem coerência geométrica, jamais correção semântica; a
-validação exige um especialista, e é essa lacuna que a Parte IV se propõe a preencher.}
+por índices internos de silhueta, Davies-Bouldin e Calinski-Harabasz. Índices internos
+medem coerência geométrica, jamais correção semântica, e projeções bidimensionais só
+ilustram; a validação exige um especialista, e é essa lacuna que a Parte IV se propõe a preencher.}
 
 \begin{exercicios}
 \item Considere um classificador linear binário em $\R^2$ com fronteira
