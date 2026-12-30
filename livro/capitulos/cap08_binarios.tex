@@ -9,7 +9,8 @@ Ao final deste capítulo, você será capaz de:
         expressar rejeição;
   \item descrever o projeto e o treinamento de um classificador binário por classe de
         anomalia, incluindo o tratamento do desbalanceamento da classe negativa;
-  \item interpretar os resultados de uma busca sistemática de hiperparâmetros;
+  \item descrever o projeto de uma busca de hiperparâmetros por classe e justificar a
+        escolha da busca aleatória;
   \item comparar o desempenho por classe do ensemble binário com o de um classificador
         multiclasse, de uma OCSVM e da literatura;
   \item reconhecer as classes em que a abordagem falha e formular hipóteses sobre o
@@ -58,6 +59,22 @@ Formalmente, a regra de decisão é a \cref{eq:ensemble-rejeicao} do \cref{cap:n
   \end{cases}
 \]
 
+\begin{exemplo}{A mesma janela, duas respostas}
+Suponha três classes e uma janela estranha a todas, para a qual as três saídas, antes da
+função de ativação, valem $-3{,}0$, $-2{,}5$ e $-4{,}0$. Passadas por uma \ing{softmax},
+tornam-se $0{,}33$, $0{,}55$ e $0{,}12$: a segunda classe vence com mais da metade da
+probabilidade, embora nenhuma das três saídas indicasse a presença de classe alguma.
+Passadas cada uma por sua sigmoide, tornam-se $0{,}05$, $0{,}08$ e $0{,}02$, e com
+$\tau = 0{,}5$ a regra acima responde \texttt{desconhecido}. A \ing{softmax} só enxerga a
+diferença entre as saídas; a sigmoide preserva o nível de cada uma, e é nele que está a
+informação ``nenhuma das anteriores''.
+\end{exemplo}
+
+A regra pede um cuidado. Se nenhum dos classificadores responde pela operação normal,
+``todos baixos'' é também a resposta esperada quando nada acontece. Separar o normal do
+desconhecido exige uma etapa anterior de detecção, como a do \cref{cap:dual}, ou um
+classificador próprio para a classe 0.
+
 \subsection{Três consequências adicionais}
 
 A independência dos classificadores traz três benefícios que não são o objetivo
@@ -66,8 +83,9 @@ declarado, mas que se revelaram decisivos.
 \begin{description}[leftmargin=0pt,style=nextline,itemsep=0.5em]
 
 \item[Extensibilidade incremental.] Acrescentar uma nova classe custa \emph{um}
-treinamento. Nenhum dos classificadores existentes precisa ser tocado, porque
-nenhum deles depende dos demais. Em um classificador multiclasse, acrescentar uma classe
+treinamento. Nenhum dos classificadores existentes precisa ser refeito, porque
+nenhum deles depende dos demais, embora reajustá-los com a classe nova entre os exemplos
+negativos possa melhorar a separação. Em um classificador multiclasse, acrescentar uma classe
 altera a camada de saída e exige retreinamento completo. Essa propriedade é o que torna
 viável o ciclo de incorporação de novas classes do \cref{cap:mundoaberto}.
 
@@ -88,13 +106,15 @@ modelo inteiro.
 Três, e vale enunciá-los com a mesma clareza.
 
 Primeiro, \textbf{custo computacional multiplicado por nove} --- quantificado no
-\cref{cap:closedworld} e, como se verá, irrelevante na prática. Segundo,
+\cref{cap:closedworld} e, como se verá, não limitante no caso avaliado. Segundo,
 \textbf{possibilidade de conflito}: dois classificadores podem reivindicar a mesma
-janela com escores altos, situação que a regra $\argmax$ resolve arbitrariamente e que
-o \cref{cap:mundoaberto} tratará com voto ponderado. Terceiro, \textbf{desbalanceamento
+janela com escores altos. A regra $\argmax$ fica com o maior, mas nada garante que escores
+de redes treinadas separadamente sejam comparáveis; o \cref{cap:mundoaberto} acrescentará um
+segundo escore por classe, em voto ponderado. Terceiro, \textbf{desbalanceamento
 severo em cada tarefa binária}: ao treinar o classificador da classe $k$, todas as
-demais classes formam a classe negativa, tipicamente numa razão de oito ou nove para
-um.
+demais classes formam a classe negativa. Seriam oito ou nove exemplos negativos para cada
+positivo se as classes tivessem o mesmo tamanho; no 3W elas não têm, e a razão varia de
+classe para classe.
 
 \section{Metodologia}
 
@@ -141,9 +161,8 @@ próprias classes anômalas.
   \item Extração de janelas com sobreposição.
   \item \textbf{Divisão temporal $80/20$ dentro de cada instância}, e não divisão
         aleatória de janelas. Essa decisão, discutida na
-        \cref{sec:dados-vazamento}, custa alguns pontos percentuais de
-        acurácia reportada e é a diferença entre um número honesto e um número inflado
-        por vazamento.
+        \cref{sec:dados-vazamento}, tende a reduzir a acurácia reportada e é a diferença
+        entre um número honesto e um número inflado por vazamento.
   \item Subamostragem da classe negativa para atenuar o desbalanceamento induzido pela
         formulação um-contra-todos.
 \end{itemize}
@@ -204,12 +223,12 @@ Divisão treino/teste     & Temporal, $80/20$ \\
 
 \begin{destaque}[Por que busca aleatória e não busca em grade]
 Com os quatro hiperparâmetros buscados e uma grade grosseira de cinco valores cada,
-seriam $5^4 = 625$ combinações por classe, ou \num{6250} treinamentos para as dez
-classes. A busca
-aleatória com cem amostras cobre o espaço de forma mais eficiente quando poucos
-hiperparâmetros dominam o desempenho --- o que é o caso aqui, e é o resultado clássico
-sobre o assunto. O ponto prático: um classificador por classe torna qualquer
-procedimento de busca dez vezes mais caro, e isso obriga a escolher métodos econômicos.
+seriam $5^4 = 625$ combinações por classe, ou \num{5625} treinamentos para as nove
+anomalias. A busca aleatória com cem amostras cobre o espaço de forma mais eficiente quando
+poucos hiperparâmetros dominam o desempenho, que é o resultado clássico de
+\citet{Bergstra2012}. O ponto prático: um classificador por classe multiplica o custo de
+qualquer procedimento de busca pelo número de classes, e isso obriga a escolher métodos
+econômicos.
 \end{destaque}
 
 \section{Resultados por classe}
@@ -221,10 +240,11 @@ resultados publicados por \citet{Marins2021} nas duas modalidades.
 
 \begin{table}[htbp]
 \centering
-\caption{Acurácia por classe. OVA é o ensemble um-contra-todos proposto; Multi. é o
+\caption{Acurácia por classe. OVA (do inglês \ing{one-versus-all}) é o ensemble
+um-contra-todos proposto; Multi. é o
 classificador multiclasse; OCSVM é a máquina de vetores de suporte de uma classe
 aplicada ao espaço bruto. As duas últimas colunas reproduzem \citet{Marins2021} nas
-modalidades binária e multiclasse. Traços indicam classes não avaliadas naquele
+modalidades binária e multiclasse, esta só com as instâncias reais. Traços indicam classes não avaliadas naquele
 trabalho. Nas três primeiras colunas, o valor global é a média simples das nove classes de
 anomalia.}
 \label{tab:binarios-porclasse}
@@ -242,7 +262,7 @@ anomalia.}
 5 & Perda de produtividade     & $0{,}79$ & $0{,}953$ & $0{,}69$ & $0{,}98$ & $0{,}833$ \\
 6 & Restrição rápida no PCK    & $0{,}91$ & $0{,}609$ & $0{,}63$ & $0{,}97$ & $0{,}710$ \\
 7 & Incrustação no PCK         & $0{,}82$ & $0{,}865$ & $0{,}65$ & --- & --- \\
-8 & Hidrato na produção        & $0{,}88$ & $0{,}989$ & $0{,}74$ & $0{,}99$ & $0{,}000$ \\
+8 & Hidrato na produção        & $0{,}88$ & $0{,}989$ & $0{,}74$ & $0{,}97$ & $0{,}000$ \\
 9 & Hidrato no serviço         & $0{,}93$ & $0{,}981$ & $0{,}63$ & --- & --- \\
 \midrule
   & \textbf{Global}            & $0{,}87$ & $0{,}87$ & $0{,}65$ & $0{,}98$ & $0{,}930$ \\
@@ -272,17 +292,25 @@ demonstra não inferioridade.
 A leitura otimista seria: ``o ensemble é superior''. As médias são praticamente iguais, e
 a do ensemble é a menor das duas; nada na tabela sustenta essa afirmação.
 
+Os valores valem para o protocolo deste capítulo. No \cref{cap:mahalanobis}, classificadores
+binários sobre o espaço bruto obtêm $0{,}691 \pm 0{,}162$ em outro protocolo, e os dois
+números não devem ser comparados diretamente.
+
 \begin{destaque}[O que a tabela realmente sustenta]
 Que a acurácia agregada de mundo fechado permaneceu próxima à do classificador
 multiclasse enquanto a arquitetura passou a expressar rejeição. A evidência de que essa
 rejeição funciona para uma classe omitida está no \cref{cap:closedworld}, no experimento
 em que a classe 8 é escondida e $89\,\%$ de suas instâncias são sinalizadas como
-desconhecidas.
+desconhecidas. A taxa depende do protocolo: no do \cref{cap:mahalanobis}, a mesma classe fica
+em $50{,}5\,\%$.
 \end{destaque}
 
 \subsection{Onde as duas abordagens divergem}
 
-Comparar classe a classe é mais informativo que comparar médias.
+Comparar classe a classe é mais informativo que comparar médias. Das nove classes de
+anomalia, o multiclasse tem valor maior em seis (1, 4, 5, 7, 8 e 9) e o ensemble em três (2,
+3 e 6), embora nas classes 1 e 2 a diferença seja menor que um ponto percentual. A tabela
+abaixo traz as três maiores diferenças de cada lado, com a classe normal incluída.
 
 \begin{center}
 \small
@@ -303,20 +331,20 @@ Comparar classe a classe é mais informativo que comparar médias.
 \end{tabular}
 \end{center}
 
-O padrão é coerente com a taxonomia por assinatura do \cref{cap:dominio}. O ensemble
-binário vence nas classes com assinatura própria e bem delimitada (6 e 3); o
-multiclasse vence nas classes sintomáticas ou de assinatura compartilhada (5, 4) e na
-classe 8. Essa associação é pós-hoc e deve ser testada com medidas de separabilidade ou
-ablação. Uma explicação plausível é que, quando a assinatura é distintiva, um modelo dedicado a
+O padrão é, em parte, coerente com a taxonomia por assinatura do \cref{cap:dominio}. O
+ensemble binário vence em duas classes com assinatura própria e bem delimitada (6 e 3); o
+multiclasse vence nas classes sintomáticas (5 e 4). As de hidrato (8 e 9) contrariam essa
+leitura: têm assinatura própria, e nelas o multiclasse é melhor. A associação é pós-hoc e
+deve ser testada com medidas de separabilidade ou ablação. Uma explicação plausível é que, quando a assinatura é distintiva, um modelo dedicado a
 ela é melhor; quando a assinatura é ambígua, a informação de \emph{contraste} entre
 classes --- que só o multiclasse possui --- ajuda a desambiguar.
 
 \begin{destaque}[Uma pista para a arquitetura final]
-Esse padrão é a primeira evidência, neste livro, de que a resposta correta não é
+Esse padrão é um primeiro indício, neste livro, de que a resposta correta não é
 ``escolher entre ensemble e multiclasse'', mas usar cada um onde ele é bom. O
-\cref{cap:mahalanobis} vai reforçá-la em outro registro --- o espaço latente do
-classificador multiclasse revela-se superior ao do autoencoder para detecção de
-novidade --- e o \cref{cap:sintese} a transformará em proposta de projeto.
+\cref{cap:mahalanobis} vai reforçá-lo em outro registro --- medida no espaço latente do
+classificador multiclasse, a distância de Mahalanobis detecta muito mais novidade que no
+espaço bruto --- e o \cref{cap:sintese} o transformará em proposta de projeto.
 \end{destaque}
 
 \subsection{A falha da OCSVM}
@@ -326,36 +354,35 @@ desempenho notavelmente uniforme entre classes ($0{,}57$ a $0{,}74$). Uniformida
 neste caso, não é virtude: indica que o método está capturando pouco da estrutura
 específica de cada classe.
 
-A explicação está no \cref{cap:novidades}. A OCSVM impõe uma fronteira limitada em torno
+Uma explicação está no \cref{cap:novidades}. A OCSVM traça uma fronteira em torno
 dos dados, o que é conceitualmente correto para mundo aberto, mas o faz \emph{no espaço
 em que os dados lhe são apresentados}. No espaço bruto de alta dimensão, com sensores
 correlacionados e escalas heterogêneas, a noção de proximidade que a OCSVM usa é
 pobre.
 
 A moral --- que atravessa o restante do livro --- é que \textbf{o método de detecção de
-novidade importa menos que o espaço em que ele opera}. A mesma OCSVM, aplicada a um
-espaço latente adequado, contribui de forma útil no voto ponderado do
-\cref{cap:mundoaberto}.
+novidade importa menos que o espaço em que ele opera}. A OCSVM volta no
+\cref{cap:mundoaberto}, agora aplicada a um espaço latente, como parte de um voto ponderado.
 
 \subsection{As duas classes problemáticas}
 
 A classe 4 (instabilidade de fluxo) obtém $0{,}69$ e a classe 5 (perda rápida de
-produtividade) obtém $0{,}79$ com o ensemble --- os dois piores resultados da tabela,
+produtividade) obtém $0{,}79$ com o ensemble --- os dois menores valores dessa coluna,
 excetuando a classe normal.
 
 Não é coincidência, e o \cref{cap:dominio} já antecipou o motivo: ambas são
-\emph{sintomáticas}. Elas descrevem o que se observa, não o que causou. Duas instâncias
+\emph{sintomáticas}. Elas descrevem o que se observa, não o que o causou. Duas instâncias
 rotuladas como classe 4 podem ter causas físicas completamente distintas e assinaturas
 correspondentemente distintas. Um classificador binário treinado sobre esse rótulo está
-sendo solicitado a aprender uma categoria que não é internamente coerente.
+sendo solicitado a aprender uma categoria que não é internamente coerente. Essa explicação
+não cobre tudo: o multiclasse chega a $0{,}953$ na classe 5, com os mesmos rótulos.
 
 \begin{destaque}[Um problema de rótulo, não de modelo]
 Se a taxonomia for internamente inconsistente, mudar apenas a arquitetura não resolve o
-problema. As classes 4 e 5 tendem a
-apresentar desempenho ruim em todos os capítulos deste livro: $0{,}69$ e $0{,}79$ aqui;
-$67{,}5\,\%$ de detecção de novidade para a classe 5 no \cref{cap:mahalanobis} contra
-mais de $96\,\%$ da maioria das demais; $18{,}5\,\%$ de acerto na primeira escolha do agente para a
-classe 4 no \cref{cap:resultados-agente}.
+problema. A classe 4 é a mais fraca dos classificadores binários ($0{,}69$ aqui) e obtém
+$18{,}5\,\%$ de acerto na primeira escolha do agente no \cref{cap:resultados-agente}. A
+classe 5 é fraca no ensemble ($0{,}79$) e na detecção de novidade do \cref{cap:mahalanobis},
+com $67{,}5\,\%$ contra $96\,\%$ ou mais da maioria das demais.
 
 A recomendação que emerge --- e que o \cref{cap:sintese} formaliza --- é tratá-las como
 \emph{sinalizadores}, não como classes: ``há instabilidade; investigue a causa'' é uma
@@ -371,19 +398,25 @@ capítulo em todas as classes. Três diferenças de protocolo podem contribuir p
 discrepância:
 
 \begin{enumerate}[leftmargin=*,itemsep=0.3em]
-  \item \textbf{Divisão dos dados.} A divisão temporal adotada aqui é mais rigorosa que
-        a divisão aleatória de janelas, e produz números sistematicamente menores.
+  \item \textbf{Divisão dos dados.} Lá, $70\,\%$ para treinamento e $30\,\%$ para teste,
+        com validação cruzada em que todas as amostras de um evento ficam na mesma dobra.
+        Aqui, os últimos $20\,\%$ de cada instância formam o teste.
   \item \textbf{Composição da classe negativa.} Um classificador binário
         ``classe $k$ contra normal'' é uma tarefa substancialmente mais fácil que
         ``classe $k$ contra todas as outras oito anomalias mais normal''.
-  \item \textbf{Uso de instâncias simuladas e desenhadas à mão.}
+  \item \textbf{Procedência e versão dos dados.} Aquele trabalho usa a primeira versão do
+        3W, com instâncias reais e simuladas e sem as desenhadas. A coluna binária junta as
+        duas procedências; a multiclasse traz só a acurácia nas instâncias reais.
 \end{enumerate}
 
 O valor de $0{,}000$ na coluna multiclasse da literatura para a classe 8 é, por si só,
-instrutivo: um classificador multiclasse que erra \emph{todas} as instâncias de hidrato
-enquanto atinge $0{,}930$ de acurácia global. É a patologia do desbalanceamento em sua
-forma mais pura, e o argumento mais eloquente a favor das métricas balanceadas do
-\cref{cap:aprendizado}.
+instrutivo: um classificador que erra \emph{todas} as amostras reais de hidrato enquanto
+atinge $0{,}930$ de acurácia global nas reais. A causa está no próprio artigo: não havia
+instância real dessa classe no treinamento, e nas simuladas o mesmo modelo acerta $0{,}989$.
+Duas lições seguem daí. Treinar só com simuladas pode não preparar o modelo para o dado de
+campo, o que reforça o cuidado do \cref{cap:dados} com a procedência. E a acurácia global
+esconde uma classe inteira perdida, o que é um bom argumento a favor das métricas
+balanceadas do \cref{cap:aprendizado}.
 
 \begin{destaque}[Comparações entre trabalhos]
 Números de trabalhos diferentes sobre o 3W raramente são comparáveis sem verificação do
@@ -396,7 +429,8 @@ de arquitetura.
 \section{O que falta}
 
 Este capítulo mostrou que a rejeição é estruturalmente possível e que, neste
-protocolo, ela não custou acurácia em relação ao multiclasse. Restam três lacunas, que organizam o restante do livro.
+protocolo, a acurácia agregada ficou praticamente igual à do multiclasse. Restam três
+lacunas, que organizam o restante do livro.
 
 \begin{enumerate}[leftmargin=*,itemsep=0.4em]
 
@@ -424,11 +458,11 @@ aleatória de cem combinações por classe e divisão temporal $80/20$, o ensemb
 acurácia global de $0{,}87$, a mesma do multiclasse, contra $0{,}65$ de uma OCSVM
 aplicada ao espaço bruto: a acurácia agregada ficou praticamente igual, embora o
 experimento não estabeleça não inferioridade. A
-comparação classe a classe revela um padrão coerente --- o ensemble vence onde a
-assinatura é distintiva, o multiclasse vence onde ela é ambígua --- que antecipa a
-arquitetura híbrida proposta ao final do livro. As classes sintomáticas 4 e 5 falham em
-ambas as abordagens, resultado compatível com uma limitação da taxonomia, mas que não
-exclui limitações dos modelos.}
+comparação classe a classe sugere um padrão --- o ensemble vence em duas classes de
+assinatura distintiva (3 e 6), o multiclasse nas sintomáticas (4 e 5) --- que as classes de
+hidrato contrariam, mas que antecipa a arquitetura híbrida proposta ao final do livro. A
+classe 4 é fraca nas duas abordagens; a classe 5, só no ensemble. O resultado é compatível
+com uma limitação da taxonomia, mas não exclui limitações dos modelos.}
 
 \begin{exercicios}
 \item Demonstre formalmente que, se $K$ classificadores binários independentes produzem
