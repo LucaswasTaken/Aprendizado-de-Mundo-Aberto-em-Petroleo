@@ -93,7 +93,8 @@ novidade em quarenta e seis pontos percentuais neste protocolo. A alteração de
 
 Segmentar em vez de detectar passou a delimitar o evento, com IoU de $85\,\%$, mais que o dobro
 da de um detector que marcasse tudo como evento nas mesmas amostras. E dispensou o
-retreinamento: o autoencoder reaprende cada poço e recomeça a cada mudança de válvula, e a
+retreinamento: o autoencoder do \cref{cap:dual} reaprende cada poço e recomeça a cada mudança de
+válvula, e, treinado uma vez só, quase não reconheceu o normal em sete dos dez poços avaliados. A
 U-Net é treinada uma vez. Exigiu uma arquitetura nova, mas nenhuma novidade arquitetural
 --- a U-Net é de 2015 --- e o custo de anotar eventos por amostra.
 

@@ -133,15 +133,21 @@ esconderia exatamente a informação mais relevante.
 
 \subsection{Autoencoder e U-Net}
 
-A \cref{tab:seg-comparacao} reúne a abordagem anterior --- detecção por erro de
-reconstrução de autoencoder, como no \cref{cap:dual} --- e a segmentação por U-Net,
-poço a poço.
+A \cref{tab:seg-comparacao} reúne, poço a poço, a detecção por erro de reconstrução de
+autoencoder e a segmentação por U-Net.
+
+O autoencoder daqui não é usado como no \cref{cap:dual}. Lá, ele aprende a normalidade de cada
+poço, é retreinado conforme novos dados chegam e recomeça a cada mudança de válvula. Aqui, foi
+treinado uma única vez, com os trechos normais do mesmo conjunto usado para a U-Net, e aplicado
+aos dez poços sem novo treinamento e, ao que tudo indica, sem calibrar o limiar em cada um. O
+propósito mais provável do teste era saber se um autoencoder com um só treino, como o da U-Net,
+seria suficiente.
 
 \begin{table}[htbp]
 \centering
-\caption{Detecção por autoencoder e segmentação por U-Net, por poço. A unidade contada na
-coluna do autoencoder, janela ou amostra, não está registrada, e a diferença entre as duas
-colunas não é um ganho medido. O $F_1$ da U-Net foi calculado a partir da IoU da \cref{tab:seg-iou}. A última
+\caption{Detecção por autoencoder e segmentação por U-Net, por poço. Os dois foram
+treinados uma única vez, sem retreinamento por poço. A forma de contagem da coluna do
+autoencoder ainda será confirmada, e a diferença entre as duas colunas não é um ganho medido. O $F_1$ da U-Net foi calculado a partir da IoU da \cref{tab:seg-iou}. A última
 linha traz média e desvio padrão entre poços.}
 \label{tab:seg-comparacao}
 \small
@@ -236,24 +242,25 @@ do autoencoder.
 
 \begin{table}[htbp]
 \centering
-\caption{O autoencoder do \cref{cap:dual} e a U-Net deste capítulo, pelo que cada um exige e
-entrega.}
+\caption{Os dois usos do autoencoder neste livro e a U-Net, pelo que cada um exige e entrega.}
 \label{tab:seg-escolha}
 \small
-\begin{tabular}{p{2.9cm}p{5.0cm}p{5.0cm}}
+\begin{tabular}{>{\raggedright}p{2.2cm}>{\raggedright}p{3.8cm}>{\raggedright}p{3.6cm}>{\raggedright\arraybackslash}p{3.4cm}}
 \toprule
-& \textbf{Autoencoder} & \textbf{U-Net} \\
+& \textbf{Autoencoder do \cref{cap:dual}} & \textbf{Autoencoder deste capítulo} &
+\textbf{U-Net} \\
 \midrule
-Resposta & Um escore por janela & Um rótulo por amostra \\
+Resposta & Um escore por janela & Um escore por janela & Um rótulo por amostra \\
 \addlinespace
 Treinamento & Em cada poço, com retreinamentos e reinício a cada mudança de válvula &
-Uma vez, sem retreinamento para operar \\
+Uma vez, com o conjunto da U-Net & Uma vez \\
 \addlinespace
-Limiar & $\mu + 3\sigma$ sobre os dados normais acumulados & $0{,}5$ para todos os poços \\
+Limiar & $\mu + 3\sigma$ sobre os dados normais do poço & Sem calibração por poço, a confirmar &
+$0{,}5$ para todos os poços \\
 \addlinespace
-Sensores & Um erro agregado para todos & Uma região por sensor \\
+Sensores & Um erro agregado para todos & Um erro agregado para todos & Uma região por sensor \\
 \addlinespace
-Dados exigidos & Só operação normal & Eventos anotados por amostra \\
+Dados exigidos & Só operação normal & Só operação normal & Eventos anotados por amostra \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -266,17 +273,22 @@ amostra a amostra, e o intervalo sai direto da resposta. A sobreposição com a 
 $85\,\%$ no global e passa de $80\,\%$ em sete dos dez poços. É desse intervalo que dependem o
 instante de início, a antecedência e as estatísticas que o \cref{cap:agente} entrega ao agente.
 
-\paragraph{Ela não precisa de retreinamento.} O autoencoder aprende a normalidade de cada
-poço. Precisa de cerca de uma hora e vinte e três minutos de operação normal antes de
+\paragraph{Ela não precisa de retreinamento.} O autoencoder do \cref{cap:dual} aprende a
+normalidade de cada poço. Precisa de cerca de uma hora e vinte e três minutos de operação normal antes de
 responder, é retreinado conforme novos dados chegam e recomeça do zero a cada mudança de
-válvula. O \cref{cap:dual} mostra o custo disso: no primeiro evento do poço 1, o fechamento da
+válvula. Aquele capítulo mostra o custo disso: no primeiro evento do poço 1, o fechamento da
 DHSV mudou o estado das válvulas, e a rede ficou fora de ação justamente durante a anomalia. A
 U-Net foi treinada uma vez, em um conjunto de intervalos de eventos importantes, escolhidos com
 variação entre eles. Os dados avaliados nas tabelas deste capítulo não entraram nesse conjunto, e
 o modelo foi aplicado a eles sem novo treinamento. Em operação não há período de reaprendizado.
 
-\paragraph{Ela usa a mesma regra em todos os poços.} O limiar do autoencoder é calculado sobre
-os dados normais acumulados, e um evento que afeta um só sensor pode se diluir no erro
+A \cref{tab:seg-comparacao} mostra o que acontece quando se tira o retreinamento do autoencoder.
+Com um treino só, sobre o mesmo conjunto, ele quase não reconheceu a operação normal em sete dos
+dez poços. A U-Net, também com um treino só, delimitou os eventos nos dez, com IoU de $56\,\%$ no
+pior caso. Nesse teste, um só treino bastou para a U-Net e não bastou para o autoencoder.
+
+\paragraph{Ela usa a mesma regra em todos os poços.} No \cref{cap:dual}, o limiar do autoencoder
+é calculado sobre os dados normais acumulados em cada poço, e um evento que afeta um só sensor pode se diluir no erro
 agregado. A U-Net usa $0{,}5$ em todos os poços e é aplicada por sensor, o que preserva a
 informação de qual deles evidencia o evento.
 
@@ -302,8 +314,9 @@ vigiar a deriva (\cref{cap:operacao}).
 
 Uma acurácia de $0{,}500$ em um problema binário é o desempenho de uma moeda, mas o autoencoder
 funciona: no \cref{cap:dual}, ele obteve $0{,}9894$ em operação real, junto com o diagrama de
-decisão. A diferença está na \emph{tarefa}. Lá ele decidia se uma janela era anômala; aqui, o que se
-quer é o intervalo do evento, e um escalar por janela não carrega essa informação.
+decisão. Duas coisas mudaram. A primeira é o \emph{uso}: lá o modelo era retreinado em cada poço, e
+aqui foi treinado uma vez só. A segunda é a \emph{tarefa}: lá ele decidia se uma janela era anômala,
+e aqui o que se quer é o intervalo do evento, que um escalar por janela não carrega.
 
 \begin{destaque}[Em sete poços, quase nada de normal foi reconhecido]
 Com $N$ casos avaliados, sejam janelas ou amostras, $\text{ACC} = (\text{VP}+\text{VN})/N$ e
@@ -317,17 +330,20 @@ D1, E1 e F1, a coluna do autoencoder satisfaz a igualdade dentro do arredondamen
 menos de três casos em mil eram normais e foram reconhecidos como tal. A conta vale para
 qualquer unidade, desde que as duas métricas usem a mesma.
 
-A explicação mais simples é que quase tudo foi marcado como evento. Nesse caso, a acurácia é
+A explicação mais provável é o treino único. A operação normal de um poço diferente dos que
+estavam no treinamento também é difícil de reconstruir, e, sem limiar ajustado a ele, quase tudo é
+marcado como evento. Nesse caso, a acurácia é
 apenas a proporção de casos de evento, e o desvio de $0{,}187$ mede quanto essa proporção muda
-de um poço para outro. A tabela não prova essa segunda parte.
+de um poço para outro. A tabela não prova essa explicação.
 \end{destaque}
 
-Por isso a tabela não deve ser lida como um ganho medido de $0{,}500$ para $0{,}939$. A linha de
-base é fraca, e as unidades podem não ser as mesmas. As janelas se sobrepõem e não se somam para
-recompor o sinal: contada por janela, uma que tenha só uma parte anormal vale inteira como
+Por isso a tabela não deve ser lida como um ganho medido de $0{,}500$ para $0{,}939$. Ela não
+avalia o autoencoder no uso para o qual foi projetado, e a forma de contagem da coluna dele ainda
+será confirmada. Isso importa porque as janelas se sobrepõem e não se somam para
+recompor o sinal: em uma contagem por janela, uma que tenha só uma parte anormal vale inteira como
 evento, e a fatia de evento cresce sem que os dados mudem. Comparar as duas colunas exige a mesma
-unidade de contagem. O tamanho do ganho sobre um autoencoder com limiar calibrado ainda será
-medido (Seção~\ref{sec:rep-pendencias}); os aspectos da seção anterior não dependem dele.
+unidade de contagem. O tamanho do ganho sobre um autoencoder retreinado e com limiar calibrado
+ainda será medido (Seção~\ref{sec:rep-pendencias}); os aspectos da seção anterior não dependem dele.
 
 \section{Avaliação por SoftED}
 
@@ -479,8 +495,9 @@ segmento é representado, é o assunto do \cref{cap:mahalanobis}.
   \item \textbf{Antecedência de $0{,}22$}. Praticamente não há detecção antecipada.
   \item \textbf{Variabilidade entre poços persistente}: IoU de $56\,\%$ em B1 contra
         $98\,\%$ em C1.
-  \item \textbf{Sem ganho medido sobre o autoencoder}. As duas colunas da
-        \cref{tab:seg-comparacao} podem usar unidades de contagem diferentes.
+  \item \textbf{Sem ganho medido sobre o autoencoder}. A forma de contagem da coluna dele na
+        \cref{tab:seg-comparacao} ainda será confirmada, e a tabela só avalia o autoencoder com
+        treino único, não o do \cref{cap:dual}.
   \item \textbf{Dependência da qualidade da anotação}. O SoftED mede a distância até o
         instante anotado; no poço A3, não se sabe se o erro é do modelo ou da anotação.
   \item \textbf{Segmentação binária}. A U-Net separa normal de anômalo; ela não
@@ -496,11 +513,12 @@ gargalo de 128 filtros e conexões de atalho que preservam a resolução tempora
 acurácia média de $0{,}939$ entre os dez poços, com desvio padrão de $0{,}051$, e interseção
 sobre união global de $85\,\%$, em dados que não entraram no treinamento. Ela é melhor que o erro de reconstrução em
 três aspectos: delimita o intervalo do evento, em vez de dar um escore por janela; não precisa de
-retreinamento, enquanto o autoencoder reaprende cada poço e recomeça a cada mudança de válvula; e
+retreinamento, enquanto o autoencoder do \cref{cap:dual} reaprende cada poço e recomeça a cada
+mudança de válvula; e
 usa o mesmo limiar em todos os poços, preservando a informação de cada sensor. Sua IoU é mais que
-o dobro da de um detector que marcasse tudo como evento nas mesmas amostras. A acurácia de $0{,}500$ do autoencoder não
-serve para medir o ganho: a unidade de contagem pode ser outra, e em sete poços ele quase não
-reconheceu o normal. Implantação requer validação prospectiva, latência e
+o dobro da de um detector que marcasse tudo como evento nas mesmas amostras. Treinado uma vez só, com o mesmo conjunto da U-Net, o
+autoencoder ficou em $0{,}500$ e quase não reconheceu o normal em sete poços. Esse valor não mede o
+ganho da U-Net, porque a forma de contagem ainda será confirmada. Implantação requer validação prospectiva, latência e
 análise de falhas. A avaliação
 por SoftED, que atribui crédito parcial a detecções próximas do instante verdadeiro,
 dá precisão de $0{,}89$, revocação de $0{,}68$ e medida $F_1$ de $0{,}74$, com cinco dos

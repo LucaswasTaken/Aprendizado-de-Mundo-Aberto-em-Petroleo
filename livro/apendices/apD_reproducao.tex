@@ -308,9 +308,10 @@ Número de instâncias, limiar e intervalo de confiança \\
 partir da IoU & Predições originais por poço, para medir o $F_1$ e registrar a agregação
 global \\
 \addlinespace
-\cref{cap:segmentacao} & O autoencoder quase não reconheceu o normal em sete poços, e a
-unidade contada, janela ou amostra, não está registrada & Avaliar os dois métodos nas mesmas
-amostras e na mesma unidade, com o limiar do autoencoder calibrado; pode ser feito no 3W, como resultado novo \\
+\cref{cap:segmentacao} & O autoencoder foi treinado uma vez, com o conjunto da U-Net, e
+quase não reconheceu o normal em sete poços & Confirmar como a acurácia dele foi contada, se o
+limiar foi calibrado e o propósito do teste. Avaliar os dois métodos nas mesmas
+amostras e na mesma unidade, com o autoencoder retreinado e o limiar calibrado; pode ser feito no 3W, como resultado novo \\
 \addlinespace
 \cref{cap:segmentacao} & A U-Net foi treinada uma vez, sem os dados avaliados nas tabelas & O
 desempenho em separado para poços sem nenhum trecho no treinamento \\
