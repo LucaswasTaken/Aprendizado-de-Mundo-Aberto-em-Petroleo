@@ -47,8 +47,9 @@ contribuição desse sinal; a remoção também pode alterar a composição e a 
 amostra.
 
 \item \textbf{Um único conjunto de dados.} Quase tudo foi avaliado no 3W. As exceções ---
-o sistema dual, avaliado em poços reais de um operador, e a segmentação, reportada em dez
-poços proprietários --- são justamente as que não permitem publicação dos dados.
+o sistema dual, avaliado em poços reais de um operador; a segmentação, reportada em dez
+poços proprietários; e a falha de ICV, de onde vêm os $98{,}2\,\%$ do \cref{cap:mahalanobis}
+--- são justamente as que não permitem publicação dos dados.
 
 \item \textbf{Amostras pequenas por classe.} A classe 9 tem $n = 11$ no estudo de
 novidade e $n = 14$ no de classificação. Intervalos de confiança de Wilson com essas
@@ -58,16 +59,17 @@ amostras são largos o bastante para tornar várias comparações inconclusivas.
 modelo acerta quase todas as amostras e nenhum evento, e não se sabe se o erro está nele ou
 no instante anotado. Sem uma revisão dos rótulos, casos assim não podem ser separados.
 
-\item \textbf{Classes definidas por sintoma.} As classes 4 e 5, discutidas em quatro
-capítulos. Não é um problema de método.
+\item \textbf{Classes definidas por sintoma.} As classes 4 e 5, discutidas ao longo do livro,
+nomeiam o que se observa e não a causa. Parte do mau desempenho nelas pode vir daí, e não do
+método.
 
 \item \textbf{Possível contaminação.} O 3W é público desde 2019 e pode ter integrado
-corpora de pré-treinamento. O \cref{cap:resultados-agente} apresentou três argumentos
+corpora de pré-treinamento. O \cref{cap:resultados-agente} apresentou dois argumentos
 contra essa explicação, nenhum deles conclusivo.
 
 \end{enumerate}
 
-\begin{destaque}[Cinco das seis limitações são do conjunto de dados, não do método]
+\begin{destaque}[A maioria dessas limitações vem dos dados, não do método]
 Isso é característico da área. A comunidade de detecção de anomalias industriais dispõe
 de poucos conjuntos públicos, e o 3W --- apesar de todas as ressalvas --- é um dos
 melhores existentes.
@@ -89,9 +91,10 @@ treinamento: em operação, a rede não é retreinada. Não se sabe qual
 seria o desempenho de abordagens fracamente supervisionadas, que aprendem a segmentar a
 partir de rótulos de janela.
 
-A revocação SoftED de $0{,}678$ significa que cerca de um terço dos eventos não é
-detectado dentro da tolerância temporal. A detecção antecipada de $0{,}222$ indica que o
-modelo raramente antecipa o especialista --- e antecipar é o que teria valor operacional.
+A revocação SoftED média dos poços é de $0{,}68$ e esconde dois grupos: ela é total em cinco poços e de
+no máximo $0{,}41$ nos outros quatro. A detecção antecipada, de $0{,}22$, indica que só uma
+minoria dos eventos é sinalizada antes do instante anotado --- e antecipar é o que teria valor
+operacional.
 
 \subsection{Novidade}
 
@@ -104,8 +107,9 @@ O limiar no percentil 95 é uma escolha, não uma derivação. A justificativa d
 \cref{cap:mahalanobis} --- que a hipótese de normalidade multivariada não se sustenta ---
 explica por que não se usa $\chi^2$, mas não estabelece que 95 seja ótimo.
 
-A classe 7 permanece em $52{,}3\,\%$. A hipótese mais provável é que a janela de
-duzentos passos não comporte um fenômeno de semanas. A solução exige representação multiescala.
+A classe 7 permanece em $52{,}3\,\%$. Uma hipótese, ainda não testada, é que a janela de
+duzentos passos não comporte um fenômeno de semanas. Se for isso, a saída é uma representação
+multiescala.
 
 \subsection{Agente}
 
@@ -115,11 +119,12 @@ duzentos passos não comporte um fenômeno de semanas. A solução exige represe
   \item \textbf{Sem comparação com atribuição.} SHAP e gradientes integrados produzem
         explicações de natureza diferente; não foram comparados.
   \item \textbf{Sem ajuste fino, sem exemplos, sem múltiplas passagens, sem ferramentas.}
-        Como o \cref{cap:agente} registrou, os resultados devem ser lidos como piso.
+        Como o \cref{cap:agente} registrou, os resultados são mais piso do que teto.
   \item \textbf{Sem calibração.} A confiança declarada pelo agente não foi verificada
         contra frequências empíricas.
-  \item \textbf{Sem informação de localização.} A confusão entre as classes 8 e 9 decorre
-        disso, e é corrigível.
+  \item \textbf{Sem informação de localização.} As métricas não dizem em que linha está o
+        problema, o que pode pesar na separação entre as classes 8 e 9. É uma hipótese barata
+        de testar.
 \end{itemize}
 
 \subsection{Reprodutibilidade do modelo de linguagem}
@@ -173,8 +178,22 @@ e o custo de desempenho deve ser aceito.
 
 \item \textbf{Nenhuma avaliação com operadores.} Todas as afirmações sobre carga
 cognitiva, fadiga de alarme e utilidade das justificativas são argumentadas, não medidas.
-A política de triagem do \cref{cap:resultados-agente} --- que reduziria à metade o volume
-de revisão --- é uma projeção.
+A política de triagem do \cref{cap:resultados-agente} --- que tiraria da revisão detalhada
+pouco mais da metade dos casos daquela amostra --- é uma projeção.
+
+\item \textbf{Rejeição do que é conhecido sem medida.} Os $89\,\%$ do \cref{cap:closedworld} e os
+$89{,}7\,\%$ do agente dizem quanto o sistema rejeita do que não conhece, mas não quanto rejeita do
+que conhece. Um sistema que rejeitasse tudo faria $100\,\%$ nas duas avaliações.
+
+\item \textbf{Partição que não separa poços.} Nos classificadores dos
+\cref{cap:binarios,cap:closedworld}, a divisão $80/20$ é feita no tempo, dentro de cada instância:
+o teste vem dos mesmos poços do treinamento. No roteiro do \cref{cap:pratica}, com poucos dados, a
+acurácia balanceada cai de cerca de $0{,}90$ para cerca de $0{,}30$ quando as dobras passam a
+separar os poços.
+
+\item \textbf{Reais e simuladas juntas, e resultados sem repetição.} Nas classes com menos de trinta
+instâncias reais entram simuladas, e o desempenho não é dado em separado. As tabelas dos
+\cref{cap:binarios,cap:closedworld} trazem um valor por célula, sem a variação entre execuções.
 
 \item \textbf{Nenhuma avaliação fim-a-fim.} Os componentes foram medidos isoladamente. A
 arquitetura de referência do \cref{cap:sintese} nunca foi executada como um todo.
@@ -188,21 +207,23 @@ registrou, protocolos, partições e definições de classe diferem entre trabal
 
 \end{enumerate}
 
-\begin{destaque}[A limitação mais séria é a terceira]
-Sem linha de base humana, ``$89{,}7\,\%$ de detecção de novidade'' é um número sem
-referencial. Pode ser excelente ou trivial.
+\begin{destaque}[As duas mais sérias: o controle da rejeição e a linha de base humana]
+Sem elas, ``$89{,}7\,\%$ de detecção de novidade'' é um número sem referencial. Pode ser
+excelente ou trivial.
 
-Estabelecer essa linha de base é caro --- exige tempo de especialista --- e é a lacuna
-que mais compromete a interpretação de todo o trabalho.
+O controle da rejeição é barato: basta apresentar ao sistema segmentos de classes que ele
+conhece e contar quantos ele rejeita. A linha de base humana é cara, porque exige tempo de
+especialista, e é a lacuna que mais compromete a interpretação de todo o trabalho.
 \end{destaque}
 
 \section{Uma agenda}
 
-\subsection{Ordenada por razão informação/custo}
+\subsection{Do mais barato ao mais caro}
 
 \begin{table}[htbp]
 \centering
-\caption{Agenda de trabalho, ordenada por razão entre informação obtida e custo.}
+\caption{Agenda de trabalho, agrupada por custo. A faixa de custo alto inclui o item que mais
+pesa na interpretação do livro, a linha de base humana.}
 \label{tab:fut-agenda}
 \small
 \begin{tabular}{p{5.2cm}p{2.0cm}p{4.8cm}}
@@ -212,11 +233,14 @@ que mais compromete a interpretação de todo o trabalho.
 Remoção do confundimento de telemetria & Baixo &
 Quantifica quanto do desempenho é artefato \\
 \addlinespace
+Rejeição indevida das classes conhecidas & Baixo &
+Dá referencial aos $89\,\%$ e aos $89{,}7\,\%$ de rejeição \\
+\addlinespace
 Ablação das treze métricas & Baixo &
 Quais métricas importam; guia para adicionar novas \\
 \addlinespace
 Métricas de localização por sensor & Baixo &
-Testa a hipótese sobre a confusão entre classes 8 e 9 \\
+Testa se a localização ajuda a separar as classes 8 e 9 \\
 \addlinespace
 Calibração da confiança declarada & Baixo &
 Viabiliza uso da confiança na política de triagem \\
@@ -247,18 +271,19 @@ Corrige a taxonomia; beneficia toda a comunidade \\
 \begin{description}[leftmargin=0pt,style=nextline,itemsep=0.5em]
 
 \item[A assimetria é universal?] Métodos geométricos e modelos de linguagem, sistemas de
-natureza completamente distinta, exibem a mesma assimetria entre afirmar identidade e
-reconhecer incompatibilidade. Ela se manifesta em outros domínios? Existe uma formulação
+natureza completamente distinta, exibiram neste livro a mesma assimetria entre afirmar
+identidade e reconhecer incompatibilidade. Ela se manifesta em outros domínios? Existe uma formulação
 teórica que a preveja?
 
 \item[A convergência de nomes é uma métrica de confiança válida?] O
 \cref{cap:resultados-agente} propôs medir a concentração das descrições geradas como
 indicador não supervisionado de confiabilidade. A proposta é plausível e não foi
-validada. Se funcionar, resolve o problema de estimar confiança sem rótulos.
+validada. Se funcionar, dá um caminho para estimar confiança sem rótulos.
 
 \item[Quanto da vantagem do latente supervisionado é transferível?] O
-\cref{cap:mahalanobis} mostrou que representar com um classificador em vez de um
-autoencoder eleva a detecção de novidade em quarenta e seis pontos. Isso depende de haver
+\cref{cap:mahalanobis} mostrou que, com o mesmo escore, passar do espaço bruto ao latente de um
+classificador eleva a detecção média de novidade de $63{,}1\,\%$ para $90{,}6\,\%$. Falta a
+mesma distância no latente do autoencoder. E o ganho depende de haver
 classes conhecidas suficientes. Qual é o mínimo? A vantagem persiste com três classes?
 Com duas?
 
@@ -274,15 +299,16 @@ testada injetando artefatos conhecidos e verificando se são descritos.
 \begin{destaque}[O que este livro sustenta]
 Um sistema de monitoramento pode --- e deve --- dizer ``não sei''.
 
-Dizer isso corretamente é mais fácil do que dizer o que algo é: $90{,}6\,\%$ contra
-$87\,\%$ nos métodos numéricos, $89{,}7\,\%$ contra $35{,}1\,\%$ na camada de linguagem.
+Nas avaliações deste livro, feitas em protocolos diferentes, isso foi mais fácil do que dizer o
+que algo é: $90{,}6\,\%$ contra $87\,\%$ nos métodos numéricos, $89{,}7\,\%$ contra $35{,}1\,\%$
+na camada de linguagem.
 
-O espaço em que a pergunta é feita importa mais que o método: a mesma distância detecta
+O espaço em que a pergunta é feita pode importar mais que o método: a mesma distância detecta
 $67{,}5\,\%$ ou $98{,}2\,\%$ da mesma anomalia.
 
 E um sistema que descreve o que vê, em linguagem que o especialista lê, transforma um
-grupo anônimo em uma hipótese verificável --- além de revelar problemas nos dados que
-nenhuma métrica agregada exporia.
+grupo anônimo em uma hipótese verificável --- além de revelar problemas nos dados que as
+métricas agregadas não mostraram.
 
 Nada disso substitui o especialista. Tudo isso muda o que ele recebe no início do turno.
 \end{destaque}
@@ -291,43 +317,50 @@ Nada disso substitui o especialista. Tudo isso muda o que ele recebe no início 
 Os resultados deste livro devem ser lidos sob uma ressalva que atravessa todos os
 capítulos: no 3W, o início de muitas anomalias coincide com falha de telemetria, e parte
 do desempenho reportado pode decorrer da detecção desse artefato --- fração que os
-experimentos realizados não permitem quantificar. Cinco das seis limitações de dados são
-do conjunto, não do método, o que aponta a escassez de dados públicos de qualidade como
+experimentos realizados não permitem quantificar. As limitações de dados vêm, na maioria, do
+que há publicado, e não do método, o que aponta a escassez de dados públicos de qualidade como
 gargalo da área. Entre as limitações de método, destacam-se a revocação SoftED de
-$0{,}678$ e a detecção antecipada de $0{,}222$ na segmentação; a estimação estática de
-$\bm{\mu}$ e $\bm{\Sigma}$ no Mahalanobis; a classe 7 presa em $52{,}3\,\%$ por
+$0{,}68$ e a detecção antecipada de $0{,}22$ na segmentação; a estimação estática de
+$\bm{\mu}$ e $\bm{\Sigma}$ no Mahalanobis; a classe 7 em $52{,}3\,\%$, possivelmente por
 insuficiência de escala temporal; e, no agente, a ausência de ablação, de calibração e de
 métricas de localização. A reprodutibilidade da camada de linguagem não tem solução
 dominante: cada alternativa troca uma propriedade desejável por outra, e o registro
-completo de entradas e saídas é a única compatível com todas as demais. A limitação de
-avaliação mais séria é a ausência de linha de base humana, sem a qual os números do livro
-carecem de referencial. A agenda proposta ordena dez experimentos por razão entre
-informação e custo, com a avaliação do possível confundimento de telemetria em primeiro
-lugar, e formula quatro
+completo de entradas e saídas, barato, combina com qualquer uma das demais. Na avaliação,
+faltam a taxa com que o sistema rejeita o que conhece, a divisão por poço e, sobretudo, uma
+linha de base humana, sem a qual os números do livro carecem de referencial. A agenda proposta
+agrupa onze experimentos por custo, com a avaliação do possível confundimento de telemetria em
+primeiro lugar, e formula quatro
 questões de pesquisa --- entre elas, se a assimetria entre reconhecer incompatibilidade e
 afirmar identidade é uma propriedade universal.}
 
+
+
 \begin{projetospesquisa}
-\item Projete e execute o estudo de ablação das treze métricas do \cref{cap:agente}.
+\item Projete e execute o estudo de ablação das treze métricas do \cref{cap:agente}, sobre uma
+      amostra de segmentos que você mesmo sorteie e publique.
       Ordene-as por contribuição marginal. O resultado é consistente com a intuição
       física?
 
-\item Implemente o protocolo de remoção do confundimento de telemetria e reavalie os
-      resultados dos \cref{cap:binarios,cap:mahalanobis,cap:resultados-agente}. Quanta
-      acurácia se perde em cada um? A ordenação entre métodos se mantém?
+\item Implemente o protocolo de remoção do confundimento de telemetria e reavalie primeiro a
+      detecção de novidade do \cref{cap:mahalanobis}; se houver tempo, siga para os
+      \cref{cap:binarios,cap:resultados-agente}. Quanto muda cada resultado, e em que direção?
+      A ordenação entre métodos se mantém?
 
 \item Verifique a calibração da confiança declarada pelo agente construindo um diagrama
-      de confiabilidade. Se ela estiver mal calibrada, proponha e avalie uma correção.
+      de confiabilidade. Como a confiança tem só três níveis, o diagrama terá três pontos: dê
+      o intervalo de Wilson de cada um. Se ela estiver mal calibrada, proponha e avalie uma correção.
 
 \item Ataque a classe 7 com uma representação multiescala --- por exemplo, concatenando
-      latentes de janelas de duzentos, dois mil e vinte mil passos. Quanto se ganha? O
+      latentes de janelas de duzentos, dois mil e vinte mil passos. Verifique antes quantas
+      instâncias da classe 7 comportam cada janela. Quanto se ganha? O
       que se perde nas demais classes?
 
 \item Estime experimentalmente o número mínimo de classes conhecidas necessário para que
       o latente supervisionado supere o latente do autoencoder na detecção de novidade.
 
 \item Teste a hipótese de auditoria automática: injete um artefato conhecido em um
-      conjunto de dados limpo e verifique se o agente o descreve. Varie a intensidade do
+      conjunto de dados limpo e verifique se o agente o descreve. Inclua o controle: com que
+      frequência ele descreve um artefato quando não há nenhum? Varie a intensidade do
       artefato e determine o limiar de detecção.
 
 \item Projete o protocolo de uma avaliação com operadores que meça, e não apenas
