@@ -13,10 +13,12 @@ Ao final deste capítulo, você será capaz de:
   \item construir intervalos de confiança de Wilson para proporções e usá-los para
         julgar quanto uma estimativa é incerta, sabendo por que a sobreposição de dois
         intervalos não basta para decidir se uma diferença é significativa;
-  \item distinguir avaliação por amostra, por instância e por evento, e reconhecer
-        quando cada uma responde à pergunta certa;
+  \item distinguir avaliação por amostra, por janela ou segmento, por instância e por
+        evento, e reconhecer quando cada uma responde à pergunta certa;
   \item calcular as métricas suaves do SoftED e explicar por que a antecedência de
-        detecção precisa ser medida à parte.
+        detecção precisa ser medida à parte;
+  \item reconhecer vazamento entre treinamento e avaliação e escolher entre validação
+        cruzada, divisão temporal e avaliação por poço.
 \end{itemize}
 \end{objetivos}
 
@@ -24,17 +26,22 @@ Ao final deste capítulo, você será capaz de:
 
 \subsection{Supervisionada}
 
-Dispõe-se de pares $(\mat{X}_i, y_i)$ com $y_i \in \mathcal{K}$, e busca-se
-$f_{\theta} : \R^{T \times S} \to \mathcal{K}$ que minimize o risco empírico
+Dispõe-se de pares $(\mat{X}_i, y_i)$ com $y_i \in \mathcal{K}$, e busca-se uma função
+$f_{\theta} : \R^{T \times S} \to \mathcal{K}$, de parâmetros $\theta$, que erre pouco
+nos exemplos. O erro é medido por uma função de perda $\mathcal{L}$, e o que se minimiza
+é a perda média nos $n$ exemplos de treinamento, o \emph{risco empírico}:
 \[
   \hat{R}(\theta) = \frac{1}{n} \sum_{i=1}^{n} \mathcal{L}\big(f_{\theta}(\mat{X}_i), y_i\big).
 \]
-Para classificação binária, $\mathcal{L}$ é a entropia cruzada binária
+Para classificação binária, com $y \in \{0,1\}$ e $\hat{y} \in (0,1)$ a probabilidade que
+o modelo atribui à classe positiva, $\mathcal{L}$ é a entropia cruzada binária
 \[
   \mathcal{L}(\hat{y}, y) = -\big[\, y \log \hat{y} + (1-y)\log(1-\hat{y}) \,\big],
 \]
-e para classificação multiclasse, a entropia cruzada categórica. Essa é a formulação do
-ensemble binário (\cref{cap:binarios,cap:closedworld}) e da U-Net de segmentação
+que é pequena quando o modelo dá probabilidade alta à classe certa e cresce sem limite
+quando ele erra com confiança. Para classificação multiclasse, a entropia cruzada
+categórica é $-\log \hat{y}_{y}$, o logaritmo, com sinal trocado, da probabilidade
+atribuída à classe verdadeira. Essa é a formulação do ensemble binário (\cref{cap:binarios,cap:closedworld}) e da U-Net de segmentação
 (\cref{cap:segmentacao}).
 
 \subsection{Não supervisionada}
@@ -44,8 +51,9 @@ Dispõe-se apenas de $\mat{X}_i$. Duas subformulações interessam aqui:
 \begin{itemize}[leftmargin=*,itemsep=0.35em]
   \item \textbf{Modelagem de normalidade.} Ajusta-se um modelo à classe normal e
         declara-se anômalo aquilo que se afasta dele. É o princípio do autoencoder com
-        limiar de erro de reconstrução (\cref{cap:dual}) e da distância de Mahalanobis
-        (\cref{cap:mahalanobis}).
+        limiar de erro de reconstrução (\cref{cap:dual}). A distância de Mahalanobis
+        (\cref{cap:mahalanobis}) segue a mesma ideia, mas o modelo é ajustado às classes
+        conhecidas, e o espaço em que ela é medida pode vir de uma rede supervisionada.
   \item \textbf{Agrupamento.} Particiona-se um conjunto sem rótulos em grupos
         coerentes. É o mecanismo pelo qual instâncias rejeitadas como desconhecidas se
         tornam classes candidatas (\cref{cap:mundoaberto}).
@@ -129,8 +137,14 @@ A escolha deve seguir a consequência operacional do erro.
         desnecessária), priorize \textbf{precisão}.
   \item Se ambos importam e não há razão para privilegiar um, use $F_1$.
   \item Se as classes são fortemente desbalanceadas e você quer uma leitura única,
-        use $\text{ACC}_b$.
+        use $\text{ACC}_b$, mas com a precisão ao lado.
 \end{itemize}
+O último item pede cuidado. No poço do exemplo anterior, um detector com revocação
+$0{,}90$ e especificidade $0{,}99$ tem $\text{ACC}_b = 0{,}945$. Em trinta dias, ele
+acerta \num{6480} das \num{7200} amostras anômalas e marca por engano \num{25848} amostras
+normais: a precisão é de $20\,\%$, quatro marcações falsas para cada verdadeira. A
+acurácia balanceada corrige a ilusão da acurácia simples, mas não vê a precisão.
+
 Este livro reporta, em geral, o conjunto completo, porque a escolha depende do leitor.
 \end{destaque}
 
@@ -150,16 +164,21 @@ reconstrução. A escolha feita no \cref{cap:dual} é o SMAPE.
 \end{definicao}
 
 O SMAPE tem três propriedades que o tornam adequado ao problema. É \emph{relativo},
-logo comparável entre sensores de escalas diferentes --- pressão em bar e temperatura
-em graus Celsius. É \emph{simétrico}, penalizando igualmente superestimação e
-subestimação, ao contrário do erro percentual absoluto usual. E é \emph{limitado} a
-$200\,\%$, o que impede que um único ponto próximo de zero domine a média, patologia
+logo menos dependente da escala de cada sensor --- pressão em bar e temperatura
+em graus Celsius. É \emph{simétrico} na troca entre o valor real e o reconstruído, ao
+contrário do erro percentual absoluto usual, que divide só pelo valor real. Isso não quer
+dizer que trate por igual os dois sentidos do erro: para $x_t = 100$, reconstruir 110
+custa $9{,}5\,\%$ e reconstruir 90 custa $10{,}5\,\%$. E é \emph{limitado} a $200\,\%$, o
+que impede que um único ponto próximo de zero faça a média crescer sem limite, patologia
 que compromete o erro percentual convencional.
 
 \begin{destaque}[A armadilha do SMAPE]
 O denominador anula-se quando $x_t = \hat{x}_t = 0$. Em séries normalizadas para
 $[0,1]$, isso não é hipotético. A implementação deve adicionar um termo de
-regularização $\epsilon$ ou tratar explicitamente o caso.
+regularização $\epsilon$ ou tratar explicitamente o caso. Além disso, perto de zero um
+erro absoluto minúsculo já custa quase $200\,\%$: nos trechos em que o sinal
+normalizado está junto do mínimo, o SMAPE mede mais essa proximidade que a qualidade da
+reconstrução.
 \end{destaque}
 
 \section{Avaliação de detecção de eventos}
@@ -171,23 +190,31 @@ independente; a operação pergunta ``o evento foi detectado, e com que anteced�
 \begin{exemplo}{O problema do deslocamento}
 Suponha que um evento comece no instante $t = \num{1000}$ e que um detector o sinalize
 em $t = \num{1005}$. Do ponto de vista operacional, cinco segundos de atraso é uma
-detecção essencialmente perfeita. Do ponto de vista de uma métrica por amostra, foram
-cinco falsos negativos seguidos de acertos --- e se o detector tivesse sinalizado em
-$t = \num{995}$, seriam cinco falsos positivos.
+detecção essencialmente perfeita. As duas formas usuais de medir falham aqui, cada uma à
+sua maneira.
 
-Uma métrica que penaliza igualmente ``cinco segundos adiantado'' e ``nunca detectou''
-não está medindo o que interessa.
+\emph{Por amostra}, o atraso custa cinco falsos negativos; uma sinalização em
+$t = \num{995}$ custaria cinco falsos positivos. Num evento de duas horas, são 5 amostras
+em \num{7200}. A métrica quase não se move, nem com um atraso de cinco segundos nem com um
+de cinco minutos: ela distingue mal quem chega na hora de quem chega tarde.
+
+\emph{Por evento, com acerto exato}, só conta a sinalização que cair em $t = \num{1000}$.
+A de $t = \num{1005}$ vira um falso positivo, e o evento, um falso negativo. É pior que o
+resultado de um detector que nunca sinalizou.
+
+Nem a medida que quase ignora o atraso nem a que trata ``cinco segundos depois'' como
+``nunca'' mede o que interessa.
 \end{exemplo}
 
-A família SoftED \citep{Salles2024softed} --- de \ing{Soft Evaluation of Event
-Detection} --- resolve isso trocando a pergunta ``a detecção caiu exatamente no
+A família SoftED \citep{Salles2024softed}, de métricas suaves para detecção de eventos,
+resolve isso trocando a pergunta ``a detecção caiu exatamente no
 instante do evento?'' por ``quão perto do evento a detecção caiu?''. A tolerância deixa
 de ser binária e passa a ser gradual.
 
 \subsection{Como o SoftED pontua uma detecção}
 
 Seja $t_e$ o instante anotado de um evento e $t_d$ o instante de uma detecção. Fixada
-uma tolerância $k$, medida na mesma unidade de tempo da série, a pertinência da
+uma tolerância $k$, medida em amostras da série, a pertinência da
 detecção ao evento é uma função triangular centrada no evento:
 \begin{equation}
   \mu_e(t_d) = \max\!\left(\min\!\left(\frac{t_d - (t_e - k)}{k},\;
@@ -197,8 +224,9 @@ detecção ao evento é uma função triangular centrada no evento:
 Uma detecção exatamente no instante anotado recebe pertinência $1$; uma detecção a
 $k/2$ do evento recebe $0{,}5$; uma detecção a $k$ ou mais recebe $0$. Cada detecção é
 associada ao evento de maior pertinência, e cada evento aceita no máximo uma detecção,
-a mais próxima. A pontuação resultante de cada detecção, $ds_i \in [0,1]$, substitui o
-``acertou ou errou'' da matriz de confusão.
+a mais próxima. A pontuação $ds_i \in [0,1]$ de uma detecção é a sua pertinência, se ela
+foi a aceita, e zero, se foi excedente ou se não alcançou evento nenhum. É essa pontuação
+que substitui o ``acertou ou errou'' da matriz de confusão.
 
 \begin{definicao}{Matriz de confusão suave}
 Sejam $m$ o número de eventos anotados, $n$ o número de detecções, $|X|$ o número de
@@ -230,7 +258,8 @@ valor para quem opera. Em poços, isso depende da classe. Uma golfada exige rea�
 minutos; uma incrustação admite horas. Uma escolha honesta fixa $k$ a partir desse
 requisito antes de ver os resultados e, se possível, reporta a sensibilidade das
 métricas a $k$. O \cref{cap:segmentacao} avalia a U-Net com $k = \num{1000}$
-amostras --- a $1$\,Hz, cerca de dezesseis minutos.
+amostras: a $1$\,Hz, cerca de dezessete minutos; com um ponto a cada \SI{5}{\second}, 83
+minutos.
 
 \paragraph{O que o SoftED não mede: antecedência.} A função de
 \cref{eq:softed-mu} é \emph{simétrica}: uma detecção cinco minutos antes do evento e
@@ -250,17 +279,21 @@ tolerância é $k = 100$. O detector emite três detecções: em $t = 1010$,
 $t = 5060$ e $t = 3000$. As pertinências são $0{,}90$, $0{,}40$ e $0$,
 respectivamente. Assim, $\text{VP}_s = 1{,}30$, $\text{FP}_s = 0{,}10 + 0{,}60 + 1 =
 1{,}70$ e $\text{FN}_s = 2 - 1{,}30 = 0{,}70$. A precisão suave é $1{,}30/3 = 0{,}43$ e
-a revocação suave é $1{,}30/2 = 0{,}65$. Na avaliação rígida ($k \to 0$), as três
+a revocação suave é $1{,}30/2 = 0{,}65$, o que dá $F_1$ suave de
+$2 \cdot 0{,}43 \cdot 0{,}65/(0{,}43 + 0{,}65) = 0{,}52$. Na avaliação rígida ($k \to 0$), as três
 detecções seriam falsos positivos e os dois eventos seriam perdidos.
 \end{exemplo}
 
-\begin{destaque}[Três níveis de avaliação]
+\begin{destaque}[Quatro níveis de avaliação]
 Ao ler qualquer tabela deste livro, verifique primeiro o nível:
 \begin{enumerate}[leftmargin=*,itemsep=0.15em]
-  \item \textbf{Por amostra} --- cada instante conta. Domina o \cref{cap:dual} e o
-        \cref{cap:segmentacao} (acurácia e IOU).
+  \item \textbf{Por amostra} --- cada instante conta. Domina o \cref{cap:dual} e a
+        avaliação da U-Net no \cref{cap:segmentacao} (acurácia e IoU).
   \item \textbf{Por janela ou segmento} --- cada janela conta. Domina o
         \cref{cap:closedworld} e o \cref{cap:resultados-agente}.
+  \item \textbf{Por instância} --- cada instância inteira conta como um acerto ou um erro.
+        Aparece ao lado da avaliação por amostra no \cref{cap:mundoaberto} e no
+        experimento da classe escondida do \cref{cap:closedworld}.
   \item \textbf{Por evento} --- cada evento conta, com tolerância temporal. É o SoftED,
         no \cref{cap:segmentacao}.
 \end{enumerate}
@@ -274,14 +307,14 @@ Números de níveis diferentes não são comparáveis, ainda que ambos se chamem
 Para uma região predita $\hat{A}$ e uma região real $A$, ambas subconjuntos do eixo
 temporal,
 \begin{equation}
-  \text{IOU}(\hat{A}, A) = \frac{|\hat{A} \cap A|}{|\hat{A} \cup A|}.
+  \text{IoU}(\hat{A}, A) = \frac{|\hat{A} \cap A|}{|\hat{A} \cup A|}.
   \label{eq:iou}
 \end{equation}
 \end{definicao}
 
-Ao excluir verdadeiros negativos, o IoU mede diretamente a sobreposição da classe
-positiva e não é inflado pela classe majoritária. Isso não o torna universalmente
-``mais exigente''; ele responde a uma pergunta diferente da acurácia por amostra. Na
+Ao excluir verdadeiros negativos, a IoU mede diretamente a sobreposição da classe
+positiva e não é inflada pela classe majoritária. Isso não a torna universalmente
+``mais exigente''; ela responde a uma pergunta diferente da acurácia por amostra. Na
 segmentação do \cref{cap:segmentacao}, por exemplo, o poço B1 tem acurácia de $0{,}840$,
 mas IoU de apenas $56\,\%$.
 
@@ -295,7 +328,7 @@ Seja $R_i = (r_i^{(1)}, \dots, r_i^{(m)})$ a lista ordenada de classes candidata
 produzida para a instância $i$, e $y_i$ o rótulo verdadeiro. A acurácia top-$k$ é
 \begin{equation}
   \text{ACC}@k = \frac{1}{n} \sum_{i=1}^{n}
-  \mathbb{1}\!\left[\, y_i \in \{ r_i^{(1)}, \dots, r_i^{(k)} \} \,\right].
+  \mathbf{1}\!\left[\, y_i \in \{ r_i^{(1)}, \dots, r_i^{(k)} \} \,\right].
   \label{eq:topk}
 \end{equation}
 \end{definicao}
@@ -306,7 +339,9 @@ correta desses números exige contexto: para nove classes, um sistema aleatório
 $\text{ACC}@1 = 11{,}1\,\%$, $\text{ACC}@2 = 22{,}2\,\%$ e
 $\text{ACC}@3 = 33{,}3\,\%$. Os valores observados --- $35{,}1\,\%$, $53{,}4\,\%$ e
 $63{,}9\,\%$ --- são portanto cerca de três, duas e meia e duas vezes o acaso,
-respectivamente.
+respectivamente. O acaso uniforme é a linha de base mais simples, não a mais exigente:
+quando as classes têm tamanhos diferentes, responder sempre as $k$ classes mais frequentes
+dá um valor mais alto, que se calcula com as contagens por classe.
 
 \begin{destaque}[Top-$k$ não é uma métrica ``mais fácil'']
 É comum descartar a acurácia top-3 como ``inflada''. Isso ignora o uso pretendido.
@@ -320,7 +355,7 @@ apropriada para este domínio.
 \section{Incerteza: intervalos de confiança para proporções}
 
 Toda métrica reportada neste livro é uma estimativa a partir de amostra finita, e várias
-delas vêm de amostras pequenas --- catorze instâncias na classe 9 do
+delas vêm de amostras pequenas --- catorze segmentos na classe 9 do
 \cref{cap:resultados-agente}, por exemplo. Reportar ``$7{,}1\,\%$'' sem intervalo é
 irresponsável.
 
@@ -357,8 +392,8 @@ Se a hipótese for ``não houve perda relevante'', é necessário definir antes 
 de não inferioridade; ausência de significância não demonstra equivalência.
 
 O mesmo raciocínio aplicado às classes individuais é ainda mais severo: com $n = 15$,
-o intervalo de Wilson para $\hat{p} = 0{,}267$ vai de aproximadamente $0{,}107$ a
-$0{,}522$. Praticamente nenhuma comparação entre classes com essa amostra é
+o intervalo de Wilson para $\hat{p} = 0{,}267$ vai de aproximadamente $0{,}109$ a
+$0{,}520$. Praticamente nenhuma comparação entre classes com essa amostra é
 estatisticamente conclusiva --- o que não impede que os padrões qualitativos sejam
 informativos.
 \end{exemplo}
@@ -375,18 +410,29 @@ o que isso significa.
 
 \section{Validação}
 
+Uma métrica só estima o desempenho futuro se for calculada em dados que não participaram
+de nenhuma escolha do modelo: nem dos pesos, nem dos hiperparâmetros, nem do limiar.
+Chama-se \emph{vazamento} qualquer caminho pelo qual informação dos dados de avaliação
+chega ao treinamento (\cref{sec:dados-vazamento}). Em séries temporais, o mais comum é o
+das janelas sobrepostas: pôr no teste uma janela que divide quase todas as amostras com
+outra do treinamento é, na prática, testar no que se treinou. As três formas de divisão
+abaixo protegem contra isso em graus diferentes.
+
 \subsection{Validação cruzada estratificada}
 
 Os \cref{cap:segmentacao,cap:mahalanobis} usam validação cruzada estratificada em cinco
-dobras: o conjunto é particionado em cinco partes preservando a proporção de classes,
-e cada parte serve uma vez como conjunto de teste. No \cref{cap:segmentacao}, as dobras ficam
-só dentro do conjunto de treinamento da U-Net, e as tabelas por poço usam dados que não entraram
-nele. A estratificação é indispensável sob desbalanceamento severo.
+dobras: o conjunto é particionado em cinco partes (as dobras), cada uma com a mesma proporção
+de classes do todo, e cada parte serve uma vez para avaliar o modelo treinado nas outras
+quatro. No \cref{cap:segmentacao}, as dobras ficam só dentro do conjunto de treinamento da
+U-Net e servem de validação, não de teste: as tabelas por poço usam dados que não entraram
+nele. A estratificação é indispensável sob desbalanceamento severo. Ela não impede, por si
+só, o vazamento: isso depende de a divisão ser feita por instância ou por poço, e não por
+janela.
 
 \subsection{Divisão temporal}
 
 O \cref{cap:closedworld} usa divisão temporal $80/20$ dentro de cada instância, pelo
-motivo exposto na \cref{cap:dados}: janelas sobrepostas distribuídas aleatoriamente
+motivo exposto na \cref{sec:dados-vazamento}: janelas sobrepostas distribuídas aleatoriamente
 produzem vazamento.
 
 \subsection{Avaliação por poço}
@@ -407,15 +453,17 @@ dados reais, por que a acurácia simples engana sob desbalanceamento.
 A avaliação é a parte do método em que os erros são mais fáceis e mais caros. Sob o
 desbalanceamento característico de dados de poço, a acurácia simples é sistematicamente
 enganosa: um detector inútil atinge $99{,}7\,\%$. A acurácia balanceada, definida como a
-média de revocação e especificidade, corrige o problema. A escolha entre precisão e
+média de revocação e especificidade, corrige essa ilusão, mas não mostra a precisão. A escolha entre precisão e
 revocação deve seguir a consequência operacional do erro, não a conveniência do número.
 Erros de reconstrução são medidos por SMAPE, relativo, simétrico e limitado. A avaliação
 de detecção de eventos exige tolerância temporal, formalizada pela família SoftED, que
 dá a cada detecção um crédito parcial conforme a distância ao evento; como essa
 tolerância é simétrica, a antecedência precisa ser medida à parte. A
-avaliação de segmentação exige IOU além de acurácia. Sistemas que devolvem
+avaliação de segmentação exige IoU além de acurácia. Sistemas que devolvem
 \ing{rankings} são avaliados por acurácia top-$k$, que deve sempre ser lida contra a
-linha de base do acaso. Toda proporção estimada de amostra pequena deve vir acompanhada
+linha de base do acaso. Números de níveis diferentes (amostra, janela, instância, evento)
+não se comparam, e nenhum deles vale se os dados de avaliação tiverem vazado para o
+treinamento. Toda proporção estimada de amostra pequena deve vir acompanhada
 de intervalo de confiança de Wilson.}
 
 \begin{exercicios}
@@ -471,6 +519,6 @@ de intervalo de confiança de Wilson.}
 \item \citet{Pimentel2014review} discutem, em sua revisão de detecção de novidade, os
       problemas específicos de avaliação quando a classe positiva é rara por
       construção.
-\item \citet{Chollet2015} e \citet{scipy} documentam as implementações de referência das
-      métricas discutidas aqui.
+\item \citet{Chollet2015} e \citet{scipy} documentam duas bibliotecas de base para
+      implementar em Python os modelos e as contas deste livro.
 \end{leituras}
