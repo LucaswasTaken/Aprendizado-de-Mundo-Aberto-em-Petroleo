@@ -423,36 +423,55 @@ com alto desempenho e pouco valor operacional.}
 
 \begin{exercicios}
 \item Uma instância do 3W tem \num{86400} amostras (um dia a \SI{1}{\hertz}). Calcule
-      quantas janelas de $T = 200$ com passo $h = 100$ ela produz. Em seguida, calcule a
+      quantas janelas de $T = 200$ com avanço $h = 100$ ela produz. Em seguida, calcule a
       fração de amostras compartilhadas entre duas janelas consecutivas e discuta o
       impacto disso sobre uma divisão aleatória treino/teste.
 
+\item A coluna de rótulo de uma instância hipotética traz \num{3000} amostras com o código
+      $0$, depois $600$ com o código $102$ e, por fim, \num{1400} com o código $2$. (a) Qual
+      é a classe da instância? (b) Que fração das amostras é positiva se o transiente for
+      tratado como anômalo? (c) E se as amostras transientes forem descartadas? (d) Quanto
+      tempo o evento levou para se estabelecer, a \SI{1}{\hertz}?
+
+\item Um classificador é avaliado em três instâncias hipotéticas da mesma classe. Na
+      instância A, de \num{10000} amostras, acerta \num{9500}; na B, de \num{2000}, acerta
+      $400$; na C, de \num{1000}, acerta $100$. (a) Calcule a acurácia por amostra.
+      (b) Calcule a acurácia por instância, contando como acerto a instância em que a
+      maioria das amostras está correta. (c) Qual dos dois números você levaria a um
+      operador, e por quê? (d) O que muda no item (b) se a regra for ``acerto quando pelo
+      menos uma amostra está correta''?
+
+\item Considere dez pontos: os inteiros de $1$ a $9$ e um valor extremo igual a \num{1000}.
+      (a) Aplique a normalização Min-Max e a padronização e calcule, em cada caso, a faixa
+      ocupada pelos nove primeiros pontos. (b) Mostre que a razão entre essa faixa e a faixa
+      total é a mesma nas duas transformações e explique por quê. (c) Proponha um
+      escalonamento em que um único extremo não comprima os demais.
+
 \item Implemente um detector de sensor congelado: dado um sinal e uma janela, retorne
       as regiões em que o desvio-padrão fica abaixo de $\epsilon$. Aplique-o a
-      instâncias reais do 3W e reporte a fração de amostras afetadas por classe.
-      Discuta se essa fração é uniforme entre classes e o que uma não uniformidade
-      implicaria.
-
-\item Compare experimentalmente três políticas de tratamento do estado transiente
-      (descartar, tratar como anômalo, classe própria) em um classificador binário
-      simples para a classe 2. Reporte acurácia balanceada e a distância temporal média
-      entre o início real do evento e a primeira detecção.
+      instâncias reais do 3W e reporte a fração de amostras afetadas por classe, para dois
+      ou três valores de $\epsilon$. Discuta se essa fração é uniforme entre classes e o que
+      uma não uniformidade implicaria.
 
 \item Considere o achado da \cref{sec:dados-telemetria}. Proponha um experimento
       controlado que quantifique a contribuição da perda de telemetria para o
       desempenho de um classificador. Dica: pense em uma ablação em que a informação de
       ``dado ausente'' é deliberadamente removida.
 
-\item Justifique matematicamente por que a normalização Min-Max é sensível a
-      \ing{outliers} e por que a padronização ($z$-score) também é afetada por eles,
-embora menos. Para cada uma,
-      construa um exemplo numérico de dez pontos em que ela falha.
+\item Compare experimentalmente três políticas de tratamento do estado transiente
+      (descartar, tratar como anômalo, classe própria) no treinamento de um classificador
+      binário simples para a classe 2. Avalie as três no \emph{mesmo} conjunto de teste,
+      contando o transiente como positivo, e reporte a fração de amostras de evento
+      detectadas, a fração de amostras normais que geram alarme e a distância temporal média
+      entre o início do transiente e a primeira detecção.
 
-\item Projete um protocolo de validação cruzada para o 3W que simultaneamente:
-      (a) evite vazamento entre poços; (b) mantenha a estratificação por classe;
-      (c) garanta que cada classe apareça em pelo menos três dobras. Discuta se as três
-      condições são sempre simultaneamente satisfazíveis dado o desbalanceamento do
-      conjunto.
+\item (Volte a este exercício depois da validação cruzada estratificada do
+      \cref{cap:aprendizado}.) Projete um protocolo de validação cruzada em cinco dobras
+      para as instâncias reais do 3W que simultaneamente: (a) evite vazamento entre poços;
+      (b) mantenha a estratificação por classe; (c) garanta que cada classe apareça no
+      conjunto de teste de pelo menos três dobras. Discuta se as três condições são sempre
+      satisfazíveis, dado o número de poços por classe, e diga o que faria com as instâncias
+      simuladas, que não têm poço.
 \end{exercicios}
 
 \begin{leituras}

@@ -302,36 +302,45 @@ movimentos: fundamentos, a base metodológica original, sua evolução, a camada
 explicação e a síntese.}
 
 \begin{exercicios}
-\item Explique, com suas palavras, por que a restrição
-      $\sum_{k \in \mathcal{K}} \prob(y=k \mid \mat{X}) = 1$ imposta pela \ing{softmax}
-      impede que um classificador expresse a hipótese ``nenhuma das anteriores''.
-      Proponha duas modificações da camada de saída que removeriam essa restrição e
-      discuta o que cada uma custaria em termos de treinamento.
-
 \item Um poço produz \num{20000} barris de óleo por dia. Considere um preço de
       \num{70} dólares por barril e um custo diário de intervenção com sonda de
-      \num{500000} dólares. Estime o custo total de um evento de hidrato que causa
-      \num{12} dias de NPT, dos quais \num{4} exigem sonda. Em seguida, estime a
-      economia obtida por um sistema que reduza esse NPT em \SI{30}{\percent}. Discuta
-      quais hipóteses do seu cálculo são as mais frágeis.
-
-\item Classifique cada um dos quatro eventos citados na \cref{sec:introducao-oquedaerrado}
-      quanto à escala temporal característica (segundos, minutos, horas, meses) e
-      quanto ao tipo de assinatura (degrau, rampa, oscilação, perda de sinal).
-      Argumente qual tipo de modelo --- recorrente, convolucional ou baseado em regras
-      --- você esperaria que funcionasse melhor em cada caso, e registre sua previsão.
-      Ao terminar a \cref{parte:evolucao}, confronte-a com os resultados reportados.
-
-\item Discuta a seguinte afirmação: ``um sistema de monitoramento com 99\,\% de acurácia
-      é bom o suficiente''. Considere um poço monitorado a cada segundo e uma taxa de
-      eventos reais de um por mês. Quantos falsos alarmes por dia esse sistema
-      produziria se os 1\,\% de erro se distribuíssem uniformemente? O que isso implica
-      sobre a escolha da métrica de avaliação?
+      \num{500000} dólares. (a) Estime o custo total de um evento de hidrato que causa
+      \num{12} dias de NPT, dos quais \num{4} exigem sonda. (b) Estime a economia de um
+      sistema que reduza em \SI{30}{\percent} tanto o NPT quanto os dias de sonda.
+      (c) Refaça o item (b) supondo que os dias de sonda não mudam. (d) Discuta quais
+      hipóteses do cálculo são as mais frágeis.
 
 \item Considere os três problemas da \cref{sec:introducao-tresproblemas}. Para cada um,
       identifique qual seria a consequência operacional de uma falha: o que acontece se
       a detecção falha? E se a classificação falha, mas a detecção funciona? E se ambas
       funcionam, mas não há explicação?
+
+\item Discuta a seguinte afirmação: ``um sistema de monitoramento com 99\,\% de acurácia
+      é bom o suficiente''. Considere um poço monitorado a cada segundo e uma taxa de
+      eventos reais de um por mês. Quantos falsos alarmes por dia esse sistema
+      produziria se os 1\,\% de erro se distribuíssem uniformemente? Refaça a conta para
+      99,9\,\% e diga qual taxa de acerto seria necessária para no máximo um falso alarme
+      por dia. O que isso implica sobre a escolha da métrica de avaliação?
+
+\item Para cada um dos quatro eventos da \cref{sec:introducao-oquedaerrado}, diga o que
+      um método precisaria enxergar para reconhecê-lo: o nível do sinal, a sua inclinação
+      ou a sua frequência? Em uma janela de minutos, de horas ou de meses? Aponte qual dos
+      quatro você espera que seja o mais difícil e registre a previsão. Ao terminar a
+      \cref{parte:evolucao}, confronte-a com os resultados reportados.
+
+\item Diante de uma entrada, uma rede com três classes devolve $0{,}95$, $0{,}03$ e
+      $0{,}02$. (a) Escreva, como probabilidade condicional, o que o número $0{,}95$
+      significa. (b) Suponha que, para entradas como essa, a chance de o evento pertencer
+      a alguma das três classes conhecidas seja $0{,}60$. Qual é então a probabilidade de
+      ele ser da primeira classe? (c) De onde poderia vir o número $0{,}60$, que a rede
+      não fornece?
+
+\item Explique, com suas palavras, por que a restrição
+      $\sum_{k \in \mathcal{K}} \prob(y=k \mid \mat{X}) = 1$ imposta pela \ing{softmax}
+      impede que um classificador expresse a hipótese ``nenhuma das anteriores''. Em
+      seguida, sem consultar os capítulos seguintes, proponha uma mudança na saída do
+      modelo que permitiria essa resposta e diga o que você imagina que ela custaria.
+      Guarde a proposta e confronte-a com o \cref{cap:binarios}.
 \end{exercicios}
 
 \begin{leituras}

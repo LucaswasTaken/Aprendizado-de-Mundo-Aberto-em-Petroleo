@@ -476,34 +476,57 @@ de intervalo de confiança de Wilson.}
       Comente a discrepância entre ACC e $F_1$ e diga qual você reportaria a um gerente
       de operação e por quê.
 
-\item Mostre que o SMAPE é limitado superiormente por $200\,\%$. Construa em seguida uma
-      série de dez pontos em que o erro percentual absoluto médio convencional diverge
-      mas o SMAPE permanece finito.
+\item Mostre que o SMAPE é limitado superiormente por $200\,\%$. O erro percentual
+      absoluto médio convencional é
+      $\frac{100\,\%}{n}\sum_t |\hat{x}_t - x_t| / |x_t|$. Construa uma série de dez
+      pontos em que ele não pode ser calculado, ou fica dominado por um único ponto, e o
+      SMAPE permanece finito. Quanto vale o termo do SMAPE em um ponto com $x_t = 0$ e
+      $\hat{x}_t \ne 0$, qualquer que seja $\hat{x}_t$? O que isso diz sobre usar o SMAPE
+      em sinais normalizados para $[0,1]$?
 
 \item Calcule o intervalo de Wilson de $95\,\%$ para $x = 1$ sucesso em $n = 14$ ensaios
       (o caso da classe 9 no \cref{cap:resultados-agente}). Compare com o intervalo de
       Wald e explique por que o segundo é inadequado.
 
-\item Implemente a métrica SoftED com tolerância $k$ e aplique-a a um detector simples
-      sobre uma instância do 3W. Trace a curva de $F_1$ em função de $k$ para
-      $k \in \{10, 100, 500, 1000, 5000\}$ e discuta como escolher $k$ a partir de
-      requisitos operacionais.
-
 \item Refaça o exemplo ``SoftED em números'' com a terceira detecção movida de
-      $t = 3000$ para $t = 940$. Calcule as novas contagens suaves. Em seguida, mostre
-      que uma detecção $60$ amostras \emph{antes} de um evento e outra $60$ amostras
-      \emph{depois} recebem a mesma pontuação, e proponha uma medida complementar que
-      distinga os dois casos.
+      $t = 3000$ para $t = 940$. Calcule as novas contagens suaves e explique por que elas
+      mudam ou não mudam. Em seguida, mostre que uma detecção $60$ amostras \emph{antes}
+      de um evento e outra $60$ amostras \emph{depois} recebem a mesma pontuação, e
+      proponha uma medida complementar que distinga os dois casos.
 
-\item Um sistema devolve três hipóteses ordenadas para um problema de nove classes.
-      Calcule a acurácia top-1, top-2 e top-3 esperadas sob escolha aleatória
-      \emph{sem} repetição. Em seguida, calcule quantas vezes acima do acaso estão os
-      valores $35{,}1\,\%$, $53{,}4\,\%$ e $63{,}9\,\%$ reportados no
-      \cref{cap:resultados-agente}.
+\item Uma série de \num{10000} amostras tem um único evento, da amostra \num{4000} à
+      \num{4999}. Um modelo marca como anômalas as amostras de \num{4400} a \num{5199}.
+      Calcule a acurácia por amostra, a revocação, a precisão e a IoU. Em seguida, trate o
+      início do evento e o início do trecho marcado como instantes e calcule a pertinência
+      do SoftED para $k = 100$ e para $k = 1000$. Explique por que a acurácia, a IoU e o
+      SoftED contam histórias diferentes sobre o mesmo resultado.
+
+\item No \cref{cap:resultados-agente}, as classes não têm todas o mesmo número de
+      segmentos. Usando as contagens por classe da \cref{tab:ag-porclasse}, calcule a
+      acurácia top-1, top-2 e top-3 de um sistema que responde sempre, na mesma ordem, as
+      três classes mais frequentes. Compare com o acaso uniforme e com os valores
+      observados ($35{,}1\,\%$, $53{,}4\,\%$ e $63{,}9\,\%$). Qual das duas linhas de base
+      você reportaria, e por quê?
+
+\item Dois métodos hipotéticos são avaliados nos mesmos 191 segmentos. O primeiro acerta 67
+      e o segundo, 76; em 20 segmentos só o primeiro acerta, e em 29, só o segundo. (a)
+      Calcule o intervalo de Wilson de cada um. (b) Use o teste de McNemar, com a
+      estatística $(b - c)^2/(b + c)$ comparada a $3{,}84$, para decidir se a diferença é
+      significativa a $5\,\%$. (c) Suponha agora que parte dos 191 segmentos se sobreponha
+      a janelas usadas no treinamento do segundo método. O que muda na leitura do
+      resultado?
 
 \item Discuta a seguinte proposta: ``para evitar a discussão sobre qual métrica usar,
       basta reportar todas''. Considere o problema de comparação múltipla e o risco de
       seleção da métrica mais favorável após ver os resultados.
+
+\item Implemente a métrica SoftED com tolerância $k$. Tome dez instâncias de uma mesma
+      classe do 3W que comecem em operação normal. Em cada uma, o evento é a primeira
+      amostra com rótulo de anomalia, e a detecção é a primeira amostra em que um sensor à
+      sua escolha se afasta mais de três desvios padrão da média dos primeiros dez minutos.
+      Some as contagens suaves das dez instâncias e trace a curva de $F_1$ suave em função
+      de $k$ para $k \in \{10, 100, 500, 1000, 5000\}$. Discuta como escolher $k$ a partir
+      de requisitos operacionais, e não da curva.
 \end{exercicios}
 
 \begin{leituras}

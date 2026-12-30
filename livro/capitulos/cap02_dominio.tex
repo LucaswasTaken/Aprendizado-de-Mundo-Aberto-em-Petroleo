@@ -472,6 +472,11 @@ modular defendida aqui. A falha de ICV, por ser externa ao 3W, fornece um teste 
 detecção de novidade; as manobras programadas são a fonte típica de falso alarme.}
 
 \begin{exercicios}
+\item Com a \cref{fig:dominio-esquema} à vista, liste em ordem o que o fluido encontra do
+      reservatório à plataforma: válvulas e sensores. Em seguida, diga quais dos quatro
+      sinais do núcleo ficam a montante e quais ficam a jusante (a) da DHSV e (b) da válvula
+      reguladora de produção. Use a resposta nos dois exercícios seguintes.
+
 \item Desenhe, à mão, as curvas esperadas de P-PDG e P-TPT ao longo de trinta minutos
       para: (a) fechamento espúrio da DHSV; (b) restrição rápida no PCK. Indique
       claramente em que ponto as duas assinaturas se distinguem e qual descritor
@@ -480,6 +485,8 @@ detecção de novidade; as manobras programadas são a fonte típica de falso al
 \item A diferença $P_{\text{PDG}} - P_{\text{TPT}}$ combina componente hidrostática e
       componente friccional. Para cada uma das classes 1, 2, 5 e 8, diga se você espera
       que essa diferença aumente, diminua ou permaneça estável, e justifique fisicamente.
+      Declare as hipóteses que usou em cada caso; em mais de um deles a resposta depende
+      delas.
 
 \item As classes 6 e 7 compartilham a mesma assinatura qualitativa e diferem apenas na
       escala de tempo. Proponha dois descritores numéricos que as separariam de forma
@@ -494,7 +501,16 @@ detecção de novidade; as manobras programadas são a fonte típica de falso al
       dessa deriva sobre: (a) um detector de anomalia baseado em limiar absoluto;
       (b) um detector baseado em erro de reconstrução de autoencoder treinado há seis
       meses; (c) um descritor de variação relativa à linha de base imediatamente
-      anterior ao evento. Ordene as três abordagens por robustez.
+      anterior ao evento. Ordene as três abordagens por robustez. (Um autoencoder é uma
+      rede treinada para reproduzir os sinais normais; o alarme toca quando a diferença
+      entre o sinal e a reprodução fica grande. O \cref{cap:profundo} o apresenta.)
+
+\item Um sistema treinado nas nove classes do 3W pode ser testado de duas maneiras:
+      escondendo a classe 8 do treinamento, ou apresentando falhas de ICV vindas de outros
+      poços. (a) Por que o segundo teste é mais duro? (b) Uma manobra programada de
+      fechamento produz nos sensores quase o mesmo que um fechamento espúrio da DHSV. Que
+      informação, além dos quatro sinais, permitiria separar os dois casos, e em que parte
+      do sistema você a usaria?
 
 \item Consulte a documentação do conjunto 3W \citep{VazVargas2026_3w2} e liste todas as
       variáveis disponíveis. Para cada variável não utilizada neste livro, argumente se

@@ -521,41 +521,65 @@ medem coerência geométrica, jamais correção semântica, e projeções bidime
 ilustram; a validação exige um especialista, e é essa lacuna que a Parte IV se propõe a preencher.}
 
 \begin{exercicios}
-\item Considere um classificador linear binário em $\R^2$ com fronteira
-      $w_1 x_1 + w_2 x_2 + b = 0$. Mostre que a região classificada como positiva tem
-      área infinita e conclua que seu risco de espaço aberto, conforme a
-      \cref{eq:open-space-risk}, tende a $1$ quando $\mathcal{S}_o$ cresce. Em seguida,
-      mostre que, para uma esfera de raio finito, o risco deixa de crescer a partir do
-      momento em que $\mathcal{S}_o$ contém a esfera.
-
 \item Demonstre que, quando $\mat{\Sigma} = \sigma^2\mat{I}$, a distância de Mahalanobis
       reduz-se à distância euclidiana dividida por $\sigma$. Interprete geometricamente o
       papel de $\mat{\Sigma}^{-1}$ no caso geral.
+
+\item Uma classe hipotética tem média $\vect{\mu} = (0;\ 0)$ e covariância
+      $\mat{\Sigma} = \operatorname{diag}(4;\ 0{,}25)$. Para os pontos
+      $\vect{p}_1 = (2;\ 0)$, $\vect{p}_2 = (0;\ 1)$ e $\vect{p}_3 = (0;\ 1{,}5)$, calcule a
+      distância euclidiana à média e a distância de Mahalanobis. Qual ponto é o mais
+      distante em cada medida? Com o limiar $d_M > 2{,}45$ (a raiz do quantil de $95\,\%$ da
+      $\chi^2$ com dois graus de liberdade), quais são declarados novidade? Desenhe a
+      elipse do limiar e explique o resultado.
 
 \item Explique por que os escores de $K$ classificadores binários independentes não somam
       um, e por que isso é exatamente a propriedade necessária para expressar ``nenhuma
       das anteriores''. Em seguida, discuta o que acontece quando dois classificadores
       reivindicam a mesma janela com escores altos.
 
-\item Implemente o limiar adaptativo da \cref{eq:limiar-adaptativo} e aplique-o a
-      agrupamentos sintéticos com diferentes razões $R = \mu/\sigma$. Verifique
-      empiricamente se a salvaguarda de um terço é acionada e em que condições.
+\item Considere um classificador linear binário em $\R^2$ com fronteira
+      $w_1 x_1 + w_2 x_2 + b = 0$, e suponha que a região próxima dos exemplos de
+      treinamento seja o disco de raio $1$ em torno da origem. Tome para $\mathcal{S}_o$ o
+      disco de raio $\rho$ com o mesmo centro. Mostre que a área classificada como positiva
+      dentro de $\mathcal{S}_o$ cresce sem limite com $\rho$ e conclua que o risco de espaço
+      aberto da \cref{eq:open-space-risk} tende a $1$. Calcule o risco para $\rho = 5$
+      quando a fronteira passa pela origem. Em seguida, mostre que, para um classificador
+      cuja região positiva é um disco de raio finito, o risco deixa de crescer a partir do
+      momento em que $\mathcal{S}_o$ contém esse disco.
+
+\item Para cada situação, escolha um dos quatro escores de novidade deste capítulo e
+      justifique com a tabela de comparação: (a) um poço novo, com três meses de operação
+      normal e nenhuma anomalia registrada; (b) nove classes conhecidas, com centenas de
+      exemplos cada, e a necessidade de dizer, para cada janela, se ela é de alguma delas;
+      (c) o mesmo caso de (b), com a exigência de acrescentar classes novas sem retreinar o
+      que já existe. Em cada caso, diga também qual hipótese do escore escolhido você
+      verificaria primeiro.
+
+\item O estimador de $K$ descrito neste capítulo recebe, entre suas oito características, os
+      índices de silhueta, Davies-Bouldin e Calinski-Harabasz do conjunto a agrupar. Esses
+      índices só existem depois de um agrupamento. Explique por que isso cria um problema de
+      ordem (é preciso agrupar para estimar em quantos grupos agrupar) e proponha duas
+      formas de calcular essas características, ou de substituí-las, que não dependam do $K$
+      que se quer estimar.
+
+\item Discuta a seguinte objeção ao ciclo de seis estágios: ``se o especialista precisa
+      validar cada grupo, o sistema não é autônomo e o ganho é ilusório''. Responda com
+      números: em um mês hipotético, o sistema rejeita \num{5000} janelas e as organiza em
+      12 grupos. Quantas decisões o especialista toma sem o agrupamento? E com ele, se
+      examinar 20 janelas de cada grupo antes de decidir? Que risco essa economia introduz,
+      e como a pureza dos grupos entra na conta?
 
 \item Gere dois conjuntos bidimensionais: um com dois agrupamentos gaussianos bem
       separados, outro com dois anéis concêntricos. Aplique K-means, MeanShift e DBSCAN
       a ambos e calcule os três índices internos. Discuta em quais casos os índices
       concordam com a estrutura verdadeira e em quais não.
 
-\item O estimador de $K$ do \cref{cap:mundoaberto} usa oito características, entre elas
-      os próprios índices de silhueta, Davies-Bouldin e Calinski-Harabasz. Discuta em que
-      condições isso seria circular e o que o protocolo de treinamento do estimador
-      faz para evitá-lo. Proponha duas características adicionais que poderiam
-      melhorar o estimador.
-
-\item Discuta a seguinte objeção ao ciclo de seis estágios: ``se o especialista precisa
-      validar cada grupo, o sistema não é autônomo e o ganho é ilusório''. Formule uma
-      resposta quantitativa em termos do número de decisões que o especialista precisaria
-      tomar com e sem o sistema.
+\item Implemente o refinamento por limiar adaptativo, com $T = \mu + k\sigma$ e $k$ dado pela
+      \cref{eq:limiar-adaptativo}, e aplique-o a agrupamentos gaussianos isotrópicos de
+      dimensão $2$, $3$, $8$ e $16$. Em cada caso, meça $R = \mu/\sigma$ e a fração de pontos
+      que o limiar removeria. Em que dimensões a salvaguarda de um terço é acionada? O que a
+      regra faz, na prática, quando $R < 2$?
 \end{exercicios}
 
 \begin{leituras}

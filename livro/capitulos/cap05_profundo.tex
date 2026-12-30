@@ -437,39 +437,68 @@ linguagem da Parte IV.}
 
 \begin{exercicios}
 \item Calcule o número de parâmetros de uma camada LSTM com $n_h$ unidades recebendo
-      entrada de dimensão $n_x$. Aplique ao codificador do \cref{cap:mahalanobis}
-      (LSTM(256) seguido de LSTM(128), entrada de 4 canais) e compare com o número de
-      parâmetros de um MLP de mesma capacidade de saída sobre a entrada achatada de
-      \num{800} dimensões.
+      entrada de dimensão $n_x$, contando um vetor de viés por porta. Aplique ao
+      codificador do \cref{cap:mahalanobis} (LSTM(256) seguido de LSTM(128), entrada de 4
+      canais). Compare com um MLP de duas camadas densas, de 256 e 128 unidades, sobre a
+      entrada achatada de \num{800} dimensões. Em seguida, refaça as duas contas para uma
+      janela de $T = 2000$ amostras. Qual dos dois números muda, e o que isso diz sobre
+      cada arquitetura?
 
 \item Mostre, a partir da \cref{eq:lstm-cell}, que quando $\vect{f}_t = \vect{1}$ e
       $\vect{i}_t = \vect{0}$ para todo $t$ em um intervalo, o gradiente de
       $\vect{c}_{t_2}$ em relação a $\vect{c}_{t_1}$ é a identidade. Explique por que
-      esse é o mecanismo que resolve o gradiente evanescente.
+      esse é o mecanismo que atenua o problema do gradiente evanescente.
 
-\item Calcule o campo receptivo de uma pilha de quatro convoluções unidimensionais com
-      núcleo 3 e dilatação $1, 2, 4, 8$. Compare com quatro convoluções de núcleo 3 sem
-      dilatação. Discuta quando convoluções dilatadas seriam preferíveis à subamostragem
-      da U-Net.
+\item Refaça o cálculo do exemplo do campo receptivo para uma U-Net de três níveis (três
+      blocos de duas convoluções de núcleo 5, cada um seguido de subamostragem por 2, e um
+      gargalo de duas convoluções). Qual é o campo no gargalo? Em seguida, considere o
+      mesmo degrau de pressão ocorrendo na amostra 50 e na amostra 150 de uma janela de
+      200: explique por que uma convolução responde aos dois com os mesmos pesos, e um MLP
+      sobre a entrada achatada não.
+
+\item Uma convolução \emph{dilatada} de fator $\delta$ aplica o núcleo a amostras espaçadas
+      de $\delta$ em $\delta$: com núcleo 3 e $\delta = 4$, ela lê $x_t$, $x_{t+4}$ e
+      $x_{t+8}$, e cada camada soma $(\kappa - 1)\,\delta$ ao campo receptivo. Calcule o
+      campo receptivo de uma pilha de quatro convoluções de núcleo 3 com dilatações
+      $1, 2, 4, 8$ e compare com quatro convoluções de núcleo 3 sem dilatação. Discuta
+      quando convoluções dilatadas seriam preferíveis à subamostragem da U-Net.
+
+\item Um autoencoder hipotético, treinado em operação normal, tem erro de reconstrução com
+      média $0{,}040$ e desvio padrão $0{,}015$ sobre \num{1000} janelas normais que não
+      entraram no treinamento. (a) Calcule o limiar $\tau = \mu_a + 3\sigma_a$. (b) Três
+      janelas novas têm erros $0{,}050$, $0{,}090$ e $0{,}300$: quais são declaradas
+      anômalas? (c) Dezoito das \num{1000} janelas normais ficam acima de $\tau$. Em uma
+      distribuição normal, seriam esperadas $1{,}35$ em mil. O que a diferença indica sobre
+      o erro? (d) Com uma janela avaliada a cada dez segundos, quantos alarmes falsos por
+      dia essa taxa produz? (e) Por que $\mu_a$ e $\sigma_a$ não devem ser estimados nas
+      mesmas janelas usadas no treinamento?
 
 \item Um autoencoder com $d = T \cdot S$ pode aprender a função identidade e ter erro de
-      reconstrução nulo para qualquer entrada, inclusive anômala. Discuta três formas de
-      impedir isso além da redução de $d$, e relacione cada uma a um mecanismo de
-      regularização apresentado neste capítulo.
+      reconstrução nulo para qualquer entrada, inclusive anômala. Além de reduzir $d$, este
+      capítulo oferece ao menos dois meios de dificultar isso: um entre os mecanismos de
+      regularização e outro na perda do VAE. Explique como cada um atua. Proponha um
+      terceiro, mesmo que não esteja no capítulo.
 
-\item Derive a \cref{eq:vae} a partir do limite inferior da evidência (ELBO). Explique
-      qual o papel do coeficiente $\beta$ e o que acontece nos limites $\beta \to 0$ e
-      $\beta \to \infty$.
+\item Na \cref{eq:vae}, explique em palavras o que cada um dos dois termos pede ao
+      codificador e por que eles puxam em sentidos opostos. Descreva o que acontece com o
+      espaço latente e com a reconstrução nos limites $\beta \to 0$ e $\beta \to \infty$.
+      Por fim, escreva lado a lado o que o autoencoder, o VAE e a DCN minimizam
+      (\cref{eq:ae,eq:vae,eq:dcn}) e diga, para cada termo a mais, que propriedade do
+      latente ele tenta impor.
 
-\item Implemente uma U-Net unidimensional com dois níveis e treine-a para segmentar
-      regiões anômalas em uma instância sintética. Em seguida, remova as conexões de
-      atalho, retreine e compare o IOU. Quantifique a degradação.
+\item A atenção compara todas as posições duas a duas: custa da ordem de $T^2 d$ operações
+      e guarda uma tabela de $T \times T$ pesos. Para $T = \num{86400}$ (um dia a
+      \SI{1}{\hertz}) e $d = 128$, estime o número de operações de uma camada e a memória
+      da tabela em números de 32 bits. Discuta por que isso inviabiliza a aplicação direta
+      de Transformers a séries temporais brutas de poço. Com consulta à literatura, cite
+      duas estratégias para contornar o problema.
 
-\item A complexidade da atenção é $O(T^2 d)$. Para $T = \num{86400}$ (um dia a
-      \SI{1}{\hertz}) e $d = 128$, estime o número de operações de uma única camada de
-      atenção. Discuta por que isso inviabiliza a aplicação direta de Transformers a
-      séries temporais brutas de poço e cite duas estratégias da literatura para
-      contornar o problema.
+\item Implemente uma U-Net unidimensional com dois níveis e treine-a para segmentar regiões
+      anômalas em séries sintéticas de \num{200} amostras: ruído gaussiano mais uma
+      senoide lenta, com uma rampa de duração e posição aleatórias somada ao sinal (a
+      região da rampa é a máscara). Em seguida, remova as conexões de atalho, retreine e
+      compare a IoU e o erro, em amostras, na posição do início da região. Em qual das duas
+      medidas a degradação é maior, e por quê?
 \end{exercicios}
 
 \begin{leituras}
