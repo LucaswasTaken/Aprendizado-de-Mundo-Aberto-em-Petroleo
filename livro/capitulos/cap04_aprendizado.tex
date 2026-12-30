@@ -379,8 +379,9 @@ o que isso significa.
 
 Os \cref{cap:segmentacao,cap:mahalanobis} usam validação cruzada estratificada em cinco
 dobras: o conjunto é particionado em cinco partes preservando a proporção de classes,
-e cada parte serve uma vez como conjunto de teste. A estratificação é indispensável
-sob desbalanceamento severo.
+e cada parte serve uma vez como conjunto de teste. No \cref{cap:segmentacao}, as dobras ficam
+só dentro do conjunto de treinamento da U-Net, e as tabelas por poço usam dados que não entraram
+nele. A estratificação é indispensável sob desbalanceamento severo.
 
 \subsection{Divisão temporal}
 

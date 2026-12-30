@@ -114,7 +114,8 @@ que vale a pena verificar empiricamente em qualquer aplicação nova.
   \item \textbf{Pré-processamento}: imputação de faltantes (último válido, próximo
         válido, média), padronização e remoção de ruído por transformada
         \ing{wavelet}.
-  \item \textbf{Validação}: cruzada estratificada em cinco dobras.
+  \item \textbf{Validação}: cruzada estratificada em cinco dobras, feita só dentro do conjunto
+        de treinamento.
   \item \textbf{Treinamento}: Adam, 30 a 50 épocas, sobre um conjunto de intervalos de eventos
         importantes, escolhidos com variação entre eles. Os dados avaliados nas tabelas deste
         capítulo não entraram no treinamento da U-Net.

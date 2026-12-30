@@ -204,7 +204,7 @@ Saída & Conv1D(1,1) sigmoide; limiar 0,5 \\
 Janela & 200 passos $\times$ 4 variáveis; deslizamento de 100 passos, passo
 \SI{5}{\second} \\
 Pré-processamento & Imputação; padronização; remoção de ruído por ondaletas \\
-Validação & Cruzada estratificada, cinco dobras \\
+Validação & Cruzada estratificada, cinco dobras, só dentro do conjunto de treinamento \\
 Otimizador & Adam; 30 a 50 épocas \\
 Dados de treinamento & Intervalos de eventos importantes, escolhidos com variação; não incluem
 os dados avaliados nas tabelas por poço \\
