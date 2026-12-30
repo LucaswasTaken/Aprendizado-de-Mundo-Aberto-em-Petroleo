@@ -31,8 +31,9 @@ domínios, cada um com sua física e seus modos de falha.
         marinho, revestida por colunas de aço cimentadas e equipada internamente com a
         \termo{coluna de produção}{production tubing} e seus acessórios.
   \item \textbf{Sistema submarino.} A árvore de natal molhada instalada na cabeça do
-        poço, o \ing{jumper} que a conecta ao \ing{manifold} ou diretamente ao
-        \ing{riser}, e as linhas de fluxo que atravessam o leito marinho.
+        poço, o \ing{jumper} (trecho curto de tubo) que a conecta ao \ing{manifold}
+        (coletor que reúne a produção de vários poços) ou diretamente ao \ing{riser} (tubo
+        que sobe do leito marinho à plataforma), e as linhas de fluxo que atravessam o leito marinho.
   \item \textbf{Unidade de superfície.} O \ing{riser} que sobe até a unidade flutuante,
         o separador trifásico, o sistema de compressão e o de tratamento de água.
 \end{enumerate}
@@ -53,12 +54,12 @@ este livro são:
 o fluxo do revestimento e permite a instalação de acessórios.
 
 \item[\ing{Packer}.] Elemento de vedação que ancora a coluna ao revestimento e isola o
-espaço anular, impedindo comunicação de pressão entre a zona produtora e o restante do
+espaço anular (o vão entre a coluna e o revestimento), impedindo comunicação de pressão entre a zona produtora e o restante do
 poço.
 
 \item[Válvula de segurança de subsuperfície (DHSV).] Instalada tipicamente a algumas
 centenas de metros abaixo do leito marinho, é uma válvula do tipo \ing{flapper}
-mantida aberta por pressão hidráulica aplicada por uma linha de controle. \emph{A
+(portinhola articulada) mantida aberta por pressão hidráulica aplicada por uma linha de controle. \emph{A
 falha segura é o fechamento}: se a pressão hidráulica se perde por qualquer motivo, a
 válvula fecha. Essa escolha de projeto --- correta do ponto de vista de segurança ---
 é a origem do fechamento espúrio da DHSV, a classe 2 do conjunto 3W.
@@ -80,7 +81,8 @@ A \termo{árvore de natal molhada}{wet christmas tree} (ANM) é o conjunto de v�
 instalado sobre a cabeça do poço no leito marinho. Sua função é dar controle de fluxo,
 permitir intervenções e garantir barreiras de segurança redundantes. A nomenclatura das
 válvulas varia entre operadoras; a que adotamos aqui é a usual na literatura brasileira
-e no conjunto 3W:
+e no conjunto 3W. As duas últimas linhas são válvulas reguladoras, que não fazem parte da
+árvore:
 
 \begin{center}
 \small
@@ -89,11 +91,12 @@ e no conjunto 3W:
 \textbf{Sigla} & \textbf{Nome} & \textbf{Função} \\
 \midrule
 M1 & Master 1        & Válvula mestre inferior da linha de produção; primeira barreira. \\
-M2 & Master 2        & Válvula mestra do anular. \\
+M2 & Master 2        & Válvula mestre do anular. \\
 W1 & Wing 1          & Válvula de asa da linha de produção. \\
 W2 & Wing 2          & Válvula lateral (de asa) do anular. \\
 XO & \ing{Cross-Over}& Interliga produção e anular; usada em operações especiais. \\
-PXO & \ing{Pig Cross-Over} & Interligação usada para a passagem de \ing{pig}. \\
+PXO & \ing{Pig Cross-Over} & Interligação usada para a passagem de \ing{pig}, dispositivo que percorre a linha
+    por dentro para limpá-la ou inspecioná-la. \\
 CKP & \ing{Production Choke} & Válvula reguladora de produção; controla a vazão por
     estrangulamento. Também chamada PCK. \\
 CKGL & \ing{Gas-Lift Choke} & Válvula reguladora da injeção de gás de elevação. \\
@@ -113,22 +116,23 @@ e ``CKP'' ao discutirmos o equipamento.
 \label{sec:dominio-sensores}
 
 Aqui está o fato que molda todo o restante do livro: \textbf{o número de variáveis
-observadas é pequeno, e elas são fortemente correlacionadas}.
+observadas é pequeno, e elas são correlacionadas entre si}.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.42\textwidth]{esquema_poco_submarino.png}
-\caption{Disposição típica de válvulas e sensores em um poço submarino. Os medidores
-PDG, TPT e PT ocupam posições fixas ao longo do caminho do fluido, e cada válvula ---
-DHSV, M1, M2, W1, W2, XO, PXO e a reguladora --- define um estado operacional distinto.
-Adaptado de \citet{aranha2023system}.}
+\caption{Disposição típica de válvulas e sensores em um poço submarino. A coluna de
+produção é o tubo central, com o PDG perto do fundo e a DHSV acima dele; o fluido sobe por
+ela, passa pela M1 e sai pelo ramo à direita, onde estão o TPT e a W1. O ramo à esquerda
+(M2, PT e W2) dá acesso ao anular. A válvula reguladora fica depois da árvore e não aparece
+no desenho. Adaptado de \citet{aranha2023system}.}
 \label{fig:dominio-esquema}
 \end{figure}
 
 A \cref{fig:dominio-esquema} situa os sensores no caminho do fluido. Essa geometria
 explica boa parte do que vem a seguir: o PDG está a montante de tudo e responde primeiro
-a variações no reservatório; o TPT está no leito marinho, onde o resfriamento é máximo;
-o PT de produção fica a jusante da válvula de asa W1, depois da árvore de natal. Duas
+a variações no reservatório; o TPT está na árvore, no leito marinho, onde o ambiente
+externo é mais frio; o PT, no esquema, fica no ramo do anular, junto à válvula W2. Duas
 anomalias de mesma origem física produzem assinaturas diferentes em cada um desses
 pontos, e é essa diferença que os modelos exploram.
 
@@ -155,28 +159,36 @@ reguladora. Mede a pressão na cabeça do poço.
 
 \item[T-TPT --- temperatura no transdutor de temperatura e pressão.]
 Temperatura na cabeça do poço. É a variável mais diretamente ligada à formação de
-hidratos, já que a região da ANM é onde a combinação de baixa temperatura ambiente e
-alta pressão é mais severa.
+hidratos, já que na região da ANM a temperatura ambiente é baixa e a pressão ainda é alta.
 
 \end{description}
 
 O conjunto 3W disponibiliza outras variáveis --- pressão a jusante da \ing{choke}
 (P-JUS-CKP), temperatura a jusante, vazões de gás de elevação, posição da \ing{choke}.
 Contudo, a maior parte dos trabalhos discutidos neste livro utiliza o subconjunto
-\{P-PDG, T-PDG, P-TPT, T-TPT\}, por três razões: são as variáveis presentes em
-praticamente todas as instâncias, são as menos afetadas por convenções de instalação
+\{P-PDG, T-PDG, P-TPT, T-TPT\}, por três razões: estão entre as variáveis mais presentes
+nas instâncias, são as menos afetadas por convenções de instalação
 específicas de cada poço, e carregam a informação física essencial dos eventos de
 interesse. Esse núcleo não é uma regra universal: o sistema dual acrescenta um quinto
-sinal, e os experimentos dos \cref{cap:binarios,cap:closedworld} usam oito quando a
+sinal, a pressão no PT (P-PT), e os experimentos dos \cref{cap:binarios,cap:closedworld} usam oito quando a
 disponibilidade permite. A \cref{tab:dados-janelas} registra essas diferenças.
 
-\begin{exemplo}{O gradiente entre fundo e cabeça}
-A diferença $P_{\text{PDG}} - P_{\text{TPT}}$ é, aproximadamente, a perda de carga ao
-longo da coluna de produção --- soma da componente hidrostática com a componente
-friccional e, quando relevante, da aceleração. Em uma geometria e um regime de escoamento
-fixados, maior densidade tende a aumentar a componente hidrostática, enquanto menor vazão
-tende a reduzir a friccional. Em escoamento multifásico, inclinação, holdup, sentido do
-fluxo e posição efetiva dos sensores podem alterar essa leitura.
+\begin{exemplo}{A diferença de pressão entre fundo e cabeça}
+A diferença $P_{\text{PDG}} - P_{\text{TPT}}$ é, aproximadamente, a soma de três parcelas ao
+longo da coluna de produção: a hidrostática (o peso do fluido), a de atrito e, quando
+relevante, a de aceleração. Em uma geometria e um regime de escoamento fixados, maior
+densidade tende a aumentar a parcela hidrostática, enquanto menor vazão tende a reduzir a de
+atrito.
+
+Para a ordem de grandeza, tome um desnível hipotético de $h = \SI{3000}{\metre}$ entre os
+dois sensores e uma coluna só de líquido. Com óleo de
+\SI{850}{\kilo\gram\per\cubic\metre}, a parcela hidrostática é $\rho g h \approx 850 \times
+9{,}81 \times 3000\,\text{Pa} \approx \SI{250}{\bar}$. Se a fração de água passa a 30\,\%, a
+massa específica média sobe para $0{,}7 \times 850 + 0{,}3 \times 1000 =
+\SI{895}{\kilo\gram\per\cubic\metre}$ e a parcela hidrostática para cerca de
+\SI{263}{\bar}: treze bar a mais, só pelo peso. O gás livre, que a conta ignora, reduz esses
+valores. Em escoamento multifásico, a inclinação, a fração do tubo ocupada por líquido
+(\ing{holdup}), o sentido do fluxo e a posição dos sensores também alteram a leitura.
 
 Um único par de sensores fornece, portanto, indícios combinados sobre propriedades
 distintas do escoamento, sem identificá-las isoladamente. É por essa razão que o agente de linguagem do
@@ -206,11 +218,14 @@ desde já.
 \end{itemize}
 
 \begin{destaque}[Consequência de projeto]
-As três patologias acima são o argumento técnico para trabalhar com \emph{variações
-relativas a uma linha de base} em vez de valores absolutos. Essa decisão aparece de
-formas diferentes ao longo do livro: normalização por janela no \cref{cap:dual},
-padronização por poço no \cref{cap:segmentacao} e, de forma mais explícita, no cálculo
-do descritor $\delta = \bar{e} - \bar{b}$ do \cref{cap:agente}.
+A deriva é o argumento técnico para trabalhar com \emph{variações relativas a uma linha de
+base} em vez de valores absolutos. Essa decisão aparece no modelo de normalidade ajustado a
+cada poço do \cref{cap:dual}, na padronização por poço do \cref{cap:segmentacao} e, de forma
+mais explícita, no descritor
+$\delta = \bar{e} - \bar{b}$ do \cref{cap:agente}. Congelamento e perda de telemetria não se
+resolvem assim: um sensor congelado tem variação nula e parece saudável, e um sinal zerado
+produz uma variação enorme que não é física. Os dois pedem verificações próprias, descritas
+no \cref{cap:dados}.
 \end{destaque}
 
 \section{A taxonomia dos eventos indesejáveis}
@@ -224,25 +239,27 @@ assinatura esperada.
 
 Operação estável. Os sinais apresentam variação de baixa amplitude em torno de níveis
 determinados pelo ponto de operação. É a classe de referência contra a qual todas as
-demais são contrastadas e, em quantidade de amostras, a mais numerosa por larga
-margem.
+demais são contrastadas e, em operação contínua, a mais frequente por larga margem.
 
 \subsection{Classe 1 --- Aumento abrupto de BSW}
 
 \textbf{Mecanismo.} O \termo{teor de água e sedimentos}{basic sediment and water} (BSW)
-é a fração volumétrica de água no fluido produzido. Um aumento abrupto indica avanço
+é a fração volumétrica de água e sedimentos no fluido produzido. Um aumento abrupto indica avanço
 da frente de água do aquífero ou de um poço injetor, ou ainda comunicação com uma zona
 aquífera por falha de isolamento.
 
 \textbf{Assinatura.} Água é mais densa que óleo. O aumento da fração de água eleva a
 massa específica média da coluna, aumentando a pressão hidrostática. Espera-se aumento
-de P-PDG e mudança no gradiente entre fundo e cabeça. A temperatura no topo tende a
-subir, já que a água tem capacidade calorífica maior e perde menos calor no caminho
-até a cabeça do poço.
+de P-PDG e da diferença entre as pressões de fundo e de cabeça. A temperatura no topo tende
+a subir, já que a água tem capacidade calorífica maior e, para a mesma perda de calor,
+esfria menos no caminho até a cabeça do poço.
 
 \textbf{Dificuldade.} O evento é gradual em muitos casos reais, o que o confunde com
-declínio natural. A classe 1 apresenta desempenho apenas mediano em quase todos os
-experimentos deste livro.
+declínio natural. O ``abrupto'' do nome deve ser lido na escala da vida do poço, em que o BSW costuma subir
+ao longo de anos; em uma janela de minutos, o evento pode aparecer como uma rampa. Nos resultados, a
+classe chega a $0{,}91$ e $0{,}92$ de acurácia nos classificadores binários dos
+\cref{cap:binarios,cap:mundoaberto}, mas fica em $26{,}7\,\%$ na primeira escolha do agente
+do \cref{cap:resultados-agente}.
 
 \subsection{Classe 2 --- Fechamento espúrio da DHSV}
 
@@ -251,14 +268,14 @@ fechar sem comando. O poço é isolado abaixo da válvula.
 
 \textbf{Assinatura.} A mais nítida de todas. A pressão a montante da válvula (P-PDG)
 sobe rapidamente, pois o reservatório continua a alimentar um volume fechado; a pressão
-a jusante (P-TPT) despenca. As duas pressões divergem de forma inequívoca. As
-temperaturas caem, pois cessa o transporte convectivo de calor do fundo.
+a jusante (P-TPT) despenca. As duas pressões divergem de forma inequívoca. A temperatura na
+cabeça (T-TPT) cai, pois cessa o transporte convectivo de calor do fundo.
 
 \textbf{Consequência para os métodos.} A classe 2 é aquela em que praticamente todo
 método deste livro atinge desempenho excelente --- 92\,\% no ensemble binário do
 \cref{cap:binarios}, 100\,\% na detecção de novidade do \cref{cap:resultados-agente}.
-É o caso fácil, e serve de controle positivo: um método que falhe na classe 2 tem um
-defeito estrutural.
+É o caso fácil, e serve de controle positivo: um método que falhe na classe 2
+provavelmente tem um defeito estrutural.
 
 \subsection{Classe 3 --- Golfadas severas}
 
@@ -274,9 +291,8 @@ frequência}, não de nível.
 \textbf{Consequência para os métodos.} Métodos que resumem uma janela por média e
 desvio-padrão perdem a informação de periodicidade. Esse é um dos motivos pelos quais
 o agente de linguagem do \cref{cap:agente} calcula uma \emph{razão de oscilação}
-explícita, e um dos motivos pelos quais o desempenho da classe 3 melhora
-substancialmente quando se usa segmentação temporal (\cref{cap:segmentacao}) em vez de
-classificação de janela agregada.
+explícita. É também a classe em que mais se espera ganhar com métodos que preservam a
+estrutura temporal, em vez de resumir a janela.
 
 \subsection{Classe 4 --- Instabilidade de fluxo}
 
@@ -289,33 +305,48 @@ estabilidade.
 
 \textbf{Advertência.} A classe 4 é \emph{sintomática}, não causal. Instabilidade de
 fluxo é aquilo que se observa; o que a causou pode ser qualquer coisa. Essa
-característica explica por que ela apresenta o pior desempenho médio do livro --- 69\,\%
-no ensemble binário (\cref{cap:binarios}), 18,5\,\% na primeira escolha do agente
-(\cref{cap:resultados-agente}) --- e por que foi deliberadamente excluída de dois dos
+característica ajuda a explicar por que ela é a anomalia mais fraca do ensemble binário
+(69\,\%, \cref{cap:binarios}), por que o agente a acerta em só 18,5\,\% das primeiras
+escolhas (5 de 27 segmentos, \cref{cap:resultados-agente}) e por que foi deliberadamente excluída de dois dos
 três estudos com modelos de linguagem.
+
+\begin{definicao}{Classe de causa-raiz e classe sintomática}
+Uma classe é de \emph{causa-raiz} quando o nome designa o mecanismo físico (a DHSV fechou;
+formou-se hidrato). É \emph{sintomática} quando o nome designa apenas o que se observa (o
+fluxo está instável; a produtividade caiu), e causas diferentes recebem o mesmo rótulo.
+\end{definicao}
+
+A distinção afeta o classificador de duas maneiras. As instâncias de uma classe sintomática
+não se parecem necessariamente entre si, porque podem vir de mecanismos diferentes: não há
+uma assinatura única a aprender. E o sintoma pode acompanhar outras classes (uma golfada
+também é fluxo instável), de modo que a fronteira com elas é difusa por definição, e não só
+por falta de dados.
 
 \subsection{Classe 5 --- Perda rápida de produtividade}
 
 \textbf{Mecanismo.} Queda súbita do índice de produtividade do poço, por dano à
-formação, colapso de canhoneado, produção de finos ou bloqueio na região próxima ao
+formação, colapso do canhoneado (os furos abertos no revestimento para ligar o poço à
+rocha), produção de finos ou bloqueio na região próxima ao
 poço.
 
 \textbf{Assinatura.} Queda de vazão acompanhada de queda da pressão de fundo (o
 reservatório deixa de conseguir entregar fluido à mesma taxa).
 
 \textbf{Advertência.} Como a classe 4, é sintomática. O \cref{cap:mahalanobis} reporta
-para ela o pior resultado de detecção de novidade de toda a Tabela correspondente:
-67,5\,\% no espaço latente, à frente apenas da classe 7 (52,3\,\%), enquanto a maioria
-das demais passa de 96\,\%.
+para ela o segundo pior resultado de detecção de novidade: 67,5\,\% no espaço latente, à
+frente apenas da classe 7 (52,3\,\%), enquanto as demais ficam em 96\,\% ou mais. O quadro
+não é uniforme: no classificador multiclasse do \cref{cap:binarios}, ela chega a $0{,}953$.
 
 \subsection{Classe 6 --- Restrição rápida no PCK}
 
 \textbf{Mecanismo.} Obstrução súbita da válvula reguladora de produção, por detrito,
 falha mecânica ou deposição abrupta.
 
-\textbf{Assinatura.} Aumento da pressão a montante da \ing{choke} (P-TPT) com queda da
-pressão a jusante. Contraste com a classe 2: ali a divergência ocorre \emph{através da
-DHSV}, no fundo; aqui, \emph{através da choke}, na superfície.
+\textbf{Assinatura.} Aumento da pressão a montante da \ing{choke} com queda da pressão a
+jusante. P-PDG e P-TPT estão ambos a montante, e por isso sobem juntos. Contraste com a
+classe 2: ali a divergência ocorre \emph{através da DHSV}, dentro do poço, e aparece entre
+P-PDG e P-TPT; aqui, ocorre \emph{através da choke}, na superfície, e só aparece com a
+pressão a jusante (P-JUS-CKP), que está fora do núcleo de quatro sinais.
 
 \subsection{Classe 7 --- Incrustação no PCK}
 
@@ -334,14 +365,18 @@ em condições de alta pressão e baixa temperatura --- exatamente as condiçõe
 linha de produção submarina em águas profundas. O tampão resultante obstrui o
 escoamento.
 
-\textbf{Assinatura.} Aumento da pressão a montante do tampão, queda a jusante, e queda
-de temperatura. A dinâmica é de horas.
+\textbf{Assinatura.} A linha de produção fica depois da árvore de natal, de modo que P-PDG
+e P-TPT estão a montante do tampão: ambos sobem à medida que a passagem se fecha, enquanto a
+pressão cai do outro lado, na chegada à plataforma. A temperatura na cabeça (T-TPT) cai,
+porque a vazão diminui e o fluido tem mais tempo para trocar calor com o ambiente. A dinâmica
+é de horas.
 
 \textbf{Destaque.} A classe 8 é o objeto do experimento central do
 \cref{cap:closedworld}, em que é comparada com um modelo termodinâmico analítico, e é
 a classe escondida no experimento de conjunto aberto. No \cref{cap:mahalanobis}, ela
 apresenta a razão de separação mais extrema já observada nos experimentos deste livro
---- 186,5 vezes no espaço latente.
+--- 186,5 vezes no espaço latente (quantas vezes a distância média das amostras
+desconhecidas supera a das conhecidas).
 
 \subsection{Classe 9 --- Hidrato na linha de serviço}
 
@@ -351,23 +386,27 @@ injeção de gás), que opera em condições distintas e é menos instrumentada.
 \textbf{Assinatura.} Semelhante à classe 8, porém observada indiretamente, por reflexo
 sobre a linha de produção.
 
-\textbf{Advertência.} A classe 9 é a de pior desempenho consistente. No \cref{cap:resultados-agente}, o agente acerta 7,1\,\% na
-primeira tentativa e não converge para um nome consensual quando solicitado a batizar
+\textbf{Advertência.} A classe 9 é a de resultados mais contrastantes. Tem números altos nos
+classificadores ($0{,}93$ no \cref{cap:binarios}) e na distância de Mahalanobis
+($99{,}0\,\%$ no \cref{cap:mahalanobis}), e o pior resultado do agente: no
+\cref{cap:resultados-agente}, ele acerta 7,1\,\% na primeira tentativa (1 de 14 segmentos) e
+não converge para um nome consensual quando solicitado a batizar
 o evento como novidade.
 
 \section{Além do 3W: eventos de completação inteligente}
 \label{sec:dominio-icv}
 
-Dois eventos discutidos neste livro não pertencem ao conjunto 3W. Vêm de dados
-proprietários e cumprem um papel metodológico específico: \emph{servem de novidade
-genuína}, isto é, de classe que o sistema comprovadamente nunca viu.
+Dois eventos discutidos neste livro não pertencem às classes do conjunto 3W, e cumprem
+papéis diferentes. O primeiro, vindo de dados proprietários, \emph{serve de novidade
+genuína}, isto é, de classe que o sistema comprovadamente nunca viu. O segundo é fonte de
+falso alarme.
 
 \begin{description}[leftmargin=0pt,style=nextline,itemsep=0.5em]
 
 \item[Falha de ICV.] A válvula de controle de intervalo não responde ao comando, ou
 responde parcialmente, ou apresenta vazamento entre zonas. A assinatura é um degrau de
 pressão e vazão que não corresponde a nenhum comando registrado. No
-\cref{cap:mundoaberto}, instâncias de falha de ICV são apresentadas a um sistema
+\cref{cap:mundoaberto}, janelas de falha de ICV são apresentadas a um sistema
 treinado apenas nas nove classes do 3W: 48\,\% são classificadas como pertencentes a
 alguma classe conhecida e 52\,\% são corretamente marcadas como desconhecidas e
 encaminhadas ao estágio de agrupamento.
@@ -375,7 +414,8 @@ encaminhadas ao estágio de agrupamento.
 \item[Operação de válvula.] Manobras programadas de abertura e fechamento. São
 \emph{eventos normais} cuja assinatura se assemelha à de anomalias --- o caso clássico
 do falso positivo legítimo. Um sistema que não distinga uma operação programada de um
-fechamento espúrio é inútil em campo.
+fechamento espúrio perde utilidade em campo; o \cref{cap:dual} mostra como o sistema dual
+lida com isso.
 
 \end{description}
 
@@ -384,7 +424,7 @@ Avaliar detecção de novidade escondendo uma classe do próprio conjunto de tre
 válido, mas otimista: a classe escondida foi gerada pelo mesmo processo de coleta,
 rotulada pela mesma equipe, com a mesma instrumentação. Uma classe genuinamente externa
 --- vinda de outro conjunto de poços, com outra completação --- é um teste mais duro.
-Os dois eventos acima cumprem esse papel.
+A falha de ICV cumpre esse papel.
 \end{destaque}
 
 \section{Uma taxonomia por assinatura}
@@ -399,36 +439,37 @@ algoritmo vê}.
 \toprule
 \textbf{Assinatura} & \textbf{Classes} & \textbf{Implicação para o método} \\
 \midrule
-Divergência entre dois sinais de pressão & 2, 6 & Facilmente capturada por
-descritores de relação entre sensores; alto desempenho universal. \\[0.3em]
+Divergência entre P-PDG e P-TPT & 2 & Facilmente capturada por
+descritores de relação entre sensores; bom desempenho na maioria dos métodos. \\[0.3em]
+Subida rápida e conjunta de P-PDG e P-TPT & 6 & A divergência só aparece com a pressão a
+jusante da reguladora; desempenho desigual entre métodos. \\[0.3em]
 Oscilação periódica & 3 & Exige preservação da estrutura temporal; penaliza
 agregação por média. \\[0.3em]
 Rampa lenta & 1, 7 & Exige janela longa; confunde-se com deriva de sensor e com
 declínio natural. \\[0.3em]
-Degrau com queda de temperatura & 8, 9 & Bem separável quando há dados de
-temperatura confiáveis; a classe 9 sofre por escassez. \\[0.3em]
-Aumento de variabilidade sem padrão & 4, 5 & Sintomática; baixa separabilidade
-intrínseca. Candidata a tratamento diferenciado. \\
+Subida em horas, com queda de temperatura & 8, 9 & Depende de dados de temperatura
+confiáveis; a classe 9 é observada só indiretamente. \\[0.3em]
+Sintoma sem assinatura única & 4, 5 & A 4 aparece como variabilidade, a 5 como queda de
+pressão. Candidatas a tratamento diferenciado. \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 Essa tabela antecipa a proposta de \emph{divisão de trabalho por classe} do
-\cref{cap:sintese}: em vez de exigir que um único modelo trate igualmente as cinco
+\cref{cap:sintese}: em vez de exigir que um único modelo trate igualmente todas as
 famílias de assinatura, atribui-se a cada família o componente que a trata melhor.
 
 \resumocapitulo{%
 Um poço submarino é observado por um punhado de sensores --- essencialmente pressão e
 temperatura no fundo (PDG) e na cabeça (TPT) --- cujas leituras estão sujeitas a
 congelamento, perda de telemetria e deriva. As nove classes de anomalia do conjunto 3W
-diferem radicalmente em mecanismo físico, escala temporal e assinatura: há degraus
-nítidos (fechamento espúrio de DHSV), oscilações periódicas (golfadas), rampas lentas
+diferem radicalmente em mecanismo físico, escala temporal e assinatura: há divergências
+nítidas entre pressões (fechamento espúrio de DHSV), oscilações periódicas (golfadas), rampas lentas
 (incrustação) e classes meramente sintomáticas (instabilidade de fluxo, perda de
-produtividade). Essa heterogeneidade é a razão estrutural pela qual nenhum modelo único
+produtividade). Essa heterogeneidade ajuda a explicar por que nenhum modelo deste livro
 apresenta bom desempenho em todas as classes, e é o ponto de partida da arquitetura
-modular defendida neste livro. Eventos de completação inteligente --- falha de ICV e
-operação de válvula --- fornecem, por serem externos ao 3W, testes rigorosos de
-detecção de novidade.}
+modular defendida aqui. A falha de ICV, por ser externa ao 3W, fornece um teste mais duro de
+detecção de novidade; as manobras programadas são a fonte típica de falso alarme.}
 
 \begin{exercicios}
 \item Desenhe, à mão, as curvas esperadas de P-PDG e P-TPT ao longo de trinta minutos
@@ -463,11 +504,12 @@ detecção de novidade.}
 \begin{leituras}
 \item \citet{VARGAS2019} descrevem a origem operacional de cada classe do 3W. É a fonte
       primária para o conteúdo da \cref{sec:dominio-taxonomia}.
-\item \citet{VazVargas2026_3w2} apresentam a versão 2.0 do conjunto, com classes
-      adicionais e revisão da rotulação.
-\item \citet{Safamirzaei2015} tratam da termodinâmica de formação de hidratos, base do
-      modelo analítico usado no \cref{cap:closedworld}.
-\item \citet{aranha2023system} e \citet{Aranha2024} descrevem sistemas de monitoramento
-      em operação, com ênfase nos requisitos práticos que raramente aparecem em
-      artigos metodológicos.
+\item \citet{VazVargas2026_3w2} apresentam a versão 2.0 do conjunto, com mais instâncias,
+      mais variáveis e a classe 9.
+\item \citet{Safamirzaei2015} apresenta uma correlação empírica simples para a temperatura
+      de formação de hidratos, que serve de curva de referência no \cref{cap:closedworld}.
+\item \citet{aranha2023system} descrevem o sistema do \cref{cap:dual}, com ênfase nos
+      requisitos práticos que raramente aparecem em artigos metodológicos, e
+      \citet{Aranha2024} tratam da previsão de anomalias em válvulas de segurança de
+      subsuperfície.
 \end{leituras}
