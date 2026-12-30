@@ -365,10 +365,10 @@ e sua implementação mostra o método sobre o 3W.
 
 \begin{description}[leftmargin=0pt,style=nextline,itemsep=0.4em]
 
-\item[Classe escondida (\cref{cap:closedworld}).] Treina-se o sistema com $|\mathcal{K}|
-- 1$ classes, omitindo uma. Avaliam-se as instâncias da classe omitida: acerto significa
-rejeição. No livro, a classe omitida é a 8 (hidrato na produção); o mesmo protocolo
-pode ser repetido para cada uma das demais classes.
+\item[Classe escondida (\cref{cap:closedworld}).] Treina-se o sistema sem a classe
+omitida e avaliam-se as instâncias dela: acerto significa rejeição. No
+\cref{cap:closedworld}, os classificadores cobrem seis classes (1 a 6) e a classe omitida é
+a 8 (hidrato na produção). No \cref{cap:mahalanobis}, cada classe é omitida por vez.
 
 \item[Comparação de arquiteturas (\cref{cap:mundoaberto}).] Mesma partição, mesmo
 protocolo, mesma métrica; varia-se apenas o gerador da representação.

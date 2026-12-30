@@ -54,6 +54,14 @@ $\bm{89\,\%}$ das instâncias da classe escondida foram sinalizadas como ``nenhu
 classes treinadas''.
 \end{resultadochave}
 
+As instâncias avaliadas são reais, mas esta edição não traz quantas são nem o limiar usado,
+e por isso não acompanha os $89\,\%$ de um intervalo de confiança. O cuidado importa: no
+3W~2.0 a classe 8 tem apenas 14 instâncias reais, e nessa escala uma instância a mais ou a
+menos muda a taxa em cerca de sete pontos percentuais. A taxa também depende do protocolo.
+No \cref{cap:mahalanobis}, em que classificadores binários são avaliados com cada classe
+omitida por vez, a mesma classe 8 é reconhecida como desconhecida em $50{,}5\,\%$ dos casos
+(\cref{tab:mahal-deteccao}).
+
 A \cref{fig:closed-multiclasse} mostra o que acontece quando o mesmo experimento é feito
 com um classificador multiclasse, e é a ilustração mais direta do problema que este
 livro ataca.
@@ -442,7 +450,8 @@ ser medidos na implantação.
 
 \begin{enumerate}[leftmargin=*,itemsep=0.4em]
 
-\item \textbf{Uma única classe escondida.} O experimento foi feito removendo a classe 8.
+\item \textbf{Uma única classe escondida, com poucas instâncias.} O experimento foi feito
+removendo a classe 8, que tem poucas instâncias reais no 3W.
 Não se sabe se $89\,\%$ se sustentaria com outra classe --- e a comparação com os
 $52\,\%$ da ICV no \cref{cap:mundoaberto} sugere fortemente que não.
 
